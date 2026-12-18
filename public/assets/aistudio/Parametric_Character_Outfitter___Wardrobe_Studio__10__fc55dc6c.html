@@ -36069,6 +36069,13 @@
       }
       // El pelo se genera sobre el elipsoide craneal original: se adapta al cráneo del canon
       hairMeshGroup.scale.set(HEAD_SHAPE_SCALE.x, 1.0, HEAD_SHAPE_SCALE.z);
+      hairMeshGroup.position.set(0, 0, 0);
+      // Cabezas no-Creador (Humanoit/MHR): llevar el cráneo de referencia del pelo al cráneo real
+      const hairFit = mannequinRoot && mannequinRoot.userData.hairFit;
+      if (hairFit) {
+        hairMeshGroup.scale.multiply(hairFit.scale);
+        hairMeshGroup.position.copy(hairFit.offset);
+      }
 
       rebuildUnifiedScalpRoots();
       rebuildCurrentHair();
@@ -49284,9 +49291,76 @@ function resetCharacter() {
         mesh.castShadow = true; mesh.receiveShadow = true;
         bone.add(mesh);
       });
+      fitHumanoitHairToHead(root, bones.Head);
       root.userData.isHumanoitMHR = true;
       root.userData.humanoit = { values: gen.values };
       return root;
+    }
+
+    // Cráneo del Creador Humano 1.0 ("hombre") medido en el espacio de Socket_hair, sobre el que se
+    // modelaron todos los peinados: coronilla, medio ancho de la bóveda (7 cm superiores),
+    // nuca y frente. El pelo de la cabeza MHR se obtiene con escala + traslación entre ambos.
+    const CREADOR_CRANIUM = { top: 0.2498, half: 0.0823, back: -0.1122, front: 0.0981 };
+    function fitHumanoitHairToHead(root, headBone) {
+      const head = headBone.children.find(c => c.isMesh && c.name === 'Head_Mesh');
+      if (!head) return;
+      const pos = head.geometry.attributes.position;   // ya en coordenadas locales del hueso Head
+      let top = -Infinity;
+      for (let i = 0; i < pos.count; i++) top = Math.max(top, pos.getY(i));
+      let half = 0, back = Infinity, front = -Infinity, earL = null, earR = null;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+        if (y > top - 0.07) { half = Math.max(half, Math.abs(x)); front = Math.max(front, z); }
+        if (y > top - 0.12) back = Math.min(back, z);
+        // Orejas: puntos más laterales entre 9 y 16 cm bajo la coronilla
+        if (y < top - 0.09 && y > top - 0.16) {
+          if (x > 0 && (!earL || x > earL.x)) earL = new THREE.Vector3(x, y, z);
+          if (x < 0 && (!earR || x < earR.x)) earR = new THREE.Vector3(x, y, z);
+        }
+      }
+      const C = CREADOR_CRANIUM;
+      const sx = half / C.half, sz = (front - back) / (C.front - C.back), sy = (sx + sz) / 2;
+      root.userData.hairFit = {
+        scale: new THREE.Vector3(sx, sy, sz),
+        offset: new THREE.Vector3(0, top - sy * C.top, (front + back) / 2 - sz * (C.front + C.back) / 2)
+      };
+      // Marcadores 'ear_0' / 'ear_1': los peinados GLB se escalan y centran con la distancia entre orejas
+      [earL, earR].forEach((e, i) => {
+        if (!e) return;
+        const m = new THREE.Object3D();
+        m.name = 'ear_' + i;
+        m.position.copy(e);
+        headBone.add(m);
+      });
+    }
+
+    // Peinado aleatorio según el perfil (mismos cortes y paletas que el Creador)
+    function randomizeHairForHumanoit(profile) {
+      const fem = profile === 'mujer' || profile === 'guerrera';
+      const cuts = fem
+        ? ['trenzas_laterales', 'raya_medio_lisa', 'largo_lacio', 'ondulado_volumen', 'rizado_3d', 'bob_flequillo', 'coleta_alta']
+        : ['despeinado_heroe', 'corto_clasico', 'peinado_atras', 'militar', 'corto_guerrero', 'ondulado_volumen', 'raya_medio_lisa'];
+      const valid = cuts.filter(k => HAIR_CUT_PRESETS[k]);
+      const cut = valid[Math.floor(Math.random() * valid.length)];
+      const preset = HAIR_CUT_PRESETS[cut];
+      hairStripKey = null;
+      hairGlbKey = null;
+      if (preset) {
+        HAIR_CONFIG.cutStyle = cut;
+        HAIR_CONFIG.length = preset.length;
+        HAIR_CONFIG.curl = preset.curl;
+        HAIR_CONFIG.crossCenter = preset.crossCenter;
+        HAIR_CONFIG.volume = preset.volume;
+        HAIR_CONFIG.bangs = preset.bangs;
+        HAIR_CONFIG.density = preset.density;
+        HAIR_CONFIG.widthScale = preset.widthScale;
+        hairUniforms.uLength.value = preset.length;
+        hairUniforms.uCurl.value = preset.curl;
+        hairUniforms.uDensity.value = preset.density;
+      }
+      const pal = HAIR_COLOR_PALETTES[Math.floor(Math.random() * HAIR_COLOR_PALETTES.length)];
+      if (pal) setHairPresetColor(pal.root, pal.tip, pal.high, true);
+      syncHairUISliders();
     }
 
     // Registro común de un cuerpo ya construido (mismo flujo que un .GLB importado)
@@ -49323,6 +49397,7 @@ function resetCharacter() {
       gltfClips = [];
       animMixer = null;
       setupArmorSockets();
+      setupHairLabEngine();
       autoCalibrateGLBFit();
       reattachCatalogPieces();
     }
@@ -49348,6 +49423,7 @@ function resetCharacter() {
       }
       const gen = body.generate(spec.values, { pose: 'a', identityDelta: spec.identityDelta });
       _humanoitLast = spec;
+      if (!keepIdentity) randomizeHairForHumanoit(spec.profile);
       const root = buildHumanoitCharacter(body, gen, spec.skin, spec.eyes);
       mountPreparedBodyRoot(root, 'Humanoit');
       if (randomArmor && Array.isArray(ARMOR_LOOKS) && ARMOR_LOOKS.length) {
