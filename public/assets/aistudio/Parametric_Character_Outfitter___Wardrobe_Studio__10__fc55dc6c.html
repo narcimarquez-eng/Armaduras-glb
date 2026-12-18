@@ -208,6 +208,33 @@
       </button>
     </div>
 
+    <!-- Creador aleatorio Humanoit (Momentum Human Rig, Meta · Apache-2.0 / controles Humanoit · MIT) -->
+    <div id="humanoit-panel" class="glass-panel p-2.5 rounded-2xl flex flex-col gap-1.5 shadow-xl border border-sky-500/30 bg-slate-900/90">
+      <div class="flex items-center justify-between px-0.5">
+        <span class="text-[9px] font-bold text-sky-300 uppercase tracking-wider flex items-center gap-1" title="Cuerpo paramétrico Momentum Human Rig con los controles de Humanoit (github.com/azakhary/humanoit)"><i data-lucide="users" class="w-3 h-3 text-sky-400"></i> Humanoit · MHR</span>
+        <span id="humanoit-badge" class="text-[8px] font-mono text-sky-200/80 bg-sky-500/20 px-1.5 py-0.5 rounded">—</span>
+      </div>
+      <select id="humanoit-profile-select" class="bg-slate-950/90 border border-sky-500/30 rounded-xl px-2 py-1.5 text-[10px] text-slate-200 outline-none focus:border-sky-400 cursor-pointer">
+        <option value="random">🎲 Población aleatoria</option>
+        <option value="hombre">👨 Hombre</option>
+        <option value="mujer">👩 Mujer</option>
+        <option value="guerrero">⚔️ Guerrero</option>
+        <option value="guerrera">🗡️ Guerrera</option>
+        <option value="robusto">🛡️ Robusto</option>
+        <option value="esbelto">🏹 Esbelto</option>
+      </select>
+      <button id="btn-humanoit-random" class="w-full py-1.5 px-2 rounded-xl bg-gradient-to-r from-sky-600/90 to-cyan-600/90 hover:from-sky-500 hover:to-cyan-500 text-white font-semibold text-[10px] flex items-center justify-center gap-1.5 shadow border border-sky-400/30 transition active:scale-95">
+        <i data-lucide="dices" class="w-3 h-3"></i> Humano Aleatorio
+      </button>
+      <label class="flex items-center gap-1.5 text-[9px] text-slate-300 px-0.5 cursor-pointer">
+        <input id="humanoit-random-armor" type="checkbox" class="accent-sky-500"> Con armadura aleatoria
+      </label>
+      <details class="text-[9px] text-slate-300">
+        <summary class="cursor-pointer text-slate-400 uppercase tracking-wider px-0.5">Ajustar medidas</summary>
+        <div id="humanoit-sliders" class="flex flex-col gap-1 pt-1"></div>
+      </details>
+    </div>
+
     <div class="glass-panel p-2 rounded-2xl flex flex-col gap-1 shadow-xl">
       <span class="text-[9px] font-semibold text-slate-400 uppercase tracking-widest px-1.5 py-0.5">Cámara</span>
       <button data-camera-view="full" class="cam-btn glass-btn active px-2.5 py-1.5 rounded-xl text-[11px] flex items-center gap-1.5"><i data-lucide="user" class="w-3.5 h-3.5"></i> Completo</button>
@@ -1304,6 +1331,7 @@
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
     import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+    import * as HumanoitMHR from './humanoit-mhr.js';
 
     // r186 convierte los colores hex de sRGB a lineal; r128 no lo hacía. Se desactiva para conservar el aspecto.
     THREE_CORE.ColorManagement.enabled = false;
@@ -33114,6 +33142,9 @@
       LAST_2H_CTRL.closeGrip = 0;
       LAST_COMBAT_VFX_PAYLOAD = null;
       if (!bonesMap.Pelvis) return;
+      // Cuerpo Humanoit (MHR) sin clips: partir cada fotograma de la pose de reposo para que las
+      // posturas acumulativas (p. ej. Shoulder.rotation.z += …) no se sumen indefinidamente.
+      if (mannequinRoot && mannequinRoot.userData.isHumanoitMHR) restoreBindPose();
       const kAnim = IMPORTED_RIG_ANIM_ALIAS[anim] || anim;
       if (typeof bonesMap.Pelvis.userData.restY !== 'number') {
         bonesMap.Pelvis.userData.restY = bonesMap.Pelvis.position.y;
@@ -49083,6 +49114,293 @@ function resetCharacter() {
       };
     })(window.THREE);
 
+
+    /* =========================================================================
+       CREADOR ALEATORIO HUMANOIT (MOMENTUM HUMAN RIG)
+       Cuerpo realista MHR (Meta, Apache-2.0) evaluado con los controles semánticos de
+       Humanoit (MIT, github.com/azakhary/humanoit). La malla se segmenta por pesos de piel
+       en las mismas partes y huesos que usa el Creador Humano 1.0 (Torso, UpperArm_L, Thigh_R…),
+       con cada extremidad orientada a lo largo de su eje local -Y: así el amoldado de
+       armaduras, los sockets y las piezas del catálogo funcionan sin cambios.
+       ========================================================================= */
+    const HUMANOIT_BIN = '../humanoit/mhr-lod1.bin';
+    let _humanoitBodyPromise = null;
+    let _humanoitLast = null;   // { profile, values, identityDelta, skin }
+
+    function loadHumanoitBodyOnce() {
+      if (!_humanoitBodyPromise) {
+        _humanoitBodyPromise = HumanoitMHR.loadHumanoitBody(HUMANOIT_BIN).catch(err => { _humanoitBodyPromise = null; throw err; });
+      }
+      return _humanoitBodyPromise;
+    }
+
+    // Normales suavizadas sobre la malla soldada (sin costuras visibles entre segmentos)
+    function humanoitWeldedNormals(body, positions) {
+      const n = new Float32Array(positions.length);
+      const idx = body.indices, map = body.baseIndex;
+      for (let t = 0; t < idx.length; t += 3) {
+        const a = map[idx[t]] * 3, b = map[idx[t + 1]] * 3, c = map[idx[t + 2]] * 3;
+        const ux = positions[b] - positions[a], uy = positions[b + 1] - positions[a + 1], uz = positions[b + 2] - positions[a + 2];
+        const vx = positions[c] - positions[a], vy = positions[c + 1] - positions[a + 1], vz = positions[c + 2] - positions[a + 2];
+        const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+        for (const k of [a, b, c]) { n[k] += nx; n[k + 1] += ny; n[k + 2] += nz; }
+      }
+      for (let i = 0; i < n.length; i += 3) {
+        const l = Math.hypot(n[i], n[i + 1], n[i + 2]) || 1;
+        n[i] /= l; n[i + 1] /= l; n[i + 2] /= l;
+      }
+      return n;
+    }
+
+    function buildHumanoitCharacter(body, gen, skinHex, eyeHex = '#3b2414') {
+      const root = new THREE.Group();
+      root.name = 'HumanoitMHR_Character';
+      const JV = (k) => new THREE.Vector3().fromArray(gen.joints, HumanoitMHR.JOINT[k] * 3);
+      const bones = {};
+      // Convención del Creador Humano 1.0: tronco y raíces de extremidad alineados al mundo; cada
+      // segmento cuelga a lo largo de su -Y local con rotación Euler (x, 0, z). Así las animaciones
+      // genéricas del estudio (que fijan rotation.x / rotation.z) y el IK de armas siguen funcionando.
+      const bone = (name, parent, localPos, euler) => {
+        const g = new THREE.Group();
+        g.name = name;
+        g.position.copy(localPos);
+        if (euler) g.rotation.copy(euler);
+        (parent ? bones[parent] : root).add(g);
+        g.updateMatrixWorld(true);
+        bones[name] = g;
+        return g;
+      };
+      // Euler (x, 0, z) tal que R · (0,-1,0) = d (d expresado en el marco del padre)
+      const hangEuler = (d) => {
+        d = d.clone().normalize();
+        return new THREE.Euler(Math.atan2(-d.z, -d.y * 1 || -1e-6), 0, Math.asin(THREE.MathUtils.clamp(d.x, -1, 1)), 'XYZ');
+      };
+      const inParent = (name, worldDir) => {
+        const q = new THREE.Quaternion();
+        bones[name].getWorldQuaternion(q);
+        return worldDir.clone().applyQuaternion(q.invert());
+      };
+      const root0 = JV('root'), sp0 = JV('spine0'), nk = JV('neck'), hd = JV('head');
+      bone('Pelvis', null, root0);
+      bone('Torso', 'Pelvis', sp0.clone().sub(root0));
+      bone('Neck', 'Torso', nk.clone().sub(sp0));
+      bone('Head', 'Neck', hd.clone().sub(nk));
+      [['L', 'l'], ['R', 'r']].forEach(([S, s]) => {
+        const sh = JV(s + '_uparm'), el = JV(s + '_lowarm'), wr = JV(s + '_wrist');
+        const hip = JV(s + '_upleg'), kn = JV(s + '_lowleg'), an = JV(s + '_foot');
+        // Igual que el Creador: la apertura del brazo vive en Shoulder_* (lo que mueve el IK de armas/escudo),
+        // UpperArm/Forearm quedan en identidad y el codo flexiona en Elbow_*. Piernas: Hip_* abre, Knee_* flexiona.
+        bone('Shoulder_' + S, 'Torso', sh.clone().sub(sp0), hangEuler(el.clone().sub(sh)));
+        bone('UpperArm_' + S, 'Shoulder_' + S, new THREE.Vector3());
+        bone('Elbow_' + S, 'UpperArm_' + S, new THREE.Vector3(0, -el.distanceTo(sh), 0));
+        bones['Elbow_' + S].rotation.copy(hangEuler(inParent('Elbow_' + S, wr.clone().sub(el))));
+        bone('Forearm_' + S, 'Elbow_' + S, new THREE.Vector3());
+        bone('Wrist_' + S, 'Forearm_' + S, new THREE.Vector3(0, -wr.distanceTo(el), 0));
+        bone('Hip_' + S, 'Pelvis', hip.clone().sub(root0), hangEuler(kn.clone().sub(hip)));
+        bone('Thigh_' + S, 'Hip_' + S, new THREE.Vector3());
+        bone('Knee_' + S, 'Thigh_' + S, new THREE.Vector3(0, -kn.distanceTo(hip), 0));
+        bones['Knee_' + S].rotation.copy(hangEuler(inParent('Knee_' + S, an.clone().sub(kn))));
+        bone('Shin_' + S, 'Knee_' + S, new THREE.Vector3());
+        const ank = bone('Ankle_' + S, 'Shin_' + S, new THREE.Vector3(0, -an.distanceTo(kn), 0));
+        const qa = new THREE.Quaternion();
+        bones['Shin_' + S].getWorldQuaternion(qa);
+        ank.quaternion.copy(qa.invert());   // pie alineado al suelo
+        ank.updateMatrixWorld(true);
+      });
+      root.updateMatrixWorld(true);
+
+      const PART_BONE = {
+        Torso: ['Torso', 'Torso_Mesh'], Neck: ['Neck', 'Neck_Mesh'], Head: ['Head', 'Head_Mesh'],
+        Eyes: ['Head', 'eye_mhr'], Mouth: ['Head', 'mouth_mhr_inner']
+      };
+      ['L', 'R'].forEach(S => {
+        PART_BONE['UpperArm_' + S] = ['UpperArm_' + S, `UpperArm_${S}_Mesh`];
+        PART_BONE['Forearm_' + S] = ['Forearm_' + S, `Forearm_${S}_Mesh`];
+        PART_BONE['Hand_' + S] = ['Wrist_' + S, `Hand_${S}_Palm`];
+        PART_BONE['Thigh_' + S] = ['Thigh_' + S, `Thigh_${S}_Mesh`];
+        PART_BONE['Shin_' + S] = ['Shin_' + S, `Shin_${S}_Mesh`];
+        PART_BONE['Foot_' + S] = ['Ankle_' + S, `Foot_${S}_Mesh`];
+      });
+
+      const P = gen.positions, N = humanoitWeldedNormals(body, P);
+      const map = body.baseIndex, idx = body.indices, uv = body.uv;
+      // El casquete del deltoides (pesado al clavícula en MHR) pasa al brazo, como el
+      // "capuchón deltoideo" del Creador: el peto se ajusta al tronco y no a los hombros.
+      const partOf = body.partOfVertex.slice();
+      const shL = JV('l_uparm'), shR = JV('r_uparm');
+      for (let i = 0; i < partOf.length; i++) {
+        if (partOf[i] !== 'Torso') continue;
+        const x = P[i * 3], y = P[i * 3 + 1];
+        const sh = x > 0 ? shL : shR;
+        if (y > sh.y - 0.11 && Math.abs(x) > Math.abs(sh.x) - 0.045) partOf[i] = x > 0 ? 'UpperArm_L' : 'UpperArm_R';
+      }
+      const tris = {};
+      for (let t = 0; t < idx.length; t += 3) {
+        const pa = partOf[map[idx[t]]], pb = partOf[map[idx[t + 1]]], pc = partOf[map[idx[t + 2]]];
+        const part = (pb === pc && pb !== pa) ? pb : pa;
+        (tris[part] || (tris[part] = [])).push(idx[t], idx[t + 1], idx[t + 2]);
+      }
+      const skinMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(skinHex), roughness: 0.6, metalness: 0.0 });
+      skinMat.name = 'HumanoitSkin';
+      const v = new THREE.Vector3(), nrm = new THREE.Vector3();
+      Object.entries(tris).forEach(([part, list]) => {
+        const [boneName, meshName] = PART_BONE[part] || ['Torso', part + '_Mesh'];
+        const bone = bones[boneName];
+        const inv = new THREE.Matrix4().copy(bone.matrixWorld).invert();
+        const invRot = new THREE.Matrix3().setFromMatrix4(inv);
+        const remap = new Map();
+        const pos = [], nor = [], uvs = [], index = [];
+        list.forEach(r => {
+          let k = remap.get(r);
+          if (k === undefined) {
+            k = remap.size;
+            remap.set(r, k);
+            const w = map[r] * 3;
+            v.set(P[w], P[w + 1], P[w + 2]).applyMatrix4(inv);
+            nrm.set(N[w], N[w + 1], N[w + 2]).applyMatrix3(invRot).normalize();
+            pos.push(v.x, v.y, v.z); nor.push(nrm.x, nrm.y, nrm.z); uvs.push(uv[r * 2], uv[r * 2 + 1]);
+          }
+          index.push(k);
+        });
+        const geo = new THREE.BufferGeometry();
+        let mat = skinMat;
+        if (part === 'Eyes') {
+          // Esclerótica + iris por vértice (malla 'eye_*' => detalle facial, no recibe armadura)
+          const iris = new THREE.Color(eyeHex), white = new THREE.Color('#e9e4dc'), col = [];
+          remap.forEach((k, r) => { const c = white.clone().lerp(iris, body.eyeIris[map[r]]); col[k * 3] = c.r; col[k * 3 + 1] = c.g; col[k * 3 + 2] = c.b; });
+          geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+          mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.25, metalness: 0 });
+          mat.name = 'HumanoitEyes';
+        }
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+        geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+        geo.setIndex(index);
+        geo.computeBoundingBox(); geo.computeBoundingSphere();
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.name = meshName;
+        mesh.userData.isPrincipalAnatomy = true;
+        mesh.userData.humanoitPart = part;
+        mesh.castShadow = true; mesh.receiveShadow = true;
+        bone.add(mesh);
+      });
+      root.userData.isHumanoitMHR = true;
+      root.userData.humanoit = { values: gen.values };
+      return root;
+    }
+
+    // Registro común de un cuerpo ya construido (mismo flujo que un .GLB importado)
+    function mountPreparedBodyRoot(newRoot, labelName) {
+      clearAllArmorShells();
+      const CH = window.CreadorHumano;
+      if (mannequinRoot) {
+        if (!(CH && mannequinRoot === CH.characterGroup)) {
+          mannequinRoot.traverse(n => { if (n.isMesh && n.geometry) n.geometry.dispose(); });
+        }
+        scene.remove(mannequinRoot);
+      }
+      mannequinRoot = newRoot;
+      scene.add(mannequinRoot);
+      mannequinRoot.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(mannequinRoot);
+      const size = box.getSize(new THREE.Vector3());
+      ['human-stats-badge', 'humanoit-badge'].forEach(id => { const b = document.getElementById(id); if (b) b.textContent = `${size.y.toFixed(2)}m`; });
+
+      cachedCharBox = null;
+      Object.keys(bonesMap).forEach(k => delete bonesMap[k]);
+      bodySkinMeshes.length = 0;
+      originalSkinMaterials.clear();
+      mannequinRoot.traverse(child => {
+        if (child.name) bonesMap[child.name] = child;
+        if (child.isMesh) {
+          originalSkinMaterials.set(child.uuid, child.material);
+          child.userData.bodyPart = classifyMeshAnatomy(child);
+          bodySkinMeshes.push(child);
+        }
+      });
+      finalizeBodySkinClassification();
+      saveBindPoseOnBones();
+      gltfClips = [];
+      animMixer = null;
+      setupArmorSockets();
+      autoCalibrateGLBFit();
+      reattachCatalogPieces();
+    }
+
+    async function generateHumanoitHuman(profile = 'random', { keepIdentity = false, randomArmor = false } = {}) {
+      let body;
+      try {
+        showToast('Cargando cuerpo Humanoit (MHR)…');
+        body = await loadHumanoitBodyOnce();
+      } catch (err) {
+        console.error(err);
+        showToast('No se pudo cargar el cuerpo Humanoit: ' + err.message);
+        return null;
+      }
+      let spec;
+      if (keepIdentity && _humanoitLast) {
+        spec = _humanoitLast;
+      } else {
+        const r = HumanoitMHR.randomHumanValues(profile);
+        const tones = HumanoitMHR.SKIN_TONES;
+        const eyes = HumanoitMHR.EYE_COLORS;
+        spec = { ...r, skin: tones[Math.floor(Math.random() * tones.length)], eyes: eyes[Math.floor(Math.random() * eyes.length)] };
+      }
+      const gen = body.generate(spec.values, { pose: 'a', identityDelta: spec.identityDelta });
+      _humanoitLast = spec;
+      const root = buildHumanoitCharacter(body, gen, spec.skin, spec.eyes);
+      mountPreparedBodyRoot(root, 'Humanoit');
+      if (randomArmor && Array.isArray(ARMOR_LOOKS) && ARMOR_LOOKS.length) {
+        applyArmorLook(ARMOR_LOOKS[Math.floor(Math.random() * ARMOR_LOOKS.length)]);
+        if (typeof window.__renderTexturePresetsGrid === 'function') window.__renderTexturePresetsGrid();
+      }
+      syncHumanoitSliders();
+      if (!keepIdentity) {
+        const v = spec.values;
+        showToast(`Humanoit · ${spec.profile} · ${v.height} cm · complexión ${v.frame} · músculo ${v.muscle}`);
+      }
+      return root;
+    }
+    window.generateHumanoitHuman = generateHumanoitHuman;
+
+    const HUMANOIT_SLIDER_IDS = ['height', 'frame', 'fullness', 'muscle', 'shoulders', 'chest', 'bust', 'waist', 'hips', 'legLength', 'armLength', 'upperArms', 'thighs', 'headSize'];
+    function syncHumanoitSliders() {
+      if (!_humanoitLast) return;
+      HUMANOIT_SLIDER_IDS.forEach(id => {
+        const el = document.getElementById('humanoit-sl-' + id);
+        const lab = document.getElementById('humanoit-val-' + id);
+        if (el) el.value = _humanoitLast.values[id];
+        if (lab) lab.textContent = _humanoitLast.values[id];
+      });
+    }
+    function setupHumanoitUI() {
+      const wrap = document.getElementById('humanoit-sliders');
+      if (wrap && !wrap.childElementCount) {
+        let timer = null;
+        HumanoitMHR.controls.filter(c => HUMANOIT_SLIDER_IDS.includes(c.id)).forEach(c => {
+          const row = document.createElement('label');
+          row.className = 'flex flex-col gap-0.5 px-0.5';
+          row.innerHTML = `<span class="flex justify-between"><span>${c.label}</span><span id="humanoit-val-${c.id}" class="font-mono text-sky-300">${c.default}</span></span>` +
+            `<input id="humanoit-sl-${c.id}" type="range" min="${c.min}" max="${c.max}" step="1" value="${c.default}" class="accent-sky-500 w-full">`;
+          wrap.appendChild(row);
+          const input = row.querySelector('input');
+          input.addEventListener('input', () => {
+            document.getElementById('humanoit-val-' + c.id).textContent = input.value;
+            if (!_humanoitLast) return;
+            _humanoitLast.values[c.id] = Number(input.value);
+            clearTimeout(timer);
+            timer = setTimeout(() => generateHumanoitHuman(_humanoitLast.profile, { keepIdentity: true }), 160);
+          });
+        });
+      }
+      const btn = document.getElementById('btn-humanoit-random');
+      if (btn) btn.addEventListener('click', () => {
+        const sel = document.getElementById('humanoit-profile-select');
+        const arm = document.getElementById('humanoit-random-armor');
+        generateHumanoitHuman(sel ? sel.value : 'random', { randomArmor: !!(arm && arm.checked) });
+      });
+    }
+    setupHumanoitUI();
 
     function generateCreador3DHumanoGLB(archetype = 'hombre', downloadToDisk = false, customPose = null) {
       if (!window.CreadorHumano) {

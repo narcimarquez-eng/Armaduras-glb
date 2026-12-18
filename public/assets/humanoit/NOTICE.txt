@@ -1,0 +1,18 @@
+Creador aleatorio Humanoit · MHR (Parametric Armor Studio)
+
+mhr-lod1.bin
+  Momentum Human Rig (MHR), LOD1 + rig, release v1 assets
+  Copyright (c) Meta Platforms, Inc. and affiliates.
+  https://github.com/facebookresearch/MHR
+  Apache License, Version 2.0 (ver LICENSE-MHR.txt en esta carpeta).
+  Modificado: se reempaqueta la malla base, UVs, pesos de piel (cuantizados a 8 bits),
+  los 45 vectores de identidad (cuantizados a int16) y el rig (parameter_transform de 204
+  columnas, offsets, prerotaciones, inverse bind pose) en un binario gzip propio.
+  Script: tools/humanoit/empaquetar_mhr.py
+
+public/assets/aistudio/humanoit-mhr.js
+  Contiene código portado de Humanoit (src/body/parameters.js, shape.js, regions.js, rig.js)
+  MIT License · Copyright (c) 2026 Avetis Zakharyan and Humanoit contributors
+  https://github.com/azakhary/humanoit
+
+No se incluye ningún recurso de Epic Games / MetaHuman ni datos que requieran Humanoit Companion.
