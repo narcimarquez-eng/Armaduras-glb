@@ -1366,6 +1366,8 @@
         paintedDye: false,         // cuero teñido y sin brillantitos sueltos (conjuntos ya adaptados)
         shoulderUserScale: 1.00,
         blenderTorso: null,        // { idx: pieza de piezas/torso hecha en Blender, torso: índice al que sustituye }
+        gemColor: null,            // color común para las gemas pequeñas del conjunto
+        blenderShoulders: null,    // lo mismo con las hombreras (piezas/shoulders)
         globalBulk: 1.00, 
         torsoScale: 1.00, 
         torsoOffsetY: 0.00, 
@@ -2146,6 +2148,16 @@
         fit: { paintedLook: true, paintedDye: true, halfArmPauldron: 'l2c_crusader_majestic', shoulderUserScale: 1.25,
                blenderTorso: { idx: 25, torso: 5 } },
         colors: { secondaryColor: '#a4502f', clothColor: '#0a4f46', surfaceTexture: 'dynasty_painted' }
+      },
+      {
+        name: '★ Caballero del León (Blender)',
+        desc: 'Coraza y hombreras de león hechas en Blender a partir de la hoja de dibujos: acero oscuro, oro, runas y gemas azules',
+        gear: { underlayer: 1, helmet: 0, shoulders: 0, torso: 5, gloves: 4, belt: 6, tassets: 6, cuisses: 6, knees: 6, boots: 4, weapon: 5 },
+        texturePreset: 'dynasty_celestial_rose',
+        glow: '#38bdf8',
+        fit: { paintedLook: true, paintedDye: true, halfArmPauldron: 'l2c_crusader_majestic', shoulderUserScale: 1.25,
+               blenderTorso: { idx: 26, torso: 5 }, blenderShoulders: { idx: 17, torso: 5 }, gemColor: '#1c8fe6' },
+        colors: { secondaryColor: '#a8741f', clothColor: '#10203f', surfaceTexture: 'lion_painted' }
       },
       {
         name: '2. Paladín Solar Sagrado (Blanco & Oro)',
@@ -3222,6 +3234,8 @@
 
       if (type === 'dynasty_painted') {
         drawDynastyPainted(ctx, bCtx, size);
+      } else if (type === 'lion_painted') {
+        drawDynastyPainted(ctx, bCtx, size, PALETAS_PINTADAS.leon);
       } else if (type === 'dynasty_celestial_rose') {
         // Armadura Dinastía Celestial (Lineage II, 2ª Imagen): Blanco Nácar con Filigranas de Oro Rosa y Alas de Plumas
         drawBrushedMetalBase(ctx, bCtx, size, '#f8fafc', 0.02);
@@ -28981,60 +28995,80 @@
     };
     const _sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-    // Peto modelado y horneado en Blender (tools/blender/crear_peto_dinastia.py). Sustituye a la coraza por
-    // fórmulas en los conjuntos que lo piden; las hombreras siguen siendo las del estudio.
+    // Piezas modeladas y horneadas en Blender (tools/blender). Sustituyen a las de fórmulas en los conjuntos que
+    // las piden: STATE.fit.blenderTorso = { idx, torso } y STATE.fit.blenderShoulders = { idx, torso }.
     const PETO_BLENDER = { cache: {}, cargando: {} };
+    const PIEZAS_BLENDER = [
+      { fit: 'blenderTorso', carpeta: 'torso', clave: i => i, huesos: ['Torso'], quita: /^(Armor_torso_torso|Paladin_Chest_Emblem|PetoCollar|Gem_Heart_Window)/ },
+      { fit: 'blenderShoulders', carpeta: 'shoulders', clave: i => 'h' + i, huesos: ['UpperArm_L', 'UpperArm_R'], quita: /(Spaulder|Pauldron|Shoulder)/i }
+    ];
+    const pideBlender = d => { const c = STATE.fit[d.fit]; return c && STATE.fit.paintedLook && STATE.equipment.torso === c.torso ? c : null; };
     function petoBlenderActivo() {
-      const c = STATE.fit.blenderTorso;
-      return Boolean(c && STATE.fit.paintedLook && STATE.equipment.torso === c.torso && PETO_BLENDER.cache[c.idx]);
+      const c = pideBlender(PIEZAS_BLENDER[0]);
+      return Boolean(c && PETO_BLENDER.cache[c.idx]);
     }
-    function applyBlenderTorso() {
-      const c = STATE.fit.blenderTorso;
-      if (!c || !STATE.fit.paintedLook || STATE.equipment.torso !== c.torso) return false;
-      const tpl = PETO_BLENDER.cache[c.idx];
-      if (!tpl) {
-        if (PETO_BLENDER.cargando[c.idx]) return PETO_BLENDER.cargando[c.idx] !== 'fallo';
-        PETO_BLENDER.cargando[c.idx] = 'en curso';
-        new GLTFLoader().loadAsync(`${CATALOG_BASE}torso/${c.idx}.glb`).then(g => {
-          PETO_BLENDER.cache[c.idx] = g.scene;
+    // Devuelve true mientras falte alguna por llegar: así se hornea una sola vez, con todo puesto
+    function applyBlenderPieces() {
+      let esperando = false;
+      PIEZAS_BLENDER.forEach(d => {
+        const c = pideBlender(d); if (!c) return;
+        const k = d.clave(c.idx);
+        if (PETO_BLENDER.cache[k] || PETO_BLENDER.cargando[k] === 'fallo') return;
+        esperando = true;
+        if (PETO_BLENDER.cargando[k]) return;
+        PETO_BLENDER.cargando[k] = 'en curso';
+        new GLTFLoader().loadAsync(`${CATALOG_BASE}${d.carpeta}/${c.idx}.glb`).then(g => {
+          PETO_BLENDER.cache[k] = g.scene;
         }).catch(e => {
-          PETO_BLENDER.cargando[c.idx] = 'fallo';
-          console.warn('Peto de Blender no disponible: se usa el del estudio', e);
-        }).then(() => { if (STATE.fit.blenderTorso && STATE.fit.blenderTorso.idx === c.idx) updateWardrobePieces(); });
-        return true;                                  // esperando: se hornea una sola vez, al llegar
-      }
-      const bone = findBoneFlexible(['Torso']), tBox = getWorldBoxOfParts(['torso']);
-      if (!bone || !tBox) return false;
-      // Fuera la coraza por fórmulas (y sus adornos); se conservan hombreras y brazales
-      const quita = /^(Armor_torso_torso|Paladin_Chest_Emblem|PetoCollar|Gem_Heart_Window)/;
+          PETO_BLENDER.cargando[k] = 'fallo';
+          console.warn('Pieza de Blender no disponible: se usa la del estudio', d.carpeta, c.idx, e);
+        }).then(() => {
+          const falta = PIEZAS_BLENDER.some(q => { const w = pideBlender(q); return w && !PETO_BLENDER.cache[q.clave(w.idx)] && PETO_BLENDER.cargando[q.clave(w.idx)] !== 'fallo'; });
+          if (!falta && pideBlender(d)) updateWardrobePieces();
+        });
+      });
+      if (esperando) return true;
+      PIEZAS_BLENDER.forEach(d => { const c = pideBlender(d); if (c && PETO_BLENDER.cache[d.clave(c.idx)]) ponerPiezaBlender(d, d.clave(c.idx)); });
+      return false;
+    }
+    function ponerPiezaBlender(d, k) {
+      const tpl = PETO_BLENDER.cache[k], tBox = getWorldBoxOfParts(['torso']);
+      if (!tBox || d.huesos.some(h => !findBoneFlexible([h]))) return;
+      // Fuera la versión por fórmulas (y sus adornos); el resto del conjunto se conserva
       slotArmorMeshes.torso = slotArmorMeshes.torso.filter(o => {
-        let n = ''; for (let q = o; q && q !== mannequinRoot && !q.isBone && !n; q = q.parent) n = q.name;
-        if (!quita.test(n)) return true;
-        const k = generatedArmorShells.indexOf(o); if (k >= 0) generatedArmorShells.splice(k, 1);
+        let quitar = false; for (let q = o; q && q !== mannequinRoot && !q.isBone && !quitar; q = q.parent) quitar = d.quita.test(q.name) && !q.userData.horneadoBlender && !d.huesos.includes(q.name);
+        if (!quitar) return true;
+        const i = generatedArmorShells.indexOf(o); if (i >= 0) generatedArmorShells.splice(i, 1);
         if (o.parent) o.parent.remove(o);
         o.traverse(m => { if (m.isMesh) { m.geometry.dispose(); if (m.material && m.material !== _armorLeatherMat) [].concat(m.material).forEach(x => x.dispose()); } });
         return false;
       });
-      // Se ajusta al cuerpo actual comparando su caja con la del maniquí con el que se modeló
-      const hueso = tpl.getObjectByName('Torso');
-      let ref = null; try { ref = JSON.parse(hueso.userData.caja_torso); } catch (e) { }
-      const esc = new THREE.Vector3(1, 1, 1);
-      if (ref) ['x', 'y', 'z'].forEach((a, i) => { esc[a] = THREE.MathUtils.clamp((tBox.max[a] - tBox.min[a]) / (ref.max[i] - ref.min[i]), 0.7, 1.4); });
       tpl.updateMatrixWorld(true);
-      const inv = new THREE.Matrix4().copy(hueso.matrixWorld).invert(), M = new THREE.Matrix4();
-      tpl.traverse(o => {
-        if (!o.isMesh) return;
-        const m = new THREE.Mesh(o.geometry.clone(), o.material.clone());
-        m.name = o.name;
-        m.geometry.applyMatrix4(M.multiplyMatrices(inv, o.matrixWorld));
-        // El estudio trabaja sin conversión de color: la textura se muestra tal como está pintada
-        if (m.material.map) { m.material.map = PETO_BLENDER.cache['map' + c.idx] || (PETO_BLENDER.cache['map' + c.idx] = m.material.map.clone()); m.material.map.colorSpace = THREE.NoColorSpace; m.material.map.anisotropy = 4; }
-        else m.material.color.set('#c8143c');
-        m.scale.copy(esc); m.castShadow = m.receiveShadow = true;
-        m.userData.isArmorShell = true; m.userData.slot = 'torso'; m.userData.horneadoBlender = true;
-        bone.add(m); generatedArmorShells.push(m); slotArmorMeshes.torso.push(m);
+      d.huesos.forEach(nombre => {
+        const bone = findBoneFlexible([nombre]), hueso = tpl.getObjectByName(nombre); if (!hueso) return;
+        // Se ajusta al cuerpo actual comparando su caja con la del maniquí con el que se modeló
+        let ref = null; try { ref = JSON.parse(hueso.userData.caja_torso); } catch (e) { }
+        const esc = new THREE.Vector3(1, 1, 1);
+        if (ref) ['x', 'y', 'z'].forEach((a, i) => { esc[a] = THREE.MathUtils.clamp((tBox.max[a] - tBox.min[a]) / (ref.max[i] - ref.min[i]), 0.7, 1.4); });
+        if (d.huesos.length > 1) esc.setScalar((esc.x + esc.y + esc.z) / 3);      // en el brazo los ejes van girados: escala pareja
+        const inv = new THREE.Matrix4().copy(hueso.matrixWorld).invert(), M = new THREE.Matrix4();
+        hueso.traverse(o => {
+          if (!o.isMesh) return;
+          const m = new THREE.Mesh(o.geometry.clone(), o.material.clone());
+          m.name = o.name;
+          m.geometry.applyMatrix4(M.multiplyMatrices(inv, o.matrixWorld));
+          // El estudio trabaja sin conversión de color: las texturas se muestran tal como están pintadas
+          ['map', 'emissiveMap'].forEach(t => {
+            if (!m.material[t]) return;
+            const kt = t + k; m.material[t] = PETO_BLENDER.cache[kt] || (PETO_BLENDER.cache[kt] = m.material[t].clone());
+            m.material[t].colorSpace = THREE.NoColorSpace; m.material[t].anisotropy = 4;
+          });
+          if (!m.material.map) m.material.color.set('#c8143c');
+          m.scale.copy(esc); m.castShadow = m.receiveShadow = true;
+          m.userData.isArmorShell = true; m.userData.slot = 'torso'; m.userData.horneadoBlender = true;
+          bone.add(m); generatedArmorShells.push(m); slotArmorMeshes.torso.push(m);
+        });
       });
-      return false;
     }
 
     // Mallas de armadura que no son tela simulada (la tela se mueve: ni se deforma ni se le hornea oclusión)
@@ -29132,10 +29166,17 @@
     // Metal satinado: el brillo acompaña a lo pintado en lugar de sustituirlo.
     // Se clonan: algunos materiales (el cuero) son únicos y los comparten otros conjuntos.
     function applyPaintedMaterials(list) {
-      const clones = new Map();
+      const clones = new Map(), gemas = new Map();
       list.forEach(({ mesh }) => {
-        const src = mesh.material;
-        if (!src || Array.isArray(src) || !src.isMeshStandardMaterial || src.transparent) return;
+        let src = mesh.material;
+        if (!src || Array.isArray(src) || !src.isMeshStandardMaterial) return;
+        // Rubíes y esmeraldas de serie: del color de gema del conjunto, si lo tiene
+        if (STATE.fit.gemColor && ['ff123e', '00e676'].includes(src.color.getHexString())) {
+          let g = gemas.get(src);
+          if (!g) { g = src.clone(); g.color.set(STATE.fit.gemColor); g.emissive.set(STATE.fit.gemColor).multiplyScalar(0.35); gemas.set(src, g); }
+          src = mesh.material = g;
+        }
+        if (src.transparent) return;
         let m = clones.get(src);
         if (!m) {
           m = src.clone(); clones.set(src, m);
@@ -29335,7 +29376,7 @@
       if (on || PAINTED.lights) setPaintedLights(on);
       PAINTED.list = null;
       if (!on || !mannequinRoot) return;
-      const esperando = applyBlenderTorso();
+      const esperando = applyBlenderPieces();
       let list = paintedArmorMeshes();
       if (STATE.fit.paintedDye) list = stripPaintedClutter(list);
       // Si dos mallas comparten geometría, cada una necesita la suya para deformarse y pintarse una sola vez
@@ -29365,13 +29406,17 @@
     }
 
     // Placa de Dinastía repintada: nácar a pinceladas y acantos anchos de oro rosa con sombra y filo de luz propios
-    function drawDynastyPainted(ctx, bCtx, size) {
+    const PALETAS_PINTADAS = {
+      dinastia: { base: '#eef0f5', tonos: ['#ffffff', '#cfd8ea', '#f6dcd6', '#c3cadd', '#ffffff', '#e9cfd2'], sombra: '#6d5566', oro: ['#4a2224', '#9c5238', '#d08c64', '#ffe9c8'] },
+      leon: { base: '#333c49', tonos: ['#4a5667', '#232a35', '#3d4859', '#1c222c', '#56647a', '#2b3340'], sombra: '#0a0c12', oro: ['#1c0f06', '#7a4e14', '#cf9a38', '#ffe59a'] }
+    };
+    function drawDynastyPainted(ctx, bCtx, size, pal = PALETAS_PINTADAS.dinastia) {
       const rnd = (() => { let s = 1234567; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
       const cx = size * 0.5;
-      ctx.fillStyle = '#eef0f5'; ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = pal.base; ctx.fillRect(0, 0, size, size);
       bCtx.fillStyle = '#7a7a7a'; bCtx.fillRect(0, 0, size, size);
       // Pinceladas diagonales, simétricas
-      const tones = ['#ffffff', '#cfd8ea', '#f6dcd6', '#c3cadd', '#ffffff', '#e9cfd2'];
+      const tones = pal.tonos;
       ctx.lineCap = 'round';
       for (let i = 0; i < 260; i++) {
         const x = rnd() * cx, y = rnd() * size, l = 60 + rnd() * 190, w = 6 + rnd() * 26, a = -0.95 + (rnd() - 0.5) * 0.45;
@@ -29403,12 +29448,12 @@
         leaf(50 * k, y + 72 * k, 120 * k, y + 142 * k, 240 * k, y + 112 * k, 15 * k);
         leaf(200 * k, y + 70 * k, 300 * k, y + 116 * k, 400 * k, y + 62 * k, 13 * k);
       });
-      pass(ctx, '#6d5566', 14, 7, 0.05); pass(ctx, '#4a2224', 3, 4, 1); pass(ctx, '#9c5238', 0, 0, 1); pass(ctx, '#d08c64', -3, -6, 1); pass(ctx, '#ffe9c8', -7, -13, 0.9);
+      pass(ctx, pal.sombra, 14, 7, 0.05); pass(ctx, pal.oro[0], 3, 4, 1); pass(ctx, pal.oro[1], 0, 0, 1); pass(ctx, pal.oro[2], -3, -6, 1); pass(ctx, pal.oro[3], -7, -13, 0.9);
       pass(bCtx, '#b4b4b4', 0, 1, 1); pass(bCtx, '#f4f4f4', 0, -4, 1);
       // Marco ancho moldurado
       const frame = (c, col, w, o) => { c.strokeStyle = col; c.lineWidth = w; c.strokeRect(o, o + 16, size - 2 * o, size - 2 * o - 32); };
-      ctx.globalAlpha = 0.25; frame(ctx, '#6d5566', 52, 26); ctx.globalAlpha = 1;
-      frame(ctx, '#4a2224', 38, 22); frame(ctx, '#9c5238', 30, 22); frame(ctx, '#d08c64', 14, 20); frame(ctx, '#ffe9c8', 4, 17);
+      ctx.globalAlpha = 0.25; frame(ctx, pal.sombra, 52, 26); ctx.globalAlpha = 1;
+      frame(ctx, pal.oro[0], 38, 22); frame(ctx, pal.oro[1], 30, 22); frame(ctx, pal.oro[2], 14, 20); frame(ctx, pal.oro[3], 4, 17);
       frame(bCtx, '#c8c8c8', 36, 22); frame(bCtx, '#ffffff', 18, 22);
     }
 
@@ -39012,7 +39057,7 @@
 
     function randomizeArmorSetup() {
       if (STATE.fit.paintedLook) {   // el aleatorio conserva su acabado de siempre
-        ['paintedLook', 'paintedDye', 'halfArmPauldron', 'shoulderUserScale', 'blenderTorso'].forEach(k => { STATE.fit[k] = FIT_DEFAULTS[k]; });
+        ['paintedLook', 'paintedDye', 'halfArmPauldron', 'shoulderUserScale', 'blenderTorso', 'blenderShoulders', 'gemColor'].forEach(k => { STATE.fit[k] = FIT_DEFAULTS[k]; });
         syncPaintedLookUI();
         if (typeof syncHalfArmPauldronUI === 'function') syncHalfArmPauldronUI();
       }

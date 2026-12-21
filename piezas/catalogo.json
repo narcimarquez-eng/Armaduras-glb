@@ -303,6 +303,12 @@
         "nombre": "6 Alas de Serafín en Oro Rosa & Planetario Dorsal (Archimago)",
         "nivel": 40,
         "archivo": "piezas/shoulders/16.glb"
+      },
+      {
+        "idx": 17,
+        "nombre": "Hombreras del León Rugiente (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/shoulders/17.glb"
       }
     ],
     "torso": [
@@ -455,6 +461,12 @@
         "nombre": "Coraza Dinastía del Corazón Alado (Blender)",
         "nivel": 40,
         "archivo": "piezas/torso/25.glb"
+      },
+      {
+        "idx": 26,
+        "nombre": "Coraza del León Rugiente (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/torso/26.glb"
       }
     ],
     "gloves": [
