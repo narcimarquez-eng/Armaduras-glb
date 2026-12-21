@@ -449,6 +449,12 @@
         "nombre": "Vestidura Real de Terciopelo Amatista & Cuello Serafín (Mago)",
         "nivel": 40,
         "archivo": "piezas/torso/24.glb"
+      },
+      {
+        "idx": 25,
+        "nombre": "Coraza Dinastía del Corazón Alado (Blender)",
+        "nivel": 40,
+        "archivo": "piezas/torso/25.glb"
       }
     ],
     "gloves": [

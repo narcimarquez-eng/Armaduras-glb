@@ -32,7 +32,8 @@ for ranura, items in estudio.items():
         for fam in dict.fromkeys(it.get('familia', 'arma') for it in reales):
             niveles.update(repartir([it for it in reales if it.get('familia', 'arma') == fam]))
     else:
-        niveles = repartir(reales)
+        # Las que traen nivel fijo no cuentan en el reparto: añadirlas no mueve a las demás
+        niveles = repartir([it for it in reales if 'nivel' not in it])
     piezas = []
     for it in reales:
         pieza = {
