@@ -87,6 +87,7 @@ class Taller:
         s.TAM = 1024 if rapido else 2048; s.ESC = s.TAM / 2048
         s.PASO_HI, s.PASO_LO = (2, 3) if rapido else (1, 2)
         s.V, s.EJE, s.piezas, s.rect_v = {}, {}, [], {}
+        s.mapas, s.unidad = {}, 1.0                   # {vista: f(col, fila, fondo) → metros} para piezas enrolladas; metros por píxel
         for k, (v, eje) in vistas.items():
             ab = lambda n: np.asarray(Image.open(os.path.join(carpeta, f'{v}_{n}.png'))).astype(np.float64)
             c = ab('color'); a = ndi.binary_opening(c[..., 3] > 128, iterations=2); R, G, B = c[..., 0], c[..., 1], c[..., 2]
@@ -185,6 +186,7 @@ class Taller:
     # ------------------------------------------------------------------ superficies
     def a3d(s, k, c, f, Y):
         """Punto de la vista k (columna, fila, fondo) en el espacio."""
+        if k in s.mapas: return s.mapas[k](c, f, Y)
         if k == 'f': return np.stack([c - s.EJE[k], Y, s.suelo - f], -1)
         if k == 'b': return np.stack([s.EJE[k] - c, Y, s.suelo - f], -1)
         if k == 'l': return np.stack([Y, c - s.EJE[k], s.suelo - f], -1)          # lateral con el frente a la izquierda
@@ -213,13 +215,14 @@ class Taller:
         i = np.arange(Y.size).reshape(Y.shape); q = np.stack([i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]], -1)[celda]
         P = s.a3d(k, c, f, Y).reshape(-1, 3); U = np.stack(uv(c, f), -1).reshape(-1, 2)
         us = np.unique(q); inv = np.zeros(Y.size, int); inv[us] = np.arange(len(us)); P, q, U = P[us], inv[q], U[us]
-        mira = np.array(MIRA[k], float) * (-1 if voltear else 1)
+        mira = np.array(MIRA.get(k, MIRA['f']), float) * (-1 if voltear else 1)
         n = np.cross(P[q[:, 2]] - P[q[:, 0]], P[q[:, 3]] - P[q[:, 1]]).sum(0)
         if n @ mira < 0: q = q[:, ::-1]
         if canto:                                  # pared hacia dentro en todo el contorno
             e = np.concatenate([q[:, [a, (a + 1) % 4]] for a in range(4)]); cl = {tuple(x) for x in e.tolist()}
             b = np.array([x for x in cl if (x[1], x[0]) not in cl]); vs = np.unique(b); nu = np.full(len(P), -1); nu[vs] = len(P) + np.arange(len(vs))
-            P = np.concatenate([P, P[vs] - mira * canto]); U = np.concatenate([U, U[vs]])
+            dentro_ = s._normales(P, q)[vs] if k in s.mapas else mira
+            P = np.concatenate([P, P[vs] - dentro_ * canto * s.unidad]); U = np.concatenate([U, U[vs]])
             q = np.concatenate([q, np.stack([b[:, 1], b[:, 0], nu[b[:, 0]], nu[b[:, 1]]], -1)])
         if espejo: P = P * np.array([-1, 1, 1]); q = q[:, ::-1]
         return P, q, U
@@ -247,13 +250,17 @@ class Taller:
         s.anadir(nombre, lambda p: s.tira(f, *(lo if p == s.PASO_LO else hi), R), 0)
 
     # ------------------------------------------------------------------ Blender: mallas y horneado
-    def montar(s, nombre, deformar, muestras=(16, 40), distancia_ao=0.07, cuerpo=None, px=0.00055):
+    def montar(s, nombre, deformar, muestras=(16, 40), distancia_ao=0.07, cuerpo=None, px=0.00055, espejo=False):
+        """espejo: `deformar` cambia de mano (hay que dar la vuelta a las caras)."""
+        if espejo:
+            for p in s.piezas:
+                for k in ('lo', 'hi'): p[k] = (p[k][0], p[k][1][:, ::-1], p[k][2])
         s.deformar = deformar; s.nombre = nombre
         bpy.ops.wm.read_factory_settings(use_empty=True); esc = bpy.context.scene; esc.render.engine = 'CYCLES'; esc.cycles.device = 'CPU'
         s.mat = bpy.data.materials.new(nombre); s.mat.use_nodes = True; nt = s.mat.node_tree; nodo = nt.nodes.new('ShaderNodeTexImage'); otro = bpy.data.materials.new('detalle')
         for p in s.piezas:
             P, Q, U = p['hi']; a = ndi.map_coordinates(s.ALTURA, [(1 - U[:, 1]) * s.TAM, U[:, 0] * s.TAM], order=1)
-            if a.any(): P = P + s._normales(P, Q) * a[:, None]
+            if a.any(): P = P + s._normales(P, Q) * a[:, None] * s.unidad
             p['ohi'] = s.crear(p['nombre'] + '_hi', deformar(P), Q, U, otro); P, Q, U = p['lo']
             o = p['olo'] = s.crear(p['nombre'], deformar(P), Q, U, s.mat)
             s._solo(o); m = o.modifiers.new('d', 'DECIMATE' if p['tris'] else 'TRIANGULATE')
@@ -336,7 +343,7 @@ class Taller:
         """Interior de la boca del león: oscuro y rojizo. zona = c0, f0, c1, f1."""
         c = s.V[k]['col']; x, y, e, c0, f0 = s.rect_v[k]
         m = (c.mean(-1) < .33) & (c[..., 0] - c[..., 2] > .10) & (s.COL > zona[0]) & (s.COL < zona[2]) & (s.FIL > zona[1]) & (s.FIL < zona[3])
-        b = np.clip(escalar(ndi.gaussian_filter(m * 1.0, 1), int(s.AN * e), int(s.AL * e)), 0, 1); s.BOCA[y:y + b.shape[0], x:x + b.shape[1]] = b
+        m = ndi.gaussian_filter(m * 1.0, 1)[f0:, c0:]; b = np.clip(escalar(m, int(m.shape[1] * e), int(m.shape[0] * e)), 0, 1)[:s.TAM - y, :s.TAM - x]; s.BOCA[y:y + b.shape[0], x:x + b.shape[1]] = b
 
     # ------------------------------------------------------------------ exportar
     def exportar(s, huesos=None, extra=None):
@@ -348,19 +355,27 @@ class Taller:
         sep, nm = N('SeparateColor'), N('NormalMap'); l(tex['col'].outputs[0], bs.inputs['Base Color']); l(tex['orm'].outputs[0], sep.inputs[0])
         l(sep.outputs[1], bs.inputs['Roughness']); l(sep.outputs[2], bs.inputs['Metallic']); l(tex['nor'].outputs[0], nm.inputs['Color']); l(nm.outputs[0], bs.inputs['Normal'])
         l(tex['emi'].outputs[0], bs.inputs['Emission Color']); bs.inputs['Emission Strength'].default_value = 1.0; s.mat.use_backface_culling = False
-        s._solo(*s.bajas); bpy.ops.object.join(); o = bpy.context.view_layer.objects.active; o.name = o.data.name = s.nombre; col = bpy.context.scene.collection.objects; tris = len(o.data.polygons)
+        # grupos: placas que van a huesos distintos (p. ej. brazal y dorso de la mano)
+        listas = {}
+        for p in s.piezas: listas.setdefault(p.get('grupo', ''), []).append(p['olo'])
+        col = bpy.context.scene.collection.objects; juntas = {}; tris = 0
+        for g, objetos in listas.items():
+            s._solo(*objetos); bpy.ops.object.join(); o = bpy.context.view_layer.objects.active; o.name = o.data.name = s.nombre + g; tris += len(o.data.polygons); juntas[g] = o
         os.makedirs(os.path.dirname(s.salida), exist_ok=True)
         exp = lambda r: bpy.ops.export_scene.gltf(filepath=r, export_format='GLB', export_yup=True, export_image_format='JPEG', export_jpeg_quality=90, export_animations=False, export_extras=True)
         if huesos:
             from mathutils import Matrix
-            raiz = bpy.data.objects.new('CreadorHumano_hombre', None); col.link(raiz)
-            for i, (h, (M, espejo)) in enumerate(huesos.items()):
+            raiz = bpy.data.objects.new('CreadorHumano_hombre', None); col.link(raiz); usadas = set()
+            for h, v in huesos.items():            # v = (matriz de reposo, espejo[, grupo, matriz de las placas al hueso])
+                M, espejo, g, L = (*v, '', None)[:4] if len(v) == 2 else v; o = juntas[g]
                 b = bpy.data.objects.new(h, None); col.link(b); b.parent = raiz; b.matrix_basis = Matrix(M.tolist())
-                p = o if i == 0 else bpy.data.objects.new(s.nombre + '_' + h[-1], o.data.copy())
-                if i: col.link(p)
+                p = o if g not in usadas else bpy.data.objects.new(s.nombre + g + '_' + h[-1], o.data.copy())
+                if g in usadas: col.link(p)
+                usadas.add(g)
+                if L is not None and p is o: p.data.transform(Matrix(L.tolist()))
                 if espejo:
-                    for v in p.data.vertices: v.co.x = -v.co.x
+                    for q in p.data.vertices: q.co.x = -q.co.x
                     p.data.flip_normals()
                 p.parent = b
-                for k, v in (extra or {}).items(): b[k] = json.dumps(v)
-        exp(s.salida); s.aviso(f'{s.salida}: {tris} triángulos{" por pieza" if huesos and len(huesos) > 1 else ""}, {os.path.getsize(s.salida)/1e6:.2f} MB')
+                for k, w in (extra or {}).items(): b[k] = json.dumps(w)
+        exp(s.salida); s.aviso(f'{s.salida}: {tris} triángulos{" por lado" if huesos and len(huesos) > 1 else ""}, {os.path.getsize(s.salida)/1e6:.2f} MB')

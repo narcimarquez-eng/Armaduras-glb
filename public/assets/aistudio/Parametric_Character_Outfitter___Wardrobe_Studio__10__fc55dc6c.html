@@ -1368,6 +1368,9 @@
         blenderTorso: null,        // { idx: pieza de piezas/torso hecha en Blender, torso: índice al que sustituye }
         gemColor: null,            // color común para las gemas pequeñas del conjunto
         blenderShoulders: null,    // lo mismo con las hombreras (piezas/shoulders)
+        blenderGloves: null,       // guanteletes (piezas/gloves)
+        blenderCuisses: null,      // musleras (piezas/cuisses)
+        beltDrop: 0,               // cuánto baja el cinturón, en partes de la altura (sólo con peto de Blender)
         globalBulk: 1.00, 
         torsoScale: 1.00, 
         torsoOffsetY: 0.00, 
@@ -2151,12 +2154,13 @@
       },
       {
         name: '★ Caballero del León (Blender)',
-        desc: 'Coraza y hombreras de león hechas en Blender a partir de la hoja de dibujos: acero oscuro, oro, runas y gemas azules',
-        gear: { underlayer: 1, helmet: 0, shoulders: 0, torso: 5, gloves: 4, belt: 6, tassets: 6, cuisses: 6, knees: 6, boots: 4, weapon: 5 },
+        desc: 'Coraza, hombreras, guanteletes y musleras de león hechos en Blender a partir de la hoja de dibujos: acero oscuro, oro, runas y gemas azules',
+        gear: { underlayer: 1, helmet: 0, shoulders: 0, torso: 5, gloves: 4, belt: 6, tassets: 0, cuisses: 6, knees: 6, boots: 4, weapon: 5 },
         texturePreset: 'dynasty_celestial_rose',
         glow: '#38bdf8',
         fit: { paintedLook: true, paintedDye: true, halfArmPauldron: 'l2c_crusader_majestic', shoulderUserScale: 1.25,
-               blenderTorso: { idx: 26, torso: 5 }, blenderShoulders: { idx: 17, torso: 5 }, gemColor: '#1c8fe6' },
+               blenderTorso: { idx: 26, torso: 5 }, blenderShoulders: { idx: 17, torso: 5 },
+               blenderGloves: { idx: 11, gloves: 4 }, blenderCuisses: { idx: 13, cuisses: 6 }, beltDrop: 0.036, gemColor: '#1c8fe6' },
         colors: { secondaryColor: '#a8741f', clothColor: '#10203f', surfaceTexture: 'lion_painted' }
       },
       {
@@ -28996,13 +29000,15 @@
     const _sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
     // Piezas modeladas y horneadas en Blender (tools/blender). Sustituyen a las de fórmulas en los conjuntos que
-    // las piden: STATE.fit.blenderTorso = { idx, torso } y STATE.fit.blenderShoulders = { idx, torso }.
+    // las piden, p. ej. STATE.fit.blenderTorso = { idx, torso }: pieza del catálogo e índice al que sustituye.
     const PETO_BLENDER = { cache: {}, cargando: {} };
     const PIEZAS_BLENDER = [
-      { fit: 'blenderTorso', carpeta: 'torso', clave: i => i, huesos: ['Torso'], quita: /^(Armor_torso_torso|Paladin_Chest_Emblem|PetoCollar|Gem_Heart_Window)/ },
-      { fit: 'blenderShoulders', carpeta: 'shoulders', clave: i => 'h' + i, huesos: ['UpperArm_L', 'UpperArm_R'], quita: /(Spaulder|Pauldron|Shoulder)/i }
+      { fit: 'blenderTorso', slot: 'torso', carpeta: 'torso', letra: '', huesos: ['Torso'], quita: /^(Armor_torso_torso|Paladin_Chest_Emblem|PetoCollar|Gem_Heart_Window)/ },
+      { fit: 'blenderShoulders', slot: 'torso', carpeta: 'shoulders', letra: 'h', huesos: ['UpperArm_L', 'UpperArm_R'], quita: /(Spaulder|Pauldron|Shoulder)/i },
+      { fit: 'blenderGloves', slot: 'gloves', carpeta: 'gloves', letra: 'g', huesos: ['Forearm_L', 'Forearm_R', 'hand_L', 'hand_R'], quita: /^(Armor_gloves_(forearm|upperarm|hand)|CurvedElbowCouter|Gauntlet_[LR]$)/, forro: ['Hand_L_Palm', 'Hand_R_Palm'] },
+      { fit: 'blenderCuisses', slot: 'cuisses', carpeta: 'cuisses', letra: 'm', huesos: ['Thigh_L', 'Thigh_R'], quita: /./, ademas: { belt: /^Armor_belt_thigh/ } }
     ];
-    const pideBlender = d => { const c = STATE.fit[d.fit]; return c && STATE.fit.paintedLook && STATE.equipment.torso === c.torso ? c : null; };
+    const pideBlender = d => { const c = STATE.fit[d.fit]; return c && STATE.fit.paintedLook && STATE.equipment[d.slot] === c[d.slot] ? c : null; };
     function petoBlenderActivo() {
       const c = pideBlender(PIEZAS_BLENDER[0]);
       return Boolean(c && PETO_BLENDER.cache[c.idx]);
@@ -29012,7 +29018,7 @@
       let esperando = false;
       PIEZAS_BLENDER.forEach(d => {
         const c = pideBlender(d); if (!c) return;
-        const k = d.clave(c.idx);
+        const k = d.letra + c.idx;
         if (PETO_BLENDER.cache[k] || PETO_BLENDER.cargando[k] === 'fallo') return;
         esperando = true;
         if (PETO_BLENDER.cargando[k]) return;
@@ -29023,25 +29029,37 @@
           PETO_BLENDER.cargando[k] = 'fallo';
           console.warn('Pieza de Blender no disponible: se usa la del estudio', d.carpeta, c.idx, e);
         }).then(() => {
-          const falta = PIEZAS_BLENDER.some(q => { const w = pideBlender(q); return w && !PETO_BLENDER.cache[q.clave(w.idx)] && PETO_BLENDER.cargando[q.clave(w.idx)] !== 'fallo'; });
+          const falta = PIEZAS_BLENDER.some(q => { const w = pideBlender(q); return w && !PETO_BLENDER.cache[q.letra + w.idx] && PETO_BLENDER.cargando[q.letra + w.idx] !== 'fallo'; });
           if (!falta && pideBlender(d)) updateWardrobePieces();
         });
       });
       if (esperando) return true;
-      PIEZAS_BLENDER.forEach(d => { const c = pideBlender(d); if (c && PETO_BLENDER.cache[d.clave(c.idx)]) ponerPiezaBlender(d, d.clave(c.idx)); });
+      PIEZAS_BLENDER.forEach(d => { const c = pideBlender(d); if (c && PETO_BLENDER.cache[d.letra + c.idx]) ponerPiezaBlender(d, d.letra + c.idx); });
       return false;
     }
     function ponerPiezaBlender(d, k) {
       const tpl = PETO_BLENDER.cache[k], tBox = getWorldBoxOfParts(['torso']);
       if (!tBox || d.huesos.some(h => !findBoneFlexible([h]))) return;
       // Fuera la versión por fórmulas (y sus adornos); el resto del conjunto se conserva
-      slotArmorMeshes.torso = slotArmorMeshes.torso.filter(o => {
-        let quitar = false; for (let q = o; q && q !== mannequinRoot && !q.isBone && !quitar; q = q.parent) quitar = d.quita.test(q.name) && !q.userData.horneadoBlender && !d.huesos.includes(q.name);
+      const limpia = (slot, quita) => { slotArmorMeshes[slot] = slotArmorMeshes[slot].filter(o => {
+        let quitar = false; for (let q = o; q && q !== mannequinRoot && !q.isBone && !quitar; q = q.parent) quitar = quita.test(q.name) && !q.userData.horneadoBlender && !d.huesos.includes(q.name);
         if (!quitar) return true;
         const i = generatedArmorShells.indexOf(o); if (i >= 0) generatedArmorShells.splice(i, 1);
         if (o.parent) o.parent.remove(o);
         o.traverse(m => { if (m.isMesh) { m.geometry.dispose(); if (m.material && m.material !== _armorLeatherMat) [].concat(m.material).forEach(x => x.dispose()); } });
         return false;
+      }); };
+      limpia(d.slot, d.quita);
+      Object.entries(d.ademas || {}).forEach(([slot, quita]) => limpia(slot, quita));
+      // Guante de cuero: tapa la piel que asoma entre la placa del dorso y los dedos
+      (d.forro || []).forEach(nombre => {
+        const palma = mannequinRoot.getObjectByName(nombre); if (!palma || !palma.isMesh || !palma.parent) return;
+        const g = palma.geometry.clone(); g.computeBoundingBox(); const c = g.boundingBox.getCenter(new THREE.Vector3());
+        g.translate(-c.x, -c.y, -c.z).scale(1.05, 1.05, 1.05).translate(c.x, c.y, c.z);
+        const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#1a100c', roughness: 0.85, metalness: 0 }));
+        m.name = 'Guante_' + nombre; m.position.copy(palma.position); m.quaternion.copy(palma.quaternion); m.scale.copy(palma.scale);
+        m.castShadow = m.receiveShadow = true; m.userData.isArmorShell = true; m.userData.slot = d.slot; m.userData.horneadoBlender = true;
+        palma.parent.add(m); generatedArmorShells.push(m); slotArmorMeshes[d.slot].push(m);
       });
       tpl.updateMatrixWorld(true);
       d.huesos.forEach(nombre => {
@@ -29065,8 +29083,8 @@
           });
           if (!m.material.map) m.material.color.set('#c8143c');
           m.scale.copy(esc); m.castShadow = m.receiveShadow = true;
-          m.userData.isArmorShell = true; m.userData.slot = 'torso'; m.userData.horneadoBlender = true;
-          bone.add(m); generatedArmorShells.push(m); slotArmorMeshes.torso.push(m);
+          m.userData.isArmorShell = true; m.userData.slot = d.slot; m.userData.horneadoBlender = true;
+          bone.add(m); generatedArmorShells.push(m); slotArmorMeshes[d.slot].push(m);
         });
       });
     }
@@ -29111,6 +29129,12 @@
         p.x *= 1 + 0.11 * k; p.z = p.z * (1 + 0.13 * k * (1 - _sstep(0.80, 0.86, h)));
         return p;
       }
+      if (slot === 'tassets' && F.baja) { p.y -= F.baja; p.x *= 1.06; p.z = 0.012 + (p.z - 0.012) * 1.15; return p; }   // el faldón trasero cuelga del cinturón
+      if (slot === 'belt' && F.baja) {   // cinturón caído sobre las caderas: deja ver las láminas del vientre
+        p.y -= F.baja; const k = _sstep(0.560, 0.60, (p.y - F.y0) / F.H);
+        p.x *= 1 + 0.02 * k; p.z = 0.012 + (p.z - 0.012) * (1 - 0.04 * k);
+        return p;
+      }
       if (slot === 'belt') {   // cintura estrecha del peto de Blender: el cinturón se ciñe a ella
         const k = _sstep(0.612, 0.636, (p.y - F.y0) / F.H);
         p.x *= 1 - 0.055 * k; p.z = 0.012 + (p.z - 0.012) * (1 - 0.10 * k);
@@ -29132,9 +29156,13 @@
     function applyHeroicProportions(list) {
       const F = heroicFields();
       const p = new THREE.Vector3(), q = new THREE.Vector3(), n = new THREE.Vector3(), t1 = new THREE.Vector3(), t2 = new THREE.Vector3(), inv = new THREE.Matrix4();
-      const e = 0.0015, cinto = petoBlenderActivo();
+      const e = 0.0015, cinto = petoBlenderActivo(); F.baja = cinto ? (STATE.fit.beltDrop || 0) * F.H : 0;
+      if (F.baja) CLOTH_SIM_ENTRIES.forEach(t => {      // hebilla y tabardo: bajan enteros, la tela se simula igual
+        if (!t.rootGroup || t.rootGroup.name !== 'Belt_Buckle_And_Tabard') return;
+        t.rootGroup.position.y -= F.baja; t.rootGroup.updateMatrixWorld(true); t.hasPrevWorld = false;
+      });
       list.forEach(({ mesh, slot, isCloth }) => {
-        if (isCloth || mesh.userData.horneadoBlender || !['torso', 'gloves', 'knees', 'boots', cinto ? 'belt' : ''].includes(slot)) return;
+        if (isCloth || mesh.userData.horneadoBlender || !['torso', 'gloves', 'knees', 'boots', cinto ? 'belt' : '', F.baja ? 'tassets' : ''].includes(slot)) return;
         const g = mesh.geometry, P = g.attributes.position, N = g.attributes.normal;
         mesh.updateWorldMatrix(true, false);
         inv.copy(mesh.matrixWorld).invert();
@@ -39057,7 +39085,7 @@
 
     function randomizeArmorSetup() {
       if (STATE.fit.paintedLook) {   // el aleatorio conserva su acabado de siempre
-        ['paintedLook', 'paintedDye', 'halfArmPauldron', 'shoulderUserScale', 'blenderTorso', 'blenderShoulders', 'gemColor'].forEach(k => { STATE.fit[k] = FIT_DEFAULTS[k]; });
+        ['paintedLook', 'paintedDye', 'halfArmPauldron', 'shoulderUserScale', 'blenderTorso', 'blenderShoulders', 'blenderGloves', 'blenderCuisses', 'beltDrop', 'gemColor'].forEach(k => { STATE.fit[k] = FIT_DEFAULTS[k]; });
         syncPaintedLookUI();
         if (typeof syncHalfArmPauldronUI === 'function') syncHalfArmPauldronUI();
       }

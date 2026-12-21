@@ -374,6 +374,11 @@
     {
       "idx": 10,
       "name": "Brazales de Oro Rosa & Mangas Catedralicias de Seda (Archimago)"
+    },
+    {
+      "idx": 11,
+      "name": "Guanteletes del León Rugiente (Blender)",
+      "nivel": 45
     }
   ],
   "belt": [
@@ -548,6 +553,11 @@
     {
       "idx": 12,
       "name": "Musleras de Seda Perlada & Filigrana de Oro Rosa (Archimago)"
+    },
+    {
+      "idx": 13,
+      "name": "Musleras del León Rugiente (Blender)",
+      "nivel": 45
     }
   ],
   "knees": [
