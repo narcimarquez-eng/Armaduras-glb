@@ -1362,6 +1362,9 @@
         shield: 11
       },
       fit: { plateRelief: 1.65, metalThin: 0.25, 
+        paintedLook: false,        // acabado pintado estilo L2 (sombreado horneado por vértice)
+        paintedDye: false,         // cuero teñido y sin brillantitos sueltos (conjuntos ya adaptados)
+        shoulderUserScale: 1.00,
         globalBulk: 1.00, 
         torsoScale: 1.00, 
         torsoOffsetY: 0.00, 
@@ -2137,7 +2140,10 @@
         desc: 'De la 2ª imagen: Placas blanco nácar con filigranas de oro rosa, tela esmeralda, corazón alado con rubí y escarpes alados',
         gear: { underlayer: 4, helmet: 2, shoulders: 4, torso: 5, gloves: 4, belt: 6, tassets: 6, cuisses: 6, knees: 6, boots: 4, weapon: 5 },
         texturePreset: 'dynasty_celestial_rose',
-        glow: '#f43f5e'
+        glow: '#f43f5e',
+        // Acabado pintado L2: hombreras de placas grandes, oro rosa real y textura repintada
+        fit: { paintedLook: true, paintedDye: true, halfArmPauldron: 'l2c_crusader_majestic', shoulderUserScale: 1.25 },
+        colors: { secondaryColor: '#a4502f', clothColor: '#0a4f46', surfaceTexture: 'dynasty_painted' }
       },
       {
         name: '2. Paladín Solar Sagrado (Blanco & Oro)',
@@ -2893,6 +2899,7 @@
       syncFitSlidersUI();
       if (typeof syncHalfArmPauldronUI === 'function') syncHalfArmPauldronUI();
       if (typeof syncMonolithBootUI === 'function') syncMonolithBootUI();
+      syncPaintedLookUI();
       updateWardrobePieces();
       showToast(`Rango ${rank.name} · ${cls.name}: ${look.name}`);
     }
@@ -3211,7 +3218,9 @@
       bumpCanvas.width = size; bumpCanvas.height = size;
       const bCtx = bumpCanvas.getContext('2d');
 
-      if (type === 'dynasty_celestial_rose') {
+      if (type === 'dynasty_painted') {
+        drawDynastyPainted(ctx, bCtx, size);
+      } else if (type === 'dynasty_celestial_rose') {
         // Armadura Dinastía Celestial (Lineage II, 2ª Imagen): Blanco Nácar con Filigranas de Oro Rosa y Alas de Plumas
         drawBrushedMetalBase(ctx, bCtx, size, '#f8fafc', 0.02);
         const cx = size * 0.5, cy = size * 0.5;
@@ -17514,7 +17523,10 @@
 
         // 3. LÁMINAS EN CADA FALANGE (hijas de cada falange: siguen la flexión)
         const phalanges = [];
-        hand.traverse(m => { if (m.isMesh && m !== palm && !m.userData.isArmorShell && m.geometry) phalanges.push(m); });
+        // El arma equipada también cuelga de la mano: sus piezas no son falanges (dejaban láminas huérfanas en el .GLB)
+        const held = new Set();
+        [armorSockets.weaponR, armorSockets.shieldL].forEach(sk => { if (sk) sk.traverse(n => held.add(n)); });
+        hand.traverse(m => { if (m.isMesh && m !== palm && !held.has(m) && !m.userData.isArmorShell && m.geometry) phalanges.push(m); });
         phalanges.forEach(m => {
           if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
           const bb = m.geometry.boundingBox;
@@ -28953,6 +28965,398 @@
       groups.forEach(g => g.scale.multiplyScalar(k));
     }
 
+    // >>> ACABADO PINTADO >>>
+    /* =========================================================================
+       ACABADO PINTADO (estilo Lineage II)
+       En L2 el volumen está pintado en la textura, no en los reflejos. Aquí se hornea
+       por vértice (viaja en el .GLB): huecos oscuros, un degradado por placa y cantos claros.
+       Sólo actúa con STATE.fit.paintedLook; el resto de conjuntos no cambia.
+       ========================================================================= */
+    const PAINTED = { 
+      dirs: 28, res: 512, timer: null, lights: null, target: null, depthMat: null,
+      shadow: [0.30, 0.25, 0.36],                                   // sombra violácea, nunca negra
+      lightMul: [0.62, 0.62, 0.30, 0.30, 0.55]                      // hemisferio, principal, contraluz x2, relleno
+    };
+    const _sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+    // Mallas de armadura que no son tela simulada (la tela se mueve: ni se deforma ni se le hornea oclusión)
+    function paintedArmorMeshes() {
+      const cloth = new Set(CLOTH_SIM_ENTRIES.map(e => e.rootGroup));
+      const out = [];
+      ['helmet', 'torso', 'gloves', 'belt', 'tassets', 'cuisses', 'knees', 'boots', 'weapon'].forEach(slot => {
+        (slotArmorMeshes[slot] || []).forEach(root => root.traverse(m => {
+          if (!m.isMesh || m.isInstancedMesh || !m.geometry || !m.geometry.attributes.position) return;
+          let isCloth = false;
+          for (let p = m; p; p = p.parent) if (cloth.has(p)) { isCloth = true; break; }
+          out.push({ mesh: m, slot, isCloth });
+        }));
+      });
+      return out;
+    }
+
+    // Proporciones heroicas: pecho ancho, y antebrazos, rodillas y botas acampanados. Sólo agranda, así el cuerpo nunca asoma.
+    function heroicFields() {
+      const wp = (names) => { const b = findBoneFlexible(names); if (!b) return null; const v = new THREE.Vector3(); b.getWorldPosition(v); return v; };
+      const box = getCharacterWorldBox(), H = Math.max(0.5, box.max.y - box.min.y), y0 = box.min.y;
+      const F = { H, y0, limbs: {} };
+      ['L', 'R'].forEach(s => {
+        F.limbs[s] = {
+          shoulder: wp(['UpperArm_' + s]), elbow: wp(['Elbow_' + s, 'Forearm_' + s]), wrist: wp(['Wrist_' + s]),
+          knee: wp(['Knee_' + s, 'Shin_' + s]), ankle: wp(['Ankle_' + s])
+        };
+      });
+      return F;
+    }
+    function heroicWarp(slot, F, side, p) {
+      const L = F.limbs[side];
+      if (slot === 'torso') {
+        const h = (p.y - F.y0) / F.H, k = _sstep(0.60, 0.74, h);
+        if (F.dome) {   // hombrera: más alta y abombada
+          const y = F.dome[side];
+          p.y = y + (p.y - y) * (p.y > y ? 1.55 : 1.12);
+          p.z *= 1.10;
+        }
+        p.x *= 1 + 0.11 * k; p.z = p.z * (1 + 0.13 * k * (1 - _sstep(0.80, 0.86, h)));
+        return p;
+      }
+      const radial = (a, b, prof) => {
+        const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z, l2 = dx * dx + dy * dy + dz * dz;
+        const t = ((p.x - a.x) * dx + (p.y - a.y) * dy + (p.z - a.z) * dz) / l2;
+        const s = prof(t), cx = a.x + dx * t, cy = a.y + dy * t, cz = a.z + dz * t;
+        p.x = cx + (p.x - cx) * s; p.y = cy + (p.y - cy) * s; p.z = cz + (p.z - cz) * s;
+      };
+      if (slot === 'gloves' && L.elbow && L.wrist) radial(L.elbow, L.wrist, t => 1 + 0.30 * _sstep(-0.35, 0.25, t) * (1 - _sstep(0.55, 1.0, t)));
+      if ((slot === 'boots' || slot === 'knees') && L.knee && L.ankle) {
+        if (p.y > L.ankle.y - 0.02 * F.H) radial(L.knee, L.ankle, t => 1.03 + 0.05 * _sstep(-0.35, 0.0, t) * (1 - _sstep(0.05, 0.30, t)) + 0.20 * _sstep(0.40, 0.85, t));
+        else { p.x = L.ankle.x + (p.x - L.ankle.x) * 1.23; p.z = L.ankle.z + (p.z - L.ankle.z) * 1.14; }
+      }
+      return p;
+    }
+    function applyHeroicProportions(list) {
+      const F = heroicFields();
+      const p = new THREE.Vector3(), q = new THREE.Vector3(), n = new THREE.Vector3(), t1 = new THREE.Vector3(), t2 = new THREE.Vector3(), inv = new THREE.Matrix4();
+      const e = 0.0015;
+      list.forEach(({ mesh, slot, isCloth }) => {
+        if (isCloth || !['torso', 'gloves', 'knees', 'boots'].includes(slot)) return;
+        const g = mesh.geometry, P = g.attributes.position, N = g.attributes.normal;
+        mesh.updateWorldMatrix(true, false);
+        inv.copy(mesh.matrixWorld).invert();
+        const nm = new THREE.Matrix3().getNormalMatrix(mesh.matrixWorld), nmI = new THREE.Matrix3().getNormalMatrix(inv);
+        const c = new THREE.Vector3(); g.computeBoundingBox(); g.boundingBox.getCenter(c).applyMatrix4(mesh.matrixWorld);
+        const side = c.x >= 0 ? 'L' : 'R';
+        let pauldron = false;
+        for (let a = mesh; a && a !== mannequinRoot; a = a.parent) if (/Spaulder|Shoulder|Pauldron/i.test(a.name) && !a.isBone && /_[lr]$/i.test(a.name) && a.name.length > 11) { pauldron = true; break; }
+        F.dome = pauldron && F.limbs.L.shoulder && F.limbs.R.shoulder ? { L: F.limbs.L.shoulder.y, R: F.limbs.R.shoulder.y } : null;
+        for (let i = 0; i < P.count; i++) {
+          p.fromBufferAttribute(P, i).applyMatrix4(mesh.matrixWorld);
+          q.copy(p); heroicWarp(slot, F, side, q);
+          if (N) {   // normal = producto de las tangentes ya deformadas
+            n.fromBufferAttribute(N, i).applyMatrix3(nm).normalize();
+            t1.set(Math.abs(n.x) > 0.8 ? 0 : 1, Math.abs(n.x) > 0.8 ? 1 : 0, 0).cross(n).normalize();
+            t2.copy(n).cross(t1);
+            t1.multiplyScalar(e).add(p); t2.multiplyScalar(e).add(p);
+            heroicWarp(slot, F, side, t1).sub(q); heroicWarp(slot, F, side, t2).sub(q);
+            t1.cross(t2).applyMatrix3(nmI).normalize();
+            N.setXYZ(i, t1.x, t1.y, t1.z);
+          }
+          q.applyMatrix4(inv); P.setXYZ(i, q.x, q.y, q.z);
+        }
+        P.needsUpdate = true; if (N) N.needsUpdate = true;
+        g.computeBoundingBox(); g.computeBoundingSphere();
+      });
+    }
+
+    // Metal satinado: el brillo acompaña a lo pintado en lugar de sustituirlo.
+    // Se clonan: algunos materiales (el cuero) son únicos y los comparten otros conjuntos.
+    function applyPaintedMaterials(list) {
+      const clones = new Map();
+      list.forEach(({ mesh }) => {
+        const src = mesh.material;
+        if (!src || Array.isArray(src) || !src.isMeshStandardMaterial || src.transparent) return;
+        let m = clones.get(src);
+        if (!m) {
+          m = src.clone(); clones.set(src, m);
+          m.userData.painted = true; m.vertexColors = true;
+          if (src.metalness > 0.5) {
+            m.userData.paintMetal = true;
+            m.metalness = 0.42; m.roughness = Math.max(0.42, src.roughness); m.envMapIntensity = 0.75;
+          } else m.envMapIntensity = Math.min(0.4, src.envMapIntensity);
+          if (m.normalMap) m.normalScale.multiplyScalar(1.8);
+          // Cuero teñido con el color de tela del conjunto: menos colores compitiendo
+          if (STATE.fit.paintedDye && src === _armorLeatherMat) { m.color.set(STATE.clothColor).multiplyScalar(0.80); m.map = null; }
+        }
+        mesh.material = m;
+        const g = mesh.geometry;
+        if (!g.attributes.color) g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3));
+      });
+    }
+
+    // Quita el ruido: brillantitos repartidos por todas partes y púas sueltas. El foco queda en el pecho.
+    function stripPaintedClutter(list) {
+      return list.filter(({ mesh, slot }) => {
+        if (slot === 'weapon' || slot === 'helmet') return true;
+        const m = mesh.material, tiny = m && m.color && m.color.getHexString() === 'e0f7fa';
+        if (!tiny && mesh.name !== 'ShellSpike' && !(mesh.parent && mesh.parent.name === 'ShellSpike')) return true;
+        if (mesh.children.length || !mesh.parent) return true;
+        mesh.parent.remove(mesh); mesh.geometry.dispose();
+        return false;
+      });
+    }
+
+    function setPaintedLights(on) {
+      if (!PAINTED.lights) PAINTED.lights = scene.children.filter(o => o.isHemisphereLight || o.isDirectionalLight).map(l => ({ l, i: l.intensity, c: l.color.getHex() }));
+      const f = PAINTED.lightMul;
+      PAINTED.lights.forEach(({ l, i, c }, k) => {
+        l.intensity = on ? i * (f[k] ?? 0.5) : i;
+        l.color.setHex(on && l.isDirectionalLight && k > 1 ? new THREE.Color(c).lerp(new THREE.Color(0xffffff), 0.55).getHex() : c);
+      });
+    }
+
+    // Oclusión: el personaje entero en una sola malla, visto desde muchas direcciones; cada vértice cuenta desde cuántas se ve
+    function bakePaintedShading(list, withBody) {
+      const items = list.filter(it => !it.isCloth);
+      if (!items.length) return { vertices: 0, triangles: 0 };
+      const armor = new Set(withBody ? paintedArmorMeshes().map(it => it.mesh) : []);
+      const occ = items.map(it => it.mesh);
+      mannequinRoot.updateMatrixWorld(true);
+      if (withBody) mannequinRoot.traverse(m => { if (m.isMesh && !armor.has(m) && m.visible && m.geometry && m.geometry.attributes.position && m.material && !m.material.isShaderMaterial && !m.material.transparent) occ.push(m); });
+      let nv = 0, ni = 0;
+      occ.forEach(m => { nv += m.geometry.attributes.position.count; ni += m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count; });
+      const W = new Float32Array(nv * 3), I = new Uint32Array(ni);
+      const v = new THREE.Vector3();
+      let o = 0, k = 0;
+      occ.forEach(m => {
+        const P = m.geometry.attributes.position, ix = m.geometry.index;
+        for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld); W[(o + i) * 3] = v.x; W[(o + i) * 3 + 1] = v.y; W[(o + i) * 3 + 2] = v.z; }
+        if (ix) for (let i = 0; i < ix.count; i++) I[k++] = o + ix.getX(i); else for (let i = 0; i < P.count; i++) I[k++] = o + i;
+        o += P.count;
+      });
+      let nA = 0; items.forEach(it => { nA += it.mesh.geometry.attributes.position.count; });
+      const Nw = new Float32Array(nA * 3); o = 0;
+      const nm = new THREE.Matrix3();
+      items.forEach(({ mesh }) => {
+        const N = mesh.geometry.attributes.normal; nm.getNormalMatrix(mesh.matrixWorld);
+        const c = mesh.geometry.attributes.position.count;
+        for (let i = 0; i < c; i++) { if (N) v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); else v.set(0, 1, 0); Nw[(o + i) * 3] = v.x; Nw[(o + i) * 3 + 1] = v.y; Nw[(o + i) * 3 + 2] = v.z; }
+        o += c;
+      });
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(W, 3)); geo.setIndex(new THREE.BufferAttribute(I, 1));
+      geo.computeBoundingSphere();
+      if (!PAINTED.depthMat) { PAINTED.depthMat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }); PAINTED.depthMat.blending = THREE.NoBlending; }
+      const S = PAINTED.res;
+      if (!PAINTED.target) PAINTED.target = new THREE.WebGLRenderTarget(S, S, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+      const bs = new THREE.Scene(), bm = new THREE.Mesh(geo, PAINTED.depthMat); bm.frustumCulled = false; bs.add(bm);
+      const R = geo.boundingSphere.radius, C = geo.boundingSphere.center;
+      const cam = new THREE.OrthographicCamera(-R, R, R, -R, 0, 2 * R);
+      const px = new Uint8Array(S * S * 4);
+      const visP = new Float32Array(nA), visN = new Float32Array(nA), wP = new Float32Array(nA), wN = new Float32Array(nA);
+      const oldT = renderer.getRenderTarget(), oldC = renderer.getClearColor(new THREE.Color()).clone(), oldA = renderer.getClearAlpha(), oldS = renderer.shadowMap.autoUpdate;
+      renderer.shadowMap.autoUpdate = false;
+      renderer.setRenderTarget(PAINTED.target); renderer.setClearColor(0xffffff, 1);
+      const M = new THREE.Matrix4(), bias = 0.0035 / 2;
+      for (let d = 0; d < PAINTED.dirs; d++) {
+        const y = 1 - 1.75 * (d + 0.5) / PAINTED.dirs, r = Math.sqrt(1 - y * y), a = d * 2.39996323;   // espiral: más cielo que suelo
+        const dx = Math.cos(a) * r, dy = y, dz = Math.sin(a) * r, sky = 0.45 + 0.55 * Math.max(0, y);
+        cam.position.set(C.x + dx * R, C.y + dy * R, C.z + dz * R);
+        cam.up.set(0, Math.abs(y) > 0.95 ? 0 : 1, Math.abs(y) > 0.95 ? 1 : 0); cam.lookAt(C); cam.updateMatrixWorld(true);
+        renderer.clear(); renderer.render(bs, cam);
+        renderer.readRenderTargetPixels(PAINTED.target, 0, 0, S, S, px);
+        M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); const e = M.elements;
+        for (let i = 0; i < nA; i++) {
+          const nx = Nw[i * 3], ny = Nw[i * 3 + 1], nz = Nw[i * 3 + 2];
+          const dn = nx * dx + ny * dy + nz * dz, w = Math.abs(dn) * sky;
+          if (w < 0.03) continue;
+          const sg = dn > 0 ? 1 : -1, X = W[i * 3] + nx * sg * 0.002, Y = W[i * 3 + 1] + ny * sg * 0.002, Z = W[i * 3 + 2] + nz * sg * 0.002;
+          const u = ((e[0] * X + e[4] * Y + e[8] * Z + e[12]) * 0.5 + 0.5) * S | 0, q = ((e[1] * X + e[5] * Y + e[9] * Z + e[13]) * 0.5 + 0.5) * S | 0;
+          if (u < 0 || q < 0 || u >= S || q >= S) continue;
+          const z = (e[2] * X + e[6] * Y + e[10] * Z + e[14]) * 0.5 + 0.5, j = (q * S + u) * 4;
+          const dep = px[j] / 255 + px[j + 1] / 65280 + px[j + 2] / 16711680;
+          const vis = z <= dep + bias / R + 0.0012 ? w : 0;
+          if (dn > 0) { wP[i] += w; visP[i] += vis; } else { wN[i] += w; visN[i] += vis; }
+        }
+      }
+      renderer.setRenderTarget(oldT); renderer.setClearColor(oldC, oldA); renderer.shadowMap.autoUpdate = oldS;
+      geo.dispose();
+
+      o = 0;
+      items.forEach(it => { const c = it.mesh.geometry.attributes.position.count; paintMeshColors(it, W, Nw, o, c, (i) => Math.max(wP[i] > 0 ? visP[i] / wP[i] : 0, wN[i] > 0 ? visN[i] / wN[i] : 0)); o += c; });
+      return { vertices: nA, triangles: ni / 3 };
+    }
+
+    function paintMeshColors({ mesh }, W, Nw, o, c, aoAt) {
+      const g = mesh.geometry, mat = mesh.material;
+      if (!mat || Array.isArray(mat) || !mat.userData.painted) return;
+      // Soldar vértices coincidentes (tabla hash) para medir aristas sin costuras de UV
+      let cap = 16; while (cap < c * 2) cap <<= 1;
+      const table = new Int32Array(cap).fill(-1), weld = new Int32Array(c);
+      const qz = (x) => Math.round(x * 20000) | 0;
+      let ymin = 1e9, ymax = -1e9;
+      for (let i = 0; i < c; i++) {
+        const j = (o + i) * 3, a = qz(W[j]), b = qz(W[j + 1]), d = qz(W[j + 2]);
+        if (W[j + 1] < ymin) ymin = W[j + 1]; if (W[j + 1] > ymax) ymax = W[j + 1];
+        let h = (Math.imul(a, 73856093) ^ Math.imul(b, 19349663) ^ Math.imul(d, 83492791)) & (cap - 1);
+        for (;;) {
+          const t = table[h];
+          if (t < 0) { table[h] = i; weld[i] = i; break; }
+          const l = (o + t) * 3;
+          if (qz(W[l]) === a && qz(W[l + 1]) === b && qz(W[l + 2]) === d) { weld[i] = t; break; }
+          h = (h + 1) & (cap - 1);
+        }
+      }
+      const wn = new Float32Array(c * 3), cv = new Float32Array(c), cn = new Float32Array(c), ao = new Float32Array(c), an = new Float32Array(c);
+      for (let i = 0; i < c; i++) { const w = weld[i], j = (o + i) * 3; wn[w * 3] += Nw[j]; wn[w * 3 + 1] += Nw[j + 1]; wn[w * 3 + 2] += Nw[j + 2]; ao[w] += aoAt(o + i); an[w]++; }
+      for (let i = 0; i < c; i++) { if (weld[i] !== i) continue; const l = Math.hypot(wn[i * 3], wn[i * 3 + 1], wn[i * 3 + 2]) || 1; wn[i * 3] /= l; wn[i * 3 + 1] /= l; wn[i * 3 + 2] /= l; ao[i] /= an[i]; }
+      const ix = g.index, nt = (ix ? ix.count : c) / 3, id = (k) => weld[ix ? ix.getX(k) : k];
+      const sm = new Float32Array(c), sn = new Float32Array(c);
+      const edge = (a, b) => {
+        if (a === b) return;
+        const p = (o + a) * 3, q = (o + b) * 3, x = W[q] - W[p], y = W[q + 1] - W[p + 1], z = W[q + 2] - W[p + 2], l = Math.hypot(x, y, z) || 1e-6;
+        cv[a] -= (wn[a * 3] * x + wn[a * 3 + 1] * y + wn[a * 3 + 2] * z) / l; cn[a]++;
+        cv[b] += (wn[b * 3] * x + wn[b * 3 + 1] * y + wn[b * 3 + 2] * z) / l; cn[b]++;
+        sm[a] += ao[b]; sn[a]++; sm[b] += ao[a]; sn[b]++;
+      };
+      for (let t = 0; t < nt; t++) { const a = id(t * 3), b = id(t * 3 + 1), d = id(t * 3 + 2); edge(a, b); edge(b, d); edge(d, a); }
+
+      const metal = !!mat.userData.paintMetal, gem = mat.emissive && mat.emissiveIntensity > 0.05 && mat.emissive.r + mat.emissive.g + mat.emissive.b > 0.05;
+      const nacre = metal && mat.color.r + mat.color.g + mat.color.b > 2.4;
+      const col = new Float32Array(c * 3), hgt = ymax - ymin;
+      const gAmt = gem ? 0 : _sstep(0.008, 0.05, hgt);
+      for (let i = 0; i < c; i++) {
+        const w = weld[i], j = (o + i) * 3;
+        const A = sn[w] ? 0.5 * ao[w] + 0.5 * sm[w] / sn[w] : ao[w];
+        const open = _sstep(0.08, 0.92, A);                              // hueco -> expuesto
+        const up = 0.5 + 0.5 * wn[w * 3 + 1];                            // luz pintada desde arriba
+        const grad = 1 - gAmt * 0.46 * (1 - _sstep(0, 0.85, (W[j + 1] - ymin) / (hgt || 1)));
+        const conv = cn[w] ? cv[w] / cn[w] : 0;
+        const hi = metal ? _sstep(0.10, 0.38, conv) : 0, cav = _sstep(0.08, 0.34, -conv);
+        let k = open * (0.60 + 0.40 * up) * grad * (1 - 0.35 * cav);
+        k = Math.min(1, k * (metal ? 0.90 : 0.95) + hi * 0.30 * (0.35 + 0.65 * open));
+        if (gem) k = 0.6 + 0.4 * open;
+        let r = PAINTED.shadow[0] + (1 - PAINTED.shadow[0]) * k, gg = PAINTED.shadow[1] + (1 - PAINTED.shadow[1]) * k, b = PAINTED.shadow[2] + (1 - PAINTED.shadow[2]) * k;
+        if (nacre) {                                                     // irisación nácar en pinceladas diagonales
+          const s = Math.sin((W[j] * 0.8 + W[j + 1] * 1.3 + W[j + 2] * 0.9) * 34 + 1.6 * Math.sin(W[j + 1] * 21 + W[j] * 13)) * 0.5 + 0.5;
+          const f = 0.16 * (1 - hi);
+          r *= 1 - f * (1 - s) * 0.95; gg *= 1 - f * (0.35 + 0.35 * s); b *= 1 - f * s * 0.9;
+        }
+        col[i * 3] = r; col[i * 3 + 1] = gg; col[i * 3 + 2] = b;
+      }
+      g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    }
+
+    // Tela simulada: sin oclusión (se mueve), sólo la sombra del cinturón arriba y un degradado
+    function paintClothGradient(list) {
+      const roots = new Map(), v = new THREE.Vector3();
+      list.forEach(it => { if (it.isCloth) { const r = CLOTH_SIM_ENTRIES.find(e => { for (let p = it.mesh; p; p = p.parent) if (p === e.rootGroup) return true; return false; }); if (r) { if (!roots.has(r.rootGroup)) roots.set(r.rootGroup, []); roots.get(r.rootGroup).push(it.mesh); } } });
+      roots.forEach((meshes, root) => {
+        const b = new THREE.Box3().setFromObject(root), h = (b.max.y - b.min.y) || 1;
+        meshes.forEach(m => {
+          const P = m.geometry.attributes.position, C = m.geometry.attributes.color;
+          if (!C || !m.material.userData.painted) return;
+          for (let i = 0; i < P.count; i++) {
+            const y = (b.max.y - v.fromBufferAttribute(P, i).applyMatrix4(m.matrixWorld).y) / h;
+            const k = 0.35 + 0.65 * _sstep(0, 0.55, y);
+            C.setXYZ(i, ...PAINTED.shadow.map(s => s + (1 - s) * k));
+          }
+          C.needsUpdate = true;
+        });
+      });
+    }
+
+    function applyPaintedLook() {
+      clearTimeout(PAINTED.timer); PAINTED.timer = null;
+      const on = Boolean(STATE.fit.paintedLook);
+      if (on || PAINTED.lights) setPaintedLights(on);
+      PAINTED.list = null;
+      if (!on || !mannequinRoot) return;
+      let list = paintedArmorMeshes();
+      if (STATE.fit.paintedDye) list = stripPaintedClutter(list);
+      // Si dos mallas comparten geometría, cada una necesita la suya para deformarse y pintarse una sola vez
+      const seen = new Set();
+      list.forEach(({ mesh, isCloth }) => {
+        if (!isCloth && seen.has(mesh.geometry)) mesh.geometry = mesh.geometry.clone();
+        seen.add(mesh.geometry);
+      });
+      applyHeroicProportions(list);
+      applyPaintedMaterials(list);
+      PAINTED.list = list;
+      PAINTED.timer = setTimeout(flushPaintedBake, 160);   // al arrastrar un deslizador sólo se hornea al soltar
+    }
+
+    // Hornea lo que quede pendiente (también antes de exportar: el sombreado debe ir en el .GLB)
+    function flushPaintedBake() {
+      clearTimeout(PAINTED.timer); PAINTED.timer = null;
+      const list = PAINTED.list; PAINTED.list = null;
+      if (!list || !STATE.fit.paintedLook) return null;
+      restoreBindPose();
+      if (typeof restoreAllClothRestPose === 'function') restoreAllClothRestPose();
+      mannequinRoot.updateMatrixWorld(true);
+      paintClothGradient(list);
+      // El arma va aparte: se mueve con la mano y no debe dejar su sombra pintada en el cuerpo
+      bakePaintedShading(list.filter(it => it.slot === 'weapon'), false);
+      return bakePaintedShading(list.filter(it => it.slot !== 'weapon'), true);
+    }
+
+    // Placa de Dinastía repintada: nácar a pinceladas y acantos anchos de oro rosa con sombra y filo de luz propios
+    function drawDynastyPainted(ctx, bCtx, size) {
+      const rnd = (() => { let s = 1234567; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+      const cx = size * 0.5;
+      ctx.fillStyle = '#eef0f5'; ctx.fillRect(0, 0, size, size);
+      bCtx.fillStyle = '#7a7a7a'; bCtx.fillRect(0, 0, size, size);
+      // Pinceladas diagonales, simétricas
+      const tones = ['#ffffff', '#cfd8ea', '#f6dcd6', '#c3cadd', '#ffffff', '#e9cfd2'];
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 260; i++) {
+        const x = rnd() * cx, y = rnd() * size, l = 60 + rnd() * 190, w = 6 + rnd() * 26, a = -0.95 + (rnd() - 0.5) * 0.45;
+        ctx.globalAlpha = 0.05 + rnd() * 0.13; ctx.strokeStyle = tones[(rnd() * tones.length) | 0]; ctx.lineWidth = w;
+        [1, -1].forEach(d => { ctx.beginPath(); ctx.moveTo(cx + d * x, y); ctx.quadraticCurveTo(cx + d * (x + Math.cos(a) * l * 0.5 + 14), y + Math.sin(a) * l * 0.5, cx + d * (x + Math.cos(a) * l), y + Math.sin(a) * l); ctx.stroke(); });
+      }
+      ctx.globalAlpha = 1;
+      // Trazo que engorda y se afila: sombra proyectada, contorno, cuerpo y filo de luz
+      const leaves = [];
+      const leaf = (x0, y0, x1, y1, x2, y2, w) => leaves.push([x0, y0, x1, y1, x2, y2, w]);
+      const pass = (c, style, dy, k, alpha) => {
+        c.globalAlpha = alpha; c.fillStyle = style;
+        leaves.forEach(([x0, y0, x1, y1, x2, y2, w]) => [1, -1].forEach(d => {
+          for (let i = 0; i <= 60; i++) {
+            const t = i / 60, u = 1 - t, X = u * u * x0 + 2 * u * t * x1 + t * t * x2, Y = u * u * y0 + 2 * u * t * y1 + t * t * y2;
+            const r = Math.max(0.6, w * Math.pow(Math.sin(Math.PI * Math.min(1, 0.12 + 0.88 * t)), 0.8) + k);
+            c.beginPath(); c.arc(cx + d * X, Y + dy, r, 0, 6.2832); c.fill();
+          }
+        }));
+        c.globalAlpha = 1;
+      };
+      [[235, 1.0], [545, 1.18], [850, 1.0]].forEach(([y, k]) => {
+        leaf(10, y + 66 * k, 130 * k, y + 84 * k, 215 * k, y - 44 * k, 25 * k);
+        leaf(110 * k, y + 46 * k, 250 * k, y + 74 * k, 345 * k, y - 26 * k, 20 * k);
+        leaf(215 * k, y - 44 * k, 220 * k, y - 118 * k, 130 * k, y - 104 * k, 15 * k);
+        leaf(130 * k, y - 104 * k, 84 * k, y - 84 * k, 112 * k, y - 46 * k, 10 * k);
+        leaf(240 * k, y + 26 * k, 370 * k, y + 28 * k, 425 * k, y - 78 * k, 16 * k);
+        leaf(345 * k, y - 26 * k, 372 * k, y - 84 * k, 318 * k, y - 104 * k, 10 * k);
+        leaf(50 * k, y + 72 * k, 120 * k, y + 142 * k, 240 * k, y + 112 * k, 15 * k);
+        leaf(200 * k, y + 70 * k, 300 * k, y + 116 * k, 400 * k, y + 62 * k, 13 * k);
+      });
+      pass(ctx, '#6d5566', 14, 7, 0.05); pass(ctx, '#4a2224', 3, 4, 1); pass(ctx, '#9c5238', 0, 0, 1); pass(ctx, '#d08c64', -3, -6, 1); pass(ctx, '#ffe9c8', -7, -13, 0.9);
+      pass(bCtx, '#b4b4b4', 0, 1, 1); pass(bCtx, '#f4f4f4', 0, -4, 1);
+      // Marco ancho moldurado
+      const frame = (c, col, w, o) => { c.strokeStyle = col; c.lineWidth = w; c.strokeRect(o, o + 16, size - 2 * o, size - 2 * o - 32); };
+      ctx.globalAlpha = 0.25; frame(ctx, '#6d5566', 52, 26); ctx.globalAlpha = 1;
+      frame(ctx, '#4a2224', 38, 22); frame(ctx, '#9c5238', 30, 22); frame(ctx, '#d08c64', 14, 20); frame(ctx, '#ffe9c8', 4, 17);
+      frame(bCtx, '#c8c8c8', 36, 22); frame(bCtx, '#ffffff', 18, 22);
+    }
+
+    function syncPaintedLookUI() {
+      const b = document.getElementById('btn-painted-look');
+      if (!b) return;
+      const on = Boolean(STATE.fit.paintedLook);
+      b.textContent = `Acabado pintado L2: ${on ? 'activado' : 'desactivado'}`;
+      b.setAttribute('aria-pressed', on);
+      ['bg-amber-500/20', 'text-amber-200', 'border-amber-500/50'].forEach(c => b.classList.toggle(c, on));
+      ['bg-slate-800', 'text-slate-300', 'border-slate-700'].forEach(c => b.classList.toggle(c, !on));
+    }
+    // <<< ACABADO PINTADO <<<
+
     function updateWardrobePieces() {
       // Restaurar pose base del rig antes de calcular matrices de mundo para ornamentos articulados
       restoreBindPose();
@@ -28995,6 +29399,7 @@
       document.getElementById('status-text').textContent = `${count} piezas ensambladas`;
       refreshActiveItemButtons();
       syncShieldAvailabilityUI();
+      applyPaintedLook();
     }
 
     // Con un arma a dos manos (o con el arco, que ocupa la izquierda) no cabe escudo:
@@ -37306,6 +37711,19 @@
       });
       pc.appendChild(l2Grid);
 
+      // Interruptor del acabado pintado: compara al momento y permite probarlo en cualquier conjunto
+      const paintBtn = document.createElement('button');
+      paintBtn.id = 'btn-painted-look';
+      paintBtn.className = 'w-full px-2.5 py-2 rounded-xl text-[11px] font-semibold border transition';
+      paintBtn.addEventListener('click', () => {
+        STATE.fit.paintedLook = !STATE.fit.paintedLook;
+        syncPaintedLookUI();
+        updateWardrobePieces();
+        showToast(`Acabado pintado L2: ${STATE.fit.paintedLook ? 'activado' : 'desactivado'}`);
+      });
+      pc.appendChild(paintBtn);
+      syncPaintedLookUI();
+
       CHARACTER_PRESETS.forEach(cp => {
         const card = document.createElement('div');
         card.className = 'glass-btn p-2.5 rounded-2xl flex items-center justify-between cursor-pointer group';
@@ -37348,6 +37766,10 @@
           STATE.clothColor = tp.cloth; STATE.metalness = tp.metalness; STATE.roughness = tp.roughness;
           STATE.surfaceTexture = tp.texture; STATE.bumpDepth = tp.bump; STATE.textureTiling = tp.tiling;
           STATE.glowColor = cp.glow;
+          if (cp.fit) Object.assign(STATE.fit, cp.fit);
+          if (cp.colors) Object.assign(STATE, cp.colors);
+          syncPaintedLookUI();
+          if (typeof syncHalfArmPauldronUI === 'function') syncHalfArmPauldronUI();
           updateSlotTextureBadgesUI();
           syncMaterialUI();
           syncFitSlidersUI();
@@ -38523,6 +38945,11 @@
     }
 
     function randomizeArmorSetup() {
+      if (STATE.fit.paintedLook) {   // el aleatorio conserva su acabado de siempre
+        ['paintedLook', 'paintedDye', 'halfArmPauldron', 'shoulderUserScale'].forEach(k => { STATE.fit[k] = FIT_DEFAULTS[k]; });
+        syncPaintedLookUI();
+        if (typeof syncHalfArmPauldronUI === 'function') syncHalfArmPauldronUI();
+      }
       STATE.fit.villagerOutfit = null;
       if (typeof window.syncVillagerUI === 'function') window.syncVillagerUI();
       // Muestrear directamente de las 56 Texturas Precargadas de Alta Fantasía
@@ -38728,6 +39155,7 @@
     }
 
     function exportSlotToGLB(slotName) {
+      flushPaintedBake();
       if (typeof THREE.GLTFExporter === 'undefined') { showToast("Cargando GLTFExporter..."); return; }
       if (typeof restoreAllClothRestPose === 'function') restoreAllClothRestPose();
       const exporter = new THREE.GLTFExporter();
@@ -39469,6 +39897,7 @@
     function exportLightweightGLB(armorOnly = false) {
       if (typeof THREE.GLTFExporter === 'undefined' || !mannequinRoot) { showToast("Exportador no disponible"); return; }
       showToast("Preparando GLB ligero…");
+      flushPaintedBake();
       loadMeshoptSimplifier().then((MS) => {
         const restoreBow = prepareBowForExport();
         try {
