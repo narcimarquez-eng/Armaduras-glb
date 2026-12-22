@@ -205,6 +205,12 @@
         "nombre": "Corona Serafín del Eclipse & Halo Radiante (Archimago)",
         "nivel": 40,
         "archivo": "piezas/helmet/13.glb"
+      },
+      {
+        "idx": 14,
+        "nombre": "Corona del León Rugiente (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/helmet/14.glb"
       }
     ],
     "shoulders": [
@@ -615,6 +621,12 @@
         "nombre": "Cinturón del Dragón Rúnico con Gema Cian",
         "nivel": 40,
         "archivo": "piezas/belt/13.glb"
+      },
+      {
+        "idx": 14,
+        "nombre": "Cinturón del León Rugiente (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/belt/14.glb"
       }
     ],
     "tassets": [
@@ -701,6 +713,12 @@
         "nombre": "Escarcelas del Dragón Rúnico (Placa Lateral + Cuero)",
         "nivel": 40,
         "archivo": "piezas/tassets/15.glb"
+      },
+      {
+        "idx": 16,
+        "nombre": "Escarcelas del León Rugiente (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/tassets/16.glb"
       }
     ],
     "cuisses": [
@@ -855,6 +873,12 @@
         "nombre": "Rodilleras de Media Luna Serafín en Oro Rosa (Archimago)",
         "nivel": 40,
         "archivo": "piezas/knees/12.glb"
+      },
+      {
+        "idx": 13,
+        "nombre": "Rodilleras del León Rugiente (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/knees/13.glb"
       }
     ],
     "boots": [
@@ -923,6 +947,12 @@
         "nombre": "Escarpes Reales de Terciopelo Amatista & Oro Rosa (Archimago)",
         "nivel": 40,
         "archivo": "piezas/boots/17.glb"
+      },
+      {
+        "idx": 18,
+        "nombre": "Grebas y Escarpes del León Rugiente (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/boots/18.glb"
       }
     ],
     "weapon": [
@@ -1006,7 +1036,7 @@
       {
         "idx": 12,
         "nombre": "Espada Larga de Caballero",
-        "nivel": 5,
+        "nivel": 4,
         "archivo": "piezas/weapon/12.glb",
         "familia": "espada"
       },
@@ -1020,49 +1050,49 @@
       {
         "idx": 14,
         "nombre": "Falcata de Guerra",
-        "nivel": 12,
+        "nivel": 11,
         "archivo": "piezas/weapon/14.glb",
         "familia": "espada"
       },
       {
         "idx": 15,
         "nombre": "Cimitarra Dorada",
-        "nivel": 15,
+        "nivel": 14,
         "archivo": "piezas/weapon/15.glb",
         "familia": "espada"
       },
       {
         "idx": 16,
         "nombre": "Espada Bastarda Gótica",
-        "nivel": 19,
+        "nivel": 17,
         "archivo": "piezas/weapon/16.glb",
         "familia": "espada"
       },
       {
         "idx": 17,
         "nombre": "Estoque de Torneo",
-        "nivel": 22,
+        "nivel": 20,
         "archivo": "piezas/weapon/17.glb",
         "familia": "espada"
       },
       {
         "idx": 18,
         "nombre": "Espada Flamígera Ondulada",
-        "nivel": 26,
+        "nivel": 24,
         "archivo": "piezas/weapon/18.glb",
         "familia": "espada"
       },
       {
         "idx": 19,
         "nombre": "Claymore de Clan",
-        "nivel": 29,
+        "nivel": 27,
         "archivo": "piezas/weapon/19.glb",
         "familia": "espada"
       },
       {
         "idx": 20,
         "nombre": "Gladius Imperial",
-        "nivel": 33,
+        "nivel": 30,
         "archivo": "piezas/weapon/20.glb",
         "familia": "espada"
       },
@@ -1520,6 +1550,13 @@
         "nivel": 50,
         "archivo": "piezas/weapon/85.glb",
         "familia": "cetro"
+      },
+      {
+        "idx": 86,
+        "nombre": "Espada del León Rugiente (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/weapon/86.glb",
+        "familia": "espada"
       }
     ],
     "shield": [
@@ -1552,6 +1589,12 @@
         "nombre": "Grimorio Iluminado del Eclipse & Orbe Serafín (Archimago)",
         "nivel": 50,
         "archivo": "piezas/shield/15.glb"
+      },
+      {
+        "idx": 16,
+        "nombre": "Escudo del León Rugiente (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/shield/16.glb"
       }
     ]
   },

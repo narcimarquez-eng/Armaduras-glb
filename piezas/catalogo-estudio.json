@@ -141,6 +141,11 @@
     {
       "idx": 13,
       "name": "Corona Serafín del Eclipse & Halo Radiante (Archimago)"
+    },
+    {
+      "idx": 14,
+      "name": "Corona del León Rugiente (Blender)",
+      "nivel": 45
     }
   ],
   "shoulders": [
@@ -437,6 +442,11 @@
     {
       "idx": 13,
       "name": "Cinturón del Dragón Rúnico con Gema Cian"
+    },
+    {
+      "idx": 14,
+      "name": "Cinturón del León Rugiente (Blender)",
+      "nivel": 45
     }
   ],
   "tassets": [
@@ -499,6 +509,11 @@
     {
       "idx": 15,
       "name": "Escarcelas del Dragón Rúnico (Placa Lateral + Cuero)"
+    },
+    {
+      "idx": 16,
+      "name": "Escarcelas del León Rugiente (Blender)",
+      "nivel": 45
     }
   ],
   "cuisses": [
@@ -612,6 +627,11 @@
     {
       "idx": 12,
       "name": "Rodilleras de Media Luna Serafín en Oro Rosa (Archimago)"
+    },
+    {
+      "idx": 13,
+      "name": "Rodilleras del León Rugiente (Blender)",
+      "nivel": 45
     }
   ],
   "boots": [
@@ -662,6 +682,11 @@
     {
       "idx": 17,
       "name": "Escarpes Reales de Terciopelo Amatista & Oro Rosa (Archimago)"
+    },
+    {
+      "idx": 18,
+      "name": "Grebas y Escarpes del León Rugiente (Blender)",
+      "nivel": 45
     }
   ],
   "weapon": [
@@ -1099,6 +1124,12 @@
       "name": "Gran Cetro Planetario del Serafín Astral (Archimago)",
       "familia": "cetro",
       "nivel": 50
+    },
+    {
+      "idx": 86,
+      "name": "Espada del León Rugiente (Blender)",
+      "familia": "espada",
+      "nivel": 45
     }
   ],
   "shield": [
@@ -1130,6 +1161,11 @@
       "idx": 15,
       "name": "Grimorio Iluminado del Eclipse & Orbe Serafín (Archimago)",
       "nivel": 50
+    },
+    {
+      "idx": 16,
+      "name": "Escudo del León Rugiente (Blender)",
+      "nivel": 45
     }
   ]
 }

@@ -67,6 +67,24 @@ def integrar(V, K=2.0, salto=14):
     return h
 
 
+def leer_vista(carpeta, v):
+    """Capas de una vista de la hoja: color, contorno, normales, profundidad y qué es oro, gema o cuero."""
+    ab = lambda n: np.asarray(Image.open(os.path.join(carpeta, f'{v}_{n}.png'))).astype(np.float64)
+    c = ab('color'); a = ndi.binary_opening(c[..., 3] > 128, iterations=2); R, G, B = c[..., 0], c[..., 1], c[..., 2]
+    oro = a & (R > 120) & (R - B > 45)
+    return dict(col=c[..., :3] / 255, al=a, nor=ab('normales') / 127.5 - 1, pro=ndi.median_filter(ab('profundidad'), 5), oro=oro,
+                gema=a & (B > R + 50) & (B > 150), cuero=ndi.binary_opening(a & ~oro & (R > B + 22) & (R > 58) & (R < 165) & (G < 0.75 * R)))
+
+
+def volumen(V):
+    """Altura de la vista; guarda el resultado en la carpeta temporal para no repetir la cuenta."""
+    if 'h' in V: return V['h']
+    h = hashlib.sha1(b'v1' + V['nor'].tobytes() + V['pro'].tobytes() + V['al'].tobytes()).hexdigest()[:20]
+    r = os.path.join(tempfile.gettempdir(), f'hoja_placas_{h}.npy')
+    if os.path.exists(r): return np.load(r)
+    z = integrar(V); np.save(r, z); return z
+
+
 def cargar_cuerpo(ruta):
     """Radio del torso del maniquí: devuelve (referencia, función radio(ángulo en grados, altura))."""
     ref = json.load(open(ruta, encoding='utf-8')); TH, Y, R = np.array(ref['theta'], float), np.array(ref['y']), np.array(ref['r'])
@@ -82,23 +100,20 @@ MIRA = {'f': (0, -1, 0), 'b': (0, 1, 0), 'l': (1, 0, 0), 't': (0, 0, 1)}
 
 class Taller:
     def __init__(s, carpeta, vistas, suelo, salida, rapido=False):
-        """vistas: {'f': ('frente', columna del eje), ...}; suelo: fila de z = 0."""
+        """vistas: {'f': ('frente' o lámina de dibujo.py, columna del eje), ...}; suelo: fila de z = 0."""
+        s.padres = {}
+        s.puentes = False                          # True: cada dibujo es una sola chapa y los escalones del relieve se cierran
         s.t0 = time.time(); s.salida = salida; s.rapido = rapido; s.suelo = suelo
         s.TAM = 1024 if rapido else 2048; s.ESC = s.TAM / 2048
         s.PASO_HI, s.PASO_LO = (2, 3) if rapido else (1, 2)
         s.V, s.EJE, s.piezas, s.rect_v = {}, {}, [], {}
         s.mapas, s.unidad = {}, 1.0                   # {vista: f(col, fila, fondo) → metros} para piezas enrolladas; metros por píxel
         for k, (v, eje) in vistas.items():
-            ab = lambda n: np.asarray(Image.open(os.path.join(carpeta, f'{v}_{n}.png'))).astype(np.float64)
-            c = ab('color'); a = ndi.binary_opening(c[..., 3] > 128, iterations=2); R, G, B = c[..., 0], c[..., 1], c[..., 2]
-            oro = a & (R > 120) & (R - B > 45)
-            s.EJE[k] = eje
-            s.V[k] = dict(col=c[..., :3] / 255, al=a, nor=ab('normales') / 127.5 - 1, pro=ndi.median_filter(ab('profundidad'), 5), oro=oro,
-                          gema=a & (B > R + 50) & (B > 150), cuero=ndi.binary_opening(a & ~oro & (R > B + 22) & (R > 58) & (R < 165) & (G < 0.75 * R)))
-        s.AL, s.AN = a.shape; s.FIL, s.COL = np.mgrid[0:s.AL, 0:s.AN]
+            s.EJE[k] = eje; s.V[k] = leer_vista(carpeta, v) if isinstance(v, str) else v
+        s.AL, s.AN = s.V[k]['al'].shape; s.FIL, s.COL = np.mgrid[0:s.AL, 0:s.AN]
         s._volumen()
         T = s.TAM
-        s.COLOR = np.zeros((T, T, 3)); s.ALTURA = np.zeros((T, T)); s.ORO = np.zeros((T, T)); s.GEMA = np.zeros((T, T)); s.CUERO = np.zeros((T, T)); s.MALLA = np.zeros((T, T)); s.BOCA = np.zeros((T, T))
+        s.COLOR = np.zeros((T, T, 3)); s.ALTURA = np.zeros((T, T)); s.ORO = np.zeros((T, T)); s.GEMA = np.zeros((T, T)); s.CUERO = np.zeros((T, T)); s.MALLA = np.zeros((T, T)); s.TELA = np.zeros((T, T)); s.PLATA = np.zeros((T, T)); s.BOCA = np.zeros((T, T))
         s.rng = np.random.default_rng(3)
         s.aviso('volumen integrado de las normales')
 
@@ -106,14 +121,8 @@ class Taller:
         print(f'[{time.time()-s.t0:5.1f}s] {t}', flush=True)
 
     def _volumen(s):
-        """Integra las vistas en paralelo; guarda el resultado en la carpeta temporal para no repetirlo."""
-        def uno(V):
-            h = hashlib.sha1(b'v1' + V['nor'].tobytes() + V['pro'].tobytes() + V['al'].tobytes()).hexdigest()[:20]
-            r = os.path.join(tempfile.gettempdir(), f'hoja_placas_{h}.npy')
-            if os.path.exists(r): return np.load(r)
-            z = integrar(V); np.save(r, z); return z
         with ThreadPoolExecutor(4) as ex:
-            for V, h in zip(s.V.values(), ex.map(uno, list(s.V.values()))): V['h'] = h
+            for V, h in zip(s.V.values(), ex.map(volumen, list(s.V.values()))): V['h'] = h
 
     # ------------------------------------------------------------------ capas
     def oro_en(s, k, caja, tol=4):
@@ -148,17 +157,17 @@ class Taller:
         Image.fromarray((np.clip(im, 0, 1) * 255).astype(np.uint8)).save(ruta)
 
     # ------------------------------------------------------------------ atlas
-    def pegar(s, x, y, col, oro=None, gema=None, cuero=None, malla=None):
+    def pegar(s, x, y, col, oro=None, gema=None, cuero=None, malla=None, tela=None, plata=None):
         h, w = col.shape[:2]; q = (slice(y, y + h), slice(x, x + w)); s.COLOR[q] = np.clip(col, 0, 1)
-        for A, M in ((s.ORO, oro), (s.GEMA, gema), (s.CUERO, cuero), (s.MALLA, malla)):
+        for A, M in ((s.ORO, oro), (s.GEMA, gema), (s.CUERO, cuero), (s.MALLA, malla), (s.TELA, tela), (s.PLATA, plata)):
             if M is not None: A[q] = np.clip(M, 0, 1)
 
     def colocar(s, k, x, y, e, caja=None):
         """Pone la vista k (o el trozo c0, f0, c1, f1) en el atlas a escala e (texeles por píxel, a 2048)."""
         c0, f0, c1, f1 = caja or (0, 0, s.AN, s.AL); V = s.V[k]; e *= s.ESC; x, y = int(x * s.ESC), int(y * s.ESC); w, h = int((c1 - c0) * e), int((f1 - f0) * e)
-        dentro = ndi.binary_erosion(V['al'], iterations=7)       # sin la línea de tinta del contorno: el canto es metal
+        dentro = ndi.binary_erosion(V['al'], iterations=V.get('borde', 7))       # sin la línea de tinta del contorno: el canto es metal
         r = lambda M: escalar(rellenar(M * 1.0, dentro)[f0:f1, c0:c1], w, h)
-        s.pegar(x, y, np.stack([r(V['col'][..., i]) for i in range(3)], -1), r(V['oro']), escalar(V['gema'][f0:f1, c0:c1] * 1.0, w, h), r(V['cuero']), r(V['malla']) if 'malla' in V else None)
+        s.pegar(x, y, np.stack([r(V['col'][..., i]) for i in range(3)], -1), r(V['oro']), escalar(V['gema'][f0:f1, c0:c1] * 1.0, w, h), r(V['cuero']), *(r(V[c]) if c in V else None for c in ('malla', 'tela', 'plata')))
         s.rect_v[k] = (x, y, e, c0, f0)
 
     def uv(s, k):
@@ -211,18 +220,25 @@ class Taller:
             mv = np.where(d < 0.4, np.clip(0.4 - d, 0, 1.6 * paso), 0); f, c = f + mv * g1 / q, c + mv * g2 / q
         if recorta is not None: celda &= ~recorta[np.clip(f[:-1, :-1].astype(int), 0, AL - 1), np.clip(c[:-1, :-1].astype(int), 0, AN - 1)]
         Y = mc(y, f, c); esq = np.stack([Y[:-1, :-1], Y[1:, :-1], Y[1:, 1:], Y[:-1, 1:]])
-        celda &= np.ptp(esq, axis=0) < 9 + 6 * paso      # donde una capa salta sobre otra no se tiende un puente
+        celda &= (np.ptp(esq, axis=0) < 9 + 6 * paso) | s.puentes      # donde una capa salta sobre otra no se tiende un puente
         i = np.arange(Y.size).reshape(Y.shape); q = np.stack([i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]], -1)[celda]
         P = s.a3d(k, c, f, Y).reshape(-1, 3); U = np.stack(uv(c, f), -1).reshape(-1, 2)
         us = np.unique(q); inv = np.zeros(Y.size, int); inv[us] = np.arange(len(us)); P, q, U = P[us], inv[q], U[us]
         mira = np.array(MIRA.get(k, MIRA['f']), float) * (-1 if voltear else 1)
         n = np.cross(P[q[:, 2]] - P[q[:, 0]], P[q[:, 3]] - P[q[:, 1]]).sum(0)
-        if n @ mira < 0: q = q[:, ::-1]
+        cara = n @ mira
+        if k in s.mapas and k not in MIRA:         # vista enrollada: hacia fuera es hacia donde crece el relieve
+            V_ = s._normales(P, q); fuera = (s.a3d(k, c, f, Y + 1).reshape(-1, 3) - s.a3d(k, c, f, Y).reshape(-1, 3))[us]; cara = (V_ * fuera).sum() * (-1 if voltear else 1)
+        if cara < 0: q = q[:, ::-1]
         if canto:                                  # pared hacia dentro en todo el contorno
             e = np.concatenate([q[:, [a, (a + 1) % 4]] for a in range(4)]); cl = {tuple(x) for x in e.tolist()}
             b = np.array([x for x in cl if (x[1], x[0]) not in cl]); vs = np.unique(b); nu = np.full(len(P), -1); nu[vs] = len(P) + np.arange(len(vs))
             dentro_ = s._normales(P, q)[vs] if k in s.mapas else mira
-            P = np.concatenate([P, P[vs] - dentro_ * canto * s.unidad]); U = np.concatenate([U, U[vs]])
+            fondo = P[vs] - dentro_ * canto * s.unidad
+            if s.puentes:                          # recto hacia el fondo y con el filo de atrás liso, sin copiar los dientes del relieve
+                w_ = ndi.gaussian_filter(m.astype(float), 12); lisa = ndi.gaussian_filter(np.where(m, y, 0), 12) / np.maximum(w_, 1e-3)
+                fondo = s.a3d(k, c, f, mc(np.where(w_ > .05, lisa, y), f, c) - canto).reshape(-1, 3)[us][vs]
+            P = np.concatenate([P, fondo]); U = np.concatenate([U, U[vs]])
             q = np.concatenate([q, np.stack([b[:, 1], b[:, 0], nu[b[:, 0]], nu[b[:, 1]]], -1)])
         if espejo: P = P * np.array([-1, 1, 1]); q = q[:, ::-1]
         return P, q, U
@@ -316,22 +332,25 @@ class Taller:
     # ------------------------------------------------------------------ pintura: el dibujo con luz, sombra y brillo de metal
     ORO_R = [(0, '#2b1508'), (.3, '#66400f'), (.58, '#ae7d25'), (.8, '#dfb550'), (.94, '#ffe59a'), (1, '#fff7d6')]
     ACERO_R = [(0, '#0b0d13'), (.35, '#151a22'), (.62, '#262e3a'), (.84, '#434f5e'), (1, '#76848f')]
+    PLATA_R = [(0, '#1b2029'), (.35, '#3b4552'), (.62, '#71808f'), (.84, '#b3c1cc'), (1, '#f2f7fa')]
     CUERO_R = [(0, '#120805'), (.35, '#341a10'), (.65, '#643420'), (.88, '#99593a'), (1, '#cf9a74')]
     GEMA_R = [(0, '#0a3a66'), (.5, '#1d8fd6'), (.85, '#7fd8ff'), (1, '#f0fdff')]
 
     def pintar(s, tinta=(0.02, 0.27)):
         AO = np.clip(s._leer('ao')[..., 0], 0, 1); N = s._leer('obj') * 2 - 1; N /= np.maximum(np.linalg.norm(N, axis=-1, keepdims=True), 1e-6)
         lum = s.COLOR.mean(-1); bl = lambda M: np.clip(ndi.gaussian_filter(M, 0.8 * s.ESC), 0, 1)[..., None]
-        g, cu, ma, ge = bl(s.ORO), bl(s.CUERO), bl(s.MALLA), np.clip(s.GEMA, 0, 1)[..., None]; cu = cu * (1 - g)
+        te, pl = bl(s.TELA), bl(s.PLATA); g, cu, ma, ge = bl(s.ORO), bl(s.CUERO), bl(s.MALLA), np.clip(s.GEMA, 0, 1)[..., None]; cu = cu * (1 - g)
         L = suave(-0.35, 1.0, 0.44 * N[..., 2] + 0.55 * np.maximum(np.abs(N[..., 1]), 0.8 * np.abs(N[..., 0])) + 0.10 * N[..., 0]) * (0.35 + 0.65 * suave(0.05, 0.9, AO))
         to, ta, tc = suave(0.10, 0.52, lum), suave(*tinta, lum), suave(0.08, 0.26, lum)
         C = rampa(L, s.ACERO_R) * (0.35 + 0.65 * ta)[..., None]
+        C = C * (1 - pl) + rampa(L, s.PLATA_R) * (0.35 + 0.65 * ta)[..., None] * pl
         C = C * (1 - cu) + rampa(L, s.CUERO_R) * (0.30 + 0.70 * tc)[..., None] * cu
         C = C * (1 - g) + rampa(L, s.ORO_R) * (0.30 + 0.70 * to)[..., None] * g
         C = C * (1 - ma) + s.COLOR * (0.45 + 0.9 * L)[..., None] * ma
+        C = C * (1 - te) + s.COLOR * (0.35 + 1.0 * L)[..., None] * te
         C = C * (1 - ge) + rampa(np.clip(L * 1.1, 0, 1), s.GEMA_R) * ge
         C = C * (1 - s.BOCA[..., None]) + np.array([.20, .035, .03]) * s.BOCA[..., None]
-        g, ge, cu = g[..., 0], ge[..., 0], cu[..., 0]
+        g, ge, cu = g[..., 0], ge[..., 0], np.maximum(cu, te)[..., 0]
         ORM = np.stack([0.35 + 0.65 * AO, np.clip(0.42 - 0.08 * g + 0.25 * (1 - np.where(g > .5, to, ta)) - .25 * ge + .28 * cu, .08, 1), np.clip(0.55 + 0.15 * g, 0, 1) * (1 - ge) * (1 - cu)], -1)
         s.tmp = tempfile.mkdtemp(prefix='hoja_'); s.rutas = {}
         for n, A, q, t in (('col', C, 90, s.TAM), ('nor', s._leer('tan'), 91, s.TAM), ('orm', ORM, 82, 1024), ('emi', C * s.GEMA[..., None] * 0.9, 80, 512)):
@@ -355,6 +374,11 @@ class Taller:
         sep, nm = N('SeparateColor'), N('NormalMap'); l(tex['col'].outputs[0], bs.inputs['Base Color']); l(tex['orm'].outputs[0], sep.inputs[0])
         l(sep.outputs[1], bs.inputs['Roughness']); l(sep.outputs[2], bs.inputs['Metallic']); l(tex['nor'].outputs[0], nm.inputs['Color']); l(nm.outputs[0], bs.inputs['Normal'])
         l(tex['emi'].outputs[0], bs.inputs['Emission Color']); bs.inputs['Emission Strength'].default_value = 1.0; s.mat.use_backface_culling = False
+        for p in s.piezas:                         # placas de dos caras iguales (hoja de espada): la otra, ya pintada
+            if 'doble' in p:
+                q = p['olo'].copy(); q.data = p['olo'].data.copy(); col_ = bpy.context.scene.collection.objects; col_.link(q); eje = p['doble']
+                for w in q.data.vertices: w.co[eje] = -w.co[eje]
+                q.data.flip_normals(); s._solo(p['olo'], q); bpy.context.view_layer.objects.active = p['olo']; bpy.ops.object.join()
         # grupos: placas que van a huesos distintos (p. ej. brazal y dorso de la mano)
         listas = {}
         for p in s.piezas: listas.setdefault(p.get('grupo', ''), []).append(p['olo'])
@@ -368,7 +392,10 @@ class Taller:
             raiz = bpy.data.objects.new('CreadorHumano_hombre', None); col.link(raiz); usadas = set()
             for h, v in huesos.items():            # v = (matriz de reposo, espejo[, grupo, matriz de las placas al hueso])
                 M, espejo, g, L = (*v, '', None)[:4] if len(v) == 2 else v; o = juntas[g]
-                b = bpy.data.objects.new(h, None); col.link(b); b.parent = raiz; b.matrix_basis = Matrix(M.tolist())
+                b = bpy.data.objects.new(h, None); col.link(b); b.parent = raiz
+                if h in s.padres:                  # hueso del que cuelga (la mano, para lo que se empuña)
+                    n_, A_ = s.padres[h]; b.parent = m_ = bpy.data.objects.new(n_, None); col.link(m_); m_.parent = raiz; m_.matrix_basis = Matrix(A_.tolist())
+                b.matrix_basis = Matrix(M.tolist())
                 p = o if g not in usadas else bpy.data.objects.new(s.nombre + g + '_' + h[-1], o.data.copy())
                 if g in usadas: col.link(p)
                 usadas.add(g)

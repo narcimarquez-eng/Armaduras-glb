@@ -1370,6 +1370,13 @@
         blenderShoulders: null,    // lo mismo con las hombreras (piezas/shoulders)
         blenderGloves: null,       // guanteletes (piezas/gloves)
         blenderCuisses: null,      // musleras (piezas/cuisses)
+        blenderBelt: null,         // cinturón (piezas/belt)
+        blenderTassets: null,      // escarcelas y faldilla (piezas/tassets)
+        blenderKnees: null,        // rodilleras (piezas/knees)
+        blenderBoots: null,        // grebas y escarpes (piezas/boots)
+        blenderHelmet: null,       // corona o yelmo (piezas/helmet)
+        blenderWeapon: null,       // arma de la mano derecha (piezas/weapon)
+        blenderShield: null,       // escudo de la izquierda (piezas/shield), con el arma a la que acompaña
         beltDrop: 0,               // cuánto baja el cinturón, en partes de la altura (sólo con peto de Blender)
         globalBulk: 1.00, 
         torsoScale: 1.00, 
@@ -2154,13 +2161,16 @@
       },
       {
         name: '★ Caballero del León (Blender)',
-        desc: 'Coraza, hombreras, guanteletes y musleras de león hechos en Blender a partir de la hoja de dibujos: acero oscuro, oro, runas y gemas azules',
+        desc: 'Armadura completa de león hecha en Blender: corona, coraza, hombreras, guanteletes, cinturón, escarcelas, musleras, rodilleras, botas, espada y escudo en acero oscuro, oro, runas y gemas azules',
         gear: { underlayer: 1, helmet: 0, shoulders: 0, torso: 5, gloves: 4, belt: 6, tassets: 0, cuisses: 6, knees: 6, boots: 4, weapon: 5 },
         texturePreset: 'dynasty_celestial_rose',
         glow: '#38bdf8',
         fit: { paintedLook: true, paintedDye: true, halfArmPauldron: 'l2c_crusader_majestic', shoulderUserScale: 1.25,
                blenderTorso: { idx: 26, torso: 5 }, blenderShoulders: { idx: 17, torso: 5 },
-               blenderGloves: { idx: 11, gloves: 4 }, blenderCuisses: { idx: 13, cuisses: 6 }, beltDrop: 0.036, gemColor: '#1c8fe6' },
+               blenderGloves: { idx: 11, gloves: 4 }, blenderCuisses: { idx: 13, cuisses: 6 },
+               blenderBelt: { idx: 14, belt: 6 }, blenderTassets: { idx: 16, tassets: 0 }, blenderKnees: { idx: 13, knees: 6 },
+               blenderBoots: { idx: 18, boots: 4 }, blenderHelmet: { idx: 14, helmet: 0 },
+               blenderWeapon: { idx: 86, weapon: 5 }, blenderShield: { idx: 16, weapon: 5 }, beltDrop: 0.036, gemColor: '#1c8fe6' },
         colors: { secondaryColor: '#a8741f', clothColor: '#10203f', surfaceTexture: 'lion_painted' }
       },
       {
@@ -29005,10 +29015,18 @@
     const PIEZAS_BLENDER = [
       { fit: 'blenderTorso', slot: 'torso', carpeta: 'torso', letra: '', huesos: ['Torso'], quita: /^(Armor_torso_torso|Paladin_Chest_Emblem|PetoCollar|Gem_Heart_Window)/ },
       { fit: 'blenderShoulders', slot: 'torso', carpeta: 'shoulders', letra: 'h', huesos: ['UpperArm_L', 'UpperArm_R'], quita: /(Spaulder|Pauldron|Shoulder)/i },
-      { fit: 'blenderGloves', slot: 'gloves', carpeta: 'gloves', letra: 'g', huesos: ['Forearm_L', 'Forearm_R', 'hand_L', 'hand_R'], quita: /^(Armor_gloves_(forearm|upperarm|hand)|CurvedElbowCouter|Gauntlet_[LR]$)/, forro: ['Hand_L_Palm', 'Hand_R_Palm'] },
-      { fit: 'blenderCuisses', slot: 'cuisses', carpeta: 'cuisses', letra: 'm', huesos: ['Thigh_L', 'Thigh_R'], quita: /./, ademas: { belt: /^Armor_belt_thigh/ } }
+      { fit: 'blenderGloves', slot: 'gloves', carpeta: 'gloves', letra: 'g', huesos: ['Forearm_L', 'Forearm_R', 'hand_L', 'hand_R'], quita: /^(Armor_gloves_(forearm|upperarm|hand)|CurvedElbowCouter|Gauntlet_[LR]$)/, forro: ['Hand_L_Palm', 'Hand_R_Palm'], dedos: true },
+      { fit: 'blenderCuisses', slot: 'cuisses', carpeta: 'cuisses', letra: 'm', huesos: ['Thigh_L', 'Thigh_R'], quita: /./, ademas: { belt: /^Armor_belt_thigh/ } },
+      { fit: 'blenderBelt', slot: 'belt', carpeta: 'belt', letra: 'c', huesos: ['Torso'], quita: /^/ },
+      { fit: 'blenderTassets', slot: 'tassets', carpeta: 'tassets', letra: 'e', huesos: ['Thigh_L', 'Thigh_R'], quita: /^/ },
+      { fit: 'blenderKnees', slot: 'knees', carpeta: 'knees', letra: 'r', huesos: ['Shin_L', 'Shin_R'], quita: /^/ },
+      { fit: 'blenderBoots', slot: 'boots', carpeta: 'boots', letra: 'b', huesos: ['Shin_L', 'Shin_R', 'Ankle_L', 'Ankle_R'], quita: /^/ },
+      { fit: 'blenderHelmet', slot: 'helmet', carpeta: 'helmet', letra: 'y', huesos: ['Head'], quita: /^/ },
+      // Lo que se empuña va dentro del grupo que el estudio coloca en cada mano (0 = derecha, 1 = izquierda)
+      { fit: 'blenderWeapon', slot: 'weapon', carpeta: 'weapon', letra: 'w', huesos: ['Mano_Espada'], mano: 0 },
+      { fit: 'blenderShield', slot: 'weapon', carpeta: 'shield', letra: 's', huesos: ['Mano_Escudo'], mano: 1 }
     ];
-    const pideBlender = d => { const c = STATE.fit[d.fit]; return c && STATE.fit.paintedLook && STATE.equipment[d.slot] === c[d.slot] ? c : null; };
+    const pideBlender = d => { const c = STATE.fit[d.fit]; return c && STATE.fit.paintedLook && Object.keys(c).every(k => k === 'idx' || STATE.equipment[k] === c[k]) ? c : null; };
     function petoBlenderActivo() {
       const c = pideBlender(PIEZAS_BLENDER[0]);
       return Boolean(c && PETO_BLENDER.cache[c.idx]);
@@ -29039,7 +29057,8 @@
     }
     function ponerPiezaBlender(d, k) {
       const tpl = PETO_BLENDER.cache[k], tBox = getWorldBoxOfParts(['torso']);
-      if (!tBox || d.huesos.some(h => !findBoneFlexible([h]))) return;
+      const enMano = d.mano === undefined ? null : slotArmorMeshes.weapon[d.mano];
+      if (!tBox || (d.mano === undefined ? d.huesos.some(h => !findBoneFlexible([h])) : !enMano)) return;
       // Fuera la versión por fórmulas (y sus adornos); el resto del conjunto se conserva
       const limpia = (slot, quita) => { slotArmorMeshes[slot] = slotArmorMeshes[slot].filter(o => {
         let quitar = false; for (let q = o; q && q !== mannequinRoot && !q.isBone && !quitar; q = q.parent) quitar = quita.test(q.name) && !q.userData.horneadoBlender && !d.huesos.includes(q.name);
@@ -29049,7 +29068,19 @@
         o.traverse(m => { if (m.isMesh) { m.geometry.dispose(); if (m.material && m.material !== _armorLeatherMat) [].concat(m.material).forEach(x => x.dispose()); } });
         return false;
       }); };
-      limpia(d.slot, d.quita);
+      if (enMano) {        // se conserva el grupo, que lleva la forma del puño
+        const fuera = enMano.children.slice(); enMano.remove(...fuera);
+        fuera.forEach(o => o.traverse(m => { if (m.isMesh) m.geometry.dispose(); }));
+      } else limpia(d.slot, d.quita);
+      // Las telas que se hayan ido con la pieza vieja dejan de simularse
+      for (let i = CLOTH_SIM_ENTRIES.length - 1; i >= 0; i--) {
+        let q = CLOTH_SIM_ENTRIES[i].rootGroup; while (q && q !== mannequinRoot) q = q.parent;
+        if (!q) CLOTH_SIM_ENTRIES.splice(i, 1);
+      }
+      // Los dedos conservan sus láminas articuladas, en el acero oscuro del guantelete
+      if (d.dedos) slotArmorMeshes[d.slot].forEach(o => o.traverse(g => {
+        if (g.name === 'GauntletFingerLame' && g.children[0] && g.children[0].isMesh) g.children[0].material = new THREE.MeshStandardMaterial({ color: '#2c343f', roughness: 0.5, metalness: 0.55, side: THREE.DoubleSide });
+      }));
       Object.entries(d.ademas || {}).forEach(([slot, quita]) => limpia(slot, quita));
       // Guante de cuero: tapa la piel que asoma entre la placa del dorso y los dedos
       (d.forro || []).forEach(nombre => {
@@ -29063,7 +29094,7 @@
       });
       tpl.updateMatrixWorld(true);
       d.huesos.forEach(nombre => {
-        const bone = findBoneFlexible([nombre]), hueso = tpl.getObjectByName(nombre); if (!hueso) return;
+        const bone = enMano || findBoneFlexible([nombre]), hueso = tpl.getObjectByName(nombre); if (!hueso) return;
         // Se ajusta al cuerpo actual comparando su caja con la del maniquí con el que se modeló
         let ref = null; try { ref = JSON.parse(hueso.userData.caja_torso); } catch (e) { }
         const esc = new THREE.Vector3(1, 1, 1);
@@ -29084,7 +29115,8 @@
           if (!m.material.map) m.material.color.set('#c8143c');
           m.scale.copy(esc); m.castShadow = m.receiveShadow = true;
           m.userData.isArmorShell = true; m.userData.slot = d.slot; m.userData.horneadoBlender = true;
-          bone.add(m); generatedArmorShells.push(m); slotArmorMeshes[d.slot].push(m);
+          bone.add(m); if (enMano) return;
+          generatedArmorShells.push(m); slotArmorMeshes[d.slot].push(m);
         });
       });
     }
@@ -39085,7 +39117,7 @@
 
     function randomizeArmorSetup() {
       if (STATE.fit.paintedLook) {   // el aleatorio conserva su acabado de siempre
-        ['paintedLook', 'paintedDye', 'halfArmPauldron', 'shoulderUserScale', 'blenderTorso', 'blenderShoulders', 'blenderGloves', 'blenderCuisses', 'beltDrop', 'gemColor'].forEach(k => { STATE.fit[k] = FIT_DEFAULTS[k]; });
+        ['paintedLook', 'paintedDye', 'halfArmPauldron', 'shoulderUserScale', 'blenderTorso', 'blenderShoulders', 'blenderGloves', 'blenderCuisses', 'blenderBelt', 'blenderTassets', 'blenderKnees', 'blenderBoots', 'blenderHelmet', 'blenderWeapon', 'blenderShield', 'beltDrop', 'gemColor'].forEach(k => { STATE.fit[k] = FIT_DEFAULTS[k]; });
         syncPaintedLookUI();
         if (typeof syncHalfArmPauldronUI === 'function') syncHalfArmPauldronUI();
       }

@@ -35,11 +35,12 @@ er = lambda m, i=2: ndi.binary_erosion(m, iterations=i)
 # ------------------------------------------------------------------ medidas: fila de la hoja → altura en el hueso (m)
 if MUSLO:
     ESCALA, GIRO, META = 0.00053, 24.0, 97.0       # m por píxel, giro del león hacia fuera, hasta qué ángulo llega el frente
-    ALTO_F = pch([20, 36, 180, 262, 482, 565, 655, 862], [-.012, -.018, -.066, -.103, -.222, -.266, -.308, -.402])
-    ALTO_B = pch([110, 170, 440, 520, 545, 700, 740], [-.052, -.074, -.180, -.216, -.200, -.300, -.325])
+    BAJA = .078                                    # el león va justo encima de la rodilla; arriba deja sitio a las escarcelas
+    ALTO_F = pch([20, 36, 180, 262, 482, 565, 655, 862], np.array([-.012, -.018, -.066, -.103, -.222, -.266, -.308, -.402]) - BAJA)
+    ALTO_B = pch([110, 170, 440, 520, 545, 700, 740], np.array([-.052, -.074, -.180, -.216, -.200, -.300, -.325]) - BAJA)
     ANCHO = pch([36, 180, 280, 330, 430, 475, 560, 640, 730, 862], [196, 196, 168, 162, 238, 270, 260, 240, 234, 232])
     TOPE = pch([36, 180, 330, 475, 862], [80, 84, 88, 97, 97])                       # ángulo del borde del frente
-    HOLGURA = pch([-.40, -.30, -.24, -.10, -.02], [.021, .017, .013, .012, .016])
+    HOLGURA = pch(np.array([-.40, -.30, -.24, -.10, -.02]) - BAJA, [.024, .020, .015, .012, .016])
 else:
     ESCALA, GIRO, META = 0.00043, 0.0, 88.0
     ALTO_F = pch([20, 36, 180, 262, 482, 570, 655, 728], [.022, .016, -.045, -.088, -.214, -.262, -.327, -.386])
@@ -183,8 +184,8 @@ def f_ribete(lado):
 
 for lado in (1, -1): T.anadir_tira(f'ribete{lado}', f_ribete(lado), (26, 5), (241, 25), ORB)
 if MUSLO:
-    T.anadir_tira('malla', lambda U, V: poner(360 * U - 180, -.300 - .066 * V, -.012 + .002 * V), (45, 4), (241, 41), MAL)
-    T.anadir_tira('malla_alta', lambda U, V: poner(360 * U - 180, -.042 - .06 * V, -.006), (45, 3), (241, 31), MAL)
+    T.anadir_tira('malla', lambda U, V: poner(360 * U - 180, -.300 - BAJA - .066 * V, -.012 + .002 * V), (45, 4), (241, 41), MAL)
+    T.anadir_tira('malla_alta', lambda U, V: poner(360 * U - 180, -.042 - BAJA - .06 * V, -.006), (45, 3), (241, 31), MAL)
 else:
     T.anadir_tira('malla', lambda U, V: poner(360 * U - 180, .012 - .075 * V, -.010 - .002 * V), (41, 4), (241, 41), MAL)
 if os.environ.get('VER_CAPAS'):
