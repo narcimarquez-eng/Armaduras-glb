@@ -1,0 +1,4 @@
+Cabeza y piel del rostro esculpido
+- Malla base y deformaciones: MakeHuman (makehumancommunity.org), datos bajo CC0 1.0 (dominio público).
+- Láminas de piel de partida: MakeHuman, CC0 1.0.
+- Ajuste al maniquí, texturas por capas, cejas, barba, cicatrices y pinturas: tools/blender/crear_cabeza.py y crear_piel.py.
