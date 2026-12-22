@@ -156,6 +156,11 @@
       "idx": 16,
       "name": "Capucha y Máscara de la Sombra Carmesí (Blender)",
       "nivel": 45
+    },
+    {
+      "idx": 17,
+      "name": "Diadema del Guardián del Alba (Blender)",
+      "nivel": 45
     }
   ],
   "shoulders": [
@@ -240,6 +245,11 @@
     {
       "idx": 19,
       "name": "Hombreras de Cuchillas de la Sombra Carmesí (Blender)",
+      "nivel": 45
+    },
+    {
+      "idx": 20,
+      "name": "Hombreras con Ala del Guardián del Alba (Blender)",
       "nivel": 45
     }
   ],
@@ -363,6 +373,11 @@
       "idx": 28,
       "name": "Jubón y Bufanda de la Sombra Carmesí (Blender)",
       "nivel": 45
+    },
+    {
+      "idx": 29,
+      "name": "Coraza y Gola del Guardián del Alba (Blender)",
+      "nivel": 45
     }
   ],
   "gloves": [
@@ -423,6 +438,11 @@
     {
       "idx": 13,
       "name": "Brazales de la Sombra Carmesí (Blender)",
+      "nivel": 45
+    },
+    {
+      "idx": 14,
+      "name": "Brazales del Guardián del Alba (Blender)",
       "nivel": 45
     }
   ],
@@ -496,6 +516,11 @@
     {
       "idx": 16,
       "name": "Cinturón de Cuchillos de la Sombra Carmesí (Blender)",
+      "nivel": 45
+    },
+    {
+      "idx": 17,
+      "name": "Cinturón del Medallón del Guardián del Alba (Blender)",
       "nivel": 45
     }
   ],
@@ -574,6 +599,11 @@
       "idx": 18,
       "name": "Faldón Rasgado de la Sombra Carmesí (Blender)",
       "nivel": 45
+    },
+    {
+      "idx": 19,
+      "name": "Faldas y Escarcelas del Guardián del Alba (Blender)",
+      "nivel": 45
     }
   ],
   "cuisses": [
@@ -637,6 +667,11 @@
     {
       "idx": 14,
       "name": "Musleras con Vaina de la Sombra Carmesí (Blender)",
+      "nivel": 45
+    },
+    {
+      "idx": 15,
+      "name": "Quijotes del Guardián del Alba (Blender)",
       "nivel": 45
     }
   ],
@@ -761,6 +796,11 @@
     {
       "idx": 20,
       "name": "Botas de la Sombra Carmesí (Blender)",
+      "nivel": 45
+    },
+    {
+      "idx": 21,
+      "name": "Grebas Aladas del Guardián del Alba (Blender)",
       "nivel": 45
     }
   ],
@@ -1217,6 +1257,12 @@
       "name": "Daga de la Sombra Carmesí (Blender)",
       "familia": "daga",
       "nivel": 45
+    },
+    {
+      "idx": 89,
+      "name": "Arco Alado del Guardián del Alba (Blender)",
+      "familia": "arco",
+      "nivel": 45
     }
   ],
   "shield": [
@@ -1262,6 +1308,11 @@
     {
       "idx": 18,
       "name": "Daga Gemela de la Sombra Carmesí (izquierda) (Blender)",
+      "nivel": 45
+    },
+    {
+      "idx": 19,
+      "name": "Carcaj del Guardián del Alba (a la espalda) (Blender)",
       "nivel": 45
     }
   ]

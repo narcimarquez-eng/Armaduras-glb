@@ -101,7 +101,7 @@ MIRA = {'f': (0, -1, 0), 'b': (0, 1, 0), 'l': (1, 0, 0), 't': (0, 0, 1)}
 class Taller:
     def __init__(s, carpeta, vistas, suelo, salida, rapido=False):
         """vistas: {'f': ('frente' o lámina de dibujo.py, columna del eje), ...}; suelo: fila de z = 0."""
-        s.padres = {}
+        s.padres, s.nombres = {}, {}               # nombres: {grupo: nombre de su malla} cuando no vale el de la pieza
         s.puentes = False                          # True: cada dibujo es una sola chapa y los escalones del relieve se cierran
         s.t0 = time.time(); s.salida = salida; s.rapido = rapido; s.suelo = suelo
         s.TAM = 1024 if rapido else 2048; s.ESC = s.TAM / 2048
@@ -330,6 +330,7 @@ class Taller:
         a = np.empty(s.TAM * s.TAM * 4, np.float32); s.IM[k].pixels.foreach_get(a); return a.reshape(s.TAM, s.TAM, 4)[::-1, :, :3].astype(float)
 
     # ------------------------------------------------------------------ pintura: el dibujo con luz, sombra y brillo de metal
+    METAL = 0.55                                   # cuánto de metal tiene la chapa que no es oro (el esmalte, casi nada)
     ORO_R = [(0, '#2b1508'), (.3, '#66400f'), (.58, '#ae7d25'), (.8, '#dfb550'), (.94, '#ffe59a'), (1, '#fff7d6')]
     ACERO_R = [(0, '#0b0d13'), (.35, '#151a22'), (.62, '#262e3a'), (.84, '#434f5e'), (1, '#76848f')]
     PLATA_R = [(0, '#1b2029'), (.35, '#3b4552'), (.62, '#71808f'), (.84, '#b3c1cc'), (1, '#f2f7fa')]
@@ -351,7 +352,7 @@ class Taller:
         C = C * (1 - ge) + rampa(np.clip(L * 1.1, 0, 1), s.GEMA_R) * ge
         C = C * (1 - s.BOCA[..., None]) + np.array([.20, .035, .03]) * s.BOCA[..., None]
         g, ge, cu = g[..., 0], ge[..., 0], np.maximum(cu, te)[..., 0]
-        ORM = np.stack([0.35 + 0.65 * AO, np.clip(0.42 - 0.08 * g + 0.25 * (1 - np.where(g > .5, to, ta)) - .25 * ge + .28 * cu, .08, 1), np.clip(0.55 + 0.15 * g, 0, 1) * (1 - ge) * (1 - cu)], -1)
+        ORM = np.stack([0.35 + 0.65 * AO, np.clip(0.42 - 0.08 * g + 0.25 * (1 - np.where(g > .5, to, ta)) - .25 * ge + .28 * cu, .08, 1), np.clip(s.METAL + (0.70 - s.METAL) * g, 0, 1) * (1 - ge) * (1 - cu)], -1)
         s.tmp = tempfile.mkdtemp(prefix='hoja_'); s.rutas = {}
         for n, A, q, t in (('col', C, 90, s.TAM), ('nor', s._leer('tan'), 91, s.TAM), ('orm', ORM, 82, 1024), ('emi', C * s.GEMA[..., None] * 0.9, 80, 512)):
             im = Image.fromarray((np.clip(A, 0, 1) * 255 + .5).astype(np.uint8)); im = im.resize((t, t), Image.LANCZOS) if t < im.width else im
@@ -384,7 +385,7 @@ class Taller:
         for p in s.piezas: listas.setdefault(p.get('grupo', ''), []).append(p['olo'])
         col = bpy.context.scene.collection.objects; juntas = {}; tris = 0
         for g, objetos in listas.items():
-            s._solo(*objetos); bpy.ops.object.join(); o = bpy.context.view_layer.objects.active; o.name = o.data.name = s.nombre + g; tris += len(o.data.polygons); juntas[g] = o
+            s._solo(*objetos); bpy.ops.object.join(); o = bpy.context.view_layer.objects.active; o.name = o.data.name = s.nombres.get(g, s.nombre + g); tris += len(o.data.polygons); juntas[g] = o
         os.makedirs(os.path.dirname(s.salida), exist_ok=True)
         exp = lambda r: bpy.ops.export_scene.gltf(filepath=r, export_format='GLB', export_yup=True, export_image_format='JPEG', export_jpeg_quality=90, export_animations=False, export_extras=True)
         if huesos:
@@ -396,7 +397,7 @@ class Taller:
                 if h in s.padres:                  # hueso del que cuelga (la mano, para lo que se empuña)
                     n_, A_ = s.padres[h]; b.parent = m_ = bpy.data.objects.new(n_, None); col.link(m_); m_.parent = raiz; m_.matrix_basis = Matrix(A_.tolist())
                 b.matrix_basis = Matrix(M.tolist())
-                p = o if g not in usadas else bpy.data.objects.new(s.nombre + g + '_' + h[-1], o.data.copy())
+                p = o if g not in usadas else bpy.data.objects.new(s.nombres.get(g, s.nombre + g) + '_' + h[-1], o.data.copy())
                 if g in usadas: col.link(p)
                 usadas.add(g)
                 if L is not None and p is o: p.data.transform(Matrix(L.tolist()))

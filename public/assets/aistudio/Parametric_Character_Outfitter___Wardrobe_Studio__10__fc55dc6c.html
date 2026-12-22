@@ -1479,6 +1479,8 @@
         blenderHelmet: null,       // corona o yelmo (piezas/helmet)
         blenderWeapon: null,       // arma de la mano derecha (piezas/weapon)
         blenderShield: null,       // escudo de la izquierda (piezas/shield), con el arma a la que acompaña
+        blenderBow: null,          // arco de la mano izquierda, en tres partes: centro y dos palas (piezas/weapon)
+        blenderQuiver: null,       // carcaj a la espalda (piezas/shield), con el arco al que acompaña
         dosArmas: false,           // lo de la izquierda no es un escudo, sino la pareja del arma derecha
         peinado: null,             // peinado propio del conjunto: { corte, colores: [raíz, punta, mechas] }
         beltDrop: 0,               // cuánto baja el cinturón, en partes de la altura (sólo con peto de Blender)
@@ -2302,6 +2304,18 @@
                blenderBelt: { idx: 16, belt: 0 }, blenderTassets: { idx: 18, tassets: 0 }, blenderBoots: { idx: 20, boots: 0 },
                blenderHelmet: { idx: 16, helmet: 0 }, blenderWeapon: { idx: 88, weapon: 43 }, blenderShield: { idx: 18, weapon: 43 }, gemColor: '#c8102e' },
         colors: { secondaryColor: '#5b5f68', clothColor: '#151117', surfaceTexture: 'lion_painted' }
+      },
+      {
+        name: '★ Guardián del Alba (Blender)',
+        desc: 'Conjunto completo de arquero élfico hecho en Blender: coraza de esmalte marfil y oro con zafiros, hombreras labradas (la izquierda con un ala), brazales, cinturón con medallón, faldas azul noche que se mueven al andar, escarcelas, quijotes, grebas con rodillera alada, diadema, arco alado y carcaj con flechas',
+        gear: { underlayer: 1, helmet: 0, shoulders: 0, torso: 5, gloves: 0, belt: 0, tassets: 0, cuisses: 0, knees: 0, boots: 0, weapon: 71 },
+        texturePreset: 'dynasty_celestial_rose',
+        glow: '#bfe4ff',
+        fit: { paintedLook: true, paintedDye: true,
+               blenderTorso: { idx: 29, torso: 5 }, blenderShoulders: { idx: 20, torso: 5 }, blenderGloves: { idx: 14, gloves: 0 }, blenderCuisses: { idx: 15, cuisses: 0 },
+               blenderBelt: { idx: 17, belt: 0 }, blenderTassets: { idx: 19, tassets: 0 }, blenderBoots: { idx: 21, boots: 0 },
+               blenderHelmet: { idx: 17, helmet: 0 }, blenderBow: { idx: 89, weapon: 71 }, blenderQuiver: { idx: 19, weapon: 71 }, gemColor: '#1f5fd0' },
+        colors: { secondaryColor: '#c79a45', clothColor: '#101a3c', surfaceTexture: 'lion_painted' }
       },
       {
         name: '2. Paladín Solar Sagrado (Blanco & Oro)',
@@ -27034,7 +27048,7 @@
 
     function archeryIdleBow(rig) {
       archeryDrawShoulder(0);
-      wfBowSetString(rig, _ikV.set(0, 0, -AR_BRACE), 0);
+      wfBowSetString(rig, _ikV.set(0, 0, -(rig.brace || AR_BRACE)), 0);
       if (rig.arrow) { rig.bow.remove(rig.arrow); rig.arrow = null; }
     }
 
@@ -27737,7 +27751,7 @@
         const anchorW = new THREE.Vector3(-0.040, -0.052, 0.062).applyMatrix4(head.matrixWorld);
         drawFull = THREE.MathUtils.clamp(anchorW.sub(bowO).dot(shootW) / sc * -1, 0.24, 0.80);
       }
-      const drawLocal = AR_BRACE + drawFull * pull;
+      const brace = rig.brace || AR_BRACE, drawLocal = brace + (drawFull - (brace - AR_BRACE)) * pull;
 
       // 4. Mano de la cuerda: IK hasta el culatín
       archeryDrawShoulder(aim);
@@ -27771,9 +27785,9 @@
       if (hookW) {
         const hookL = rig.bow.worldToLocal(hookW.clone());
         const w = smooth01((aim - 0.55) / 0.45) * smooth01(pull / 0.12);
-        nock.lerp(new THREE.Vector3(hookL.x * 0.40, hookL.y * 0.40, Math.min(-AR_BRACE, hookL.z + vib)), w);
+        nock.lerp(new THREE.Vector3(hookL.x * 0.40, hookL.y * 0.40, Math.min(-brace, hookL.z + vib)), w);
       }
-      const bend = THREE.MathUtils.clamp((-nock.z - AR_BRACE) / 0.70, 0, 1.1) * 0.21;
+      const bend = THREE.MathUtils.clamp((-nock.z - brace) / (0.70 - brace + AR_BRACE), 0, 1.1) * 0.21;
       wfBowSetString(rig, nock, bend);
 
       // 7. La flecha descansa en la balda y su culatín va en la cuerda
@@ -29188,7 +29202,9 @@
       { fit: 'blenderHelmet', slot: 'helmet', carpeta: 'helmet', letra: 'y', huesos: ['Head'], quita: /^/ },
       // Lo que se empuña va dentro del grupo que el estudio coloca en cada mano (0 = derecha, 1 = izquierda)
       { fit: 'blenderWeapon', slot: 'weapon', carpeta: 'weapon', letra: 'w', huesos: ['Mano_Espada'], mano: 0 },
-      { fit: 'blenderShield', slot: 'weapon', carpeta: 'shield', letra: 's', huesos: ['Mano_Escudo'], mano: 1 }
+      { fit: 'blenderShield', slot: 'weapon', carpeta: 'shield', letra: 's', huesos: ['Mano_Escudo'], mano: 1 },
+      { fit: 'blenderBow', slot: 'weapon', carpeta: 'weapon', letra: 'w', huesos: ['ArcoCentro', 'ArcoArriba', 'ArcoAbajo'], mano: 1, arco: true },
+      { fit: 'blenderQuiver', slot: 'torso', carpeta: 'shield', letra: 's', huesos: ['Torso'], quita: /^$/ }
     ];
     const pideBlender = d => { const c = STATE.fit[d.fit]; return c && STATE.fit.paintedLook && Object.keys(c).every(k => k === 'idx' || STATE.equipment[k] === c[k]) ? c : null; };
     function petoBlenderActivo() {
@@ -29212,7 +29228,7 @@
           console.warn('Pieza de Blender no disponible: se usa la del estudio', d.carpeta, c.idx, e);
         }).then(() => {
           const falta = PIEZAS_BLENDER.some(q => { const w = pideBlender(q); return w && !PETO_BLENDER.cache[q.letra + w.idx] && PETO_BLENDER.cargando[q.letra + w.idx] !== 'fallo'; });
-          if (!falta && pideBlender(d)) updateWardrobePieces();
+          if (!falta && pideBlender(d)) updateWardrobePieces(); else avisoCargaBlender();
         });
       });
       if (esperando) return true;
@@ -29275,8 +29291,16 @@
       }); };
       if (d.slot === 'gloves') setTimeout(vestirManos, 0); if (d.slot === 'torso' || d.slot === 'helmet') setTimeout(ajustarMelena, 0);
       if (enMano) {        // se conserva el grupo, que lleva la forma del puño
-        const fuera = enMano.children.slice(); enMano.remove(...fuera);
-        fuera.forEach(o => o.traverse(m => { if (m.isMesh) m.geometry.dispose(); }));
+        const rig = d.arco && enMano.userData.archery; if (d.arco && !rig) return;
+        const cuerda = rig ? [rig.stringTop, rig.stringBot, rig.serving, rig.arrow] : [];
+        if (rig) {
+          [rig.bow, rig.limbs.up.pivot, rig.limbs.lo.pivot].forEach(g => g.children.filter(o => !cuerda.includes(o) && o !== rig.limbs.up.pivot && o !== rig.limbs.lo.pivot).forEach(o => { g.remove(o); o.traverse(m => { if (m.isMesh && !Object.values(ARCHERY_SHARED).includes(m.geometry)) m.geometry.dispose(); }); }));
+          rig.brace = .1326; ['up', 'lo'].forEach((q, i) => rig.limbs[q].local.set(0, (i ? -1 : 1) * (.4667 - AR_RISER_HALF), -rig.brace));
+          applyGripMount(enMano, 'L', 'weapon', .0195); setHandGripCurl('L', { wrap: enMano.userData.gripWrap }); wfBowSetString(rig, new THREE.Vector3(0, 0, -rig.brace), 0);
+        } else {
+          const fuera = enMano.children.slice(); enMano.remove(...fuera);
+          fuera.forEach(o => o.traverse(m => { if (m.isMesh) m.geometry.dispose(); }));
+        }
       } else limpia(d.slot, d.quita);
       // Las telas que se hayan ido con la pieza vieja dejan de simularse
       for (let i = CLOTH_SIM_ENTRIES.length - 1; i >= 0; i--) {
@@ -29300,18 +29324,19 @@
       });
       tpl.updateMatrixWorld(true); const cintura = d.slot === 'belt' || d.slot === 'tassets' || d.fit === 'blenderTorso' ? medirCintura(d.slot) : null;
       d.huesos.forEach(nombre => {
-        const bone = enMano || findBoneFlexible([nombre]), hueso = tpl.getObjectByName(nombre); if (!hueso) return;
+        const rigA = d.arco && enMano.userData.archery, pala = rigA && { ArcoArriba: rigA.limbs.up.pivot, ArcoAbajo: rigA.limbs.lo.pivot }[nombre];
+        const bone = pala || (rigA ? rigA.bow : enMano) || findBoneFlexible([nombre]), hueso = tpl.getObjectByName(nombre); if (!hueso) return;
         // Se ajusta al cuerpo actual comparando su caja con la del maniquí con el que se modeló
         let ref = null; try { ref = JSON.parse(hueso.userData.caja_torso); } catch (e) { }
         const esc = new THREE.Vector3(1, 1, 1);
         if (ref) ['x', 'y', 'z'].forEach((a, i) => { esc[a] = THREE.MathUtils.clamp((tBox.max[a] - tBox.min[a]) / (ref.max[i] - ref.min[i]), 0.7, 1.4); });
-        if (d.huesos.length > 1 && nombre !== 'Torso') esc.setScalar((esc.x + esc.y + esc.z) / 3);      // en el brazo los ejes van girados: escala pareja
+        if (d.huesos.length > 1 && nombre !== 'Torso' && !d.arco) esc.setScalar((esc.x + esc.y + esc.z) / 3);      // en el brazo los ejes van girados: escala pareja
         const inv = new THREE.Matrix4().copy(hueso.matrixWorld).invert(), M = new THREE.Matrix4();
         hueso.traverse(o => {
           if (!o.isMesh) return;
           const m = new THREE.Mesh(o.geometry.clone(), o.material.clone());
           m.name = o.name;
-          m.geometry.applyMatrix4(M.multiplyMatrices(inv, o.matrixWorld));
+          m.geometry.applyMatrix4(M.multiplyMatrices(inv, o.matrixWorld)); if (pala) m.geometry.translate(0, -pala.position.y, 0);
           // El estudio trabaja sin conversión de color: las texturas se muestran tal como están pintadas
           ['map', 'emissiveMap'].forEach(t => {
             if (!m.material[t]) return;
@@ -29325,7 +29350,7 @@
           if (/^Falda/.test(m.name)) {      // tela: la mueve la simulación del estudio, con las piernas dentro
             const g = new THREE.Group(); g.name = 'Tela_' + m.name; g.userData = { isArmorShell: true, slot: d.slot, horneadoBlender: true }; g.add(m); bone.add(g);
             generatedArmorShells.push(g); slotArmorMeshes[d.slot].push(g);
-            registerFlexibleClothGroup(g, [m], { kind: 'full_skirt', uMode: 'polar', wrapU: true, nu: 18, nv: 14, pinFraction: /Asesino/.test(m.name) ? 0.16 : 0.06, pinPow: 0.18, restReturn: 13, damping: 0.945, windAmp: 0.42, footKickBoost: 1.35, extraMargin: 0.010 }); CLOTH_SIM_ENTRIES[CLOTH_SIM_ENTRIES.length - 1].porDelante = true;
+            registerFlexibleClothGroup(g, [m], { kind: 'full_skirt', uMode: 'polar', wrapU: true, nu: 18, nv: 14, pinFraction: /Asesino|Arquero/.test(m.name) ? 0.16 : 0.06, pinPow: 0.18, restReturn: 13, damping: 0.945, windAmp: 0.42, footKickBoost: 1.35, extraMargin: 0.010 }); CLOTH_SIM_ENTRIES[CLOTH_SIM_ENTRIES.length - 1].porDelante = true;
             return;
           }
           bone.add(m); if (enMano) return;
@@ -29741,7 +29766,20 @@
     }
     // <<< ACABADO PINTADO <<<
 
+    const faltanBlender = () => PIEZAS_BLENDER.filter(d => { const c = pideBlender(d), k = c && d.letra + c.idx; return c && !PETO_BLENDER.cache[k] && PETO_BLENDER.cargando[k] !== 'fallo'; }).length;
+    function avisoCargaBlender() {
+      let el = document.getElementById('carga-blender'); const n = faltanBlender(), t = PIEZAS_BLENDER.filter(pideBlender).length;
+      if (!n) { if (el) el.style.display = 'none'; return; }
+      if (!el) {
+        el = document.createElement('div'); el.id = 'carga-blender'; el.setAttribute('role', 'status');
+        el.style.cssText = 'position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:60;padding:9px 16px;border-radius:999px;background:rgba(12,14,20,.88);border:1px solid rgba(230,190,110,.45);color:#f3e6c8;font:600 13px system-ui,sans-serif;pointer-events:none;white-space:nowrap';
+        document.body.appendChild(el);
+      }
+      el.style.display = ''; el.textContent = `Cargando armadura… ${t - n} de ${t}`;
+    }
     function updateWardrobePieces() {
+      if (faltanBlender()) { applyBlenderPieces(); avisoCargaBlender(); refreshActiveItemButtons(); return; }
+      avisoCargaBlender();
       // Restaurar pose base del rig antes de calcular matrices de mundo para ornamentos articulados
       soltarCuerpo(); restoreBindPose();
       applyUnderlayerToBody();
@@ -36980,6 +37018,7 @@
       kofi:    { n: 'Kofi', d: 'Capitán de la guardia', q: ['hombre', 'veterano', '#4d2e20', '#3a1f10', 'p_corto', ['#0a0706', '#1a1210', '#43302a'], { africa: 1, edad: .3, nariz_ancha: .35, labio_sup: .4, labio_inf: .4, arco: .3, ceja_alta: -.15 }, { barbaF: .55, marca: '' }] },
       ivet:    { n: 'Ívet', d: 'Cazadora', q: ['mujer', 'barbara', '#d79f7c', '#7a8a3a', 'p_coleta', ['#3a1a0c', '#8a4420', '#d98a4a'], { africa: 0 }, { marca: '', pecas: .6 }] },
       mateo:   { n: 'Mateo', d: 'Juglar', q: ['esbelto', 'joven', '#c4926c', '#54351c', 'p_rizos', ['#1c0f08', '#4c2a14', '#9a6334'], {}, { barba: 'completa', barbaF: .15 }] },
+      aelis:   { n: 'Aelis', d: 'Elfa de plata', q: ['mujer', 'elfa', '#f0d3c2', '#5c93d8', 'p_larga', ['#7c8496', '#dde3ee', '#ffffff'], {}, {}] },
       riven:   { n: 'Riven', d: 'Príncipe de plata', q: ['esbelto', 'elfo', '#e4bfae', '#7f9fd6', 'p_revuelto', ['#6f7688', '#dfe6f2', '#ffffff'], {}, {}] },
       aldara:  { n: 'Aldara', d: 'Anciana sabia', q: ['anciana', 'dama', '#dcae94', '#6f93a8', 'p_mono', ['#8d8f96', '#e4e6ea', '#ffffff'], { edad: .95, mejillas: -.2, ojo_grande: 0 }, { cejas: 'finas', labiosF: .15 }] }
     };
@@ -37200,10 +37239,11 @@
     // Con guantelete, la mano de dentro lleva guante de cuero
     function vestirManos() {
       if (!EXTREMOS.datos || !mannequinRoot) return; ['L', 'R'].forEach(l => {
-        const m = mannequinRoot.getObjectByName('PielMano_' + l); if (!m) return; let cubre = false, negro = false; m.parent.traverse(o => { if (/^(Gauntlet_|GauntletFingerLame|Guantelete)/.test(o.name)) cubre = true; if (/_Asesino/.test(o.name)) negro = true; });
-        if (cubre && negro) m.material = EXTREMOS.guanteNegro || (EXTREMOS.guanteNegro = new THREE.MeshStandardMaterial({ name: 'Guante_Negro', color: '#0b0a0d', roughness: .62, metalness: 0, normalMap: EXTREMOS.datos.rel, normalScale: new THREE.Vector2(.8, -.8), envMapIntensity: .5 }));
+        const m = mannequinRoot.getObjectByName('PielMano_' + l); if (!m) return; let cubre = false, negro = false, oscuro = false; m.parent.traverse(o => { if (/^(Gauntlet_|GauntletFingerLame|Guantelete)/.test(o.name)) cubre = true; if (/_Asesino/.test(o.name)) negro = true; if (/_Arquero/.test(o.name)) oscuro = true; });
+        if (cubre && oscuro) m.material = EXTREMOS.guanteOscuro || (EXTREMOS.guanteOscuro = new THREE.MeshStandardMaterial({ name: 'Guante_Oscuro', color: '#0a0b13', roughness: .62, metalness: 0, normalMap: EXTREMOS.datos.rel, normalScale: new THREE.Vector2(.8, -.8), envMapIntensity: .5 }));
+        else if (cubre && negro) m.material = EXTREMOS.guanteNegro || (EXTREMOS.guanteNegro = new THREE.MeshStandardMaterial({ name: 'Guante_Negro', color: '#0b0a0d', roughness: .62, metalness: 0, normalMap: EXTREMOS.datos.rel, normalScale: new THREE.Vector2(.8, -.8), envMapIntensity: .5 }));
         else if (cubre) m.material = EXTREMOS.guante || (EXTREMOS.guante = new THREE.MeshStandardMaterial({ name: 'Guante_Cuero', color: '#1d1410', roughness: .8, metalness: 0, normalMap: EXTREMOS.datos.rel, normalScale: new THREE.Vector2(.5, -.5), envMapIntensity: .4 }));
-        else if (m.material === EXTREMOS.guante || m.material === EXTREMOS.guanteNegro) m.material = EXTREMOS.datos.mat;
+        else if (m.material === EXTREMOS.guante || m.material === EXTREMOS.guanteNegro || m.material === EXTREMOS.guanteOscuro) m.material = EXTREMOS.datos.mat;
       });
     }
     const EXT_K = [.955, .935, .925];           // tono medio de la piel del cuerpo
@@ -37426,7 +37466,7 @@
         // bajo la falda larga el muslo se afina hasta la rodilla, para dejar sitio a la tela
         if (bajoFalda) for (let i = 0; i < P.length; i += 3) { const k = .80 + .20 * svz(-P[i + 1], .26, .42); P[i] *= k; P[i + 2] *= k; toca++; }
         // bajo una túnica con mangas el cuerpo no se ve: se recoge entero para que no asome al mover los brazos
-        if (cu.parent.children.some(o => o.isMesh && /^(Tunica|Hombrera)_Mago|^Hombrera_Asesino/.test(o.name))) for (let i = 0; i < P.length; i += 3) { const k = tr ? 1 - .10 * (1 - svz(P[i + 1], .06, .14)) : .70; P[i] *= k; P[i + 2] *= k; toca++; }
+        if (cu.parent.children.some(o => o.isMesh && /^(Tunica|Hombrera)_Mago|^Hombrera_(Asesino|Arquero)/.test(o.name))) for (let i = 0; i < P.length; i += 3) { const k = tr ? 1 - .10 * (1 - svz(P[i + 1], .06, .14)) : .70; P[i] *= k; P[i + 2] *= k; toca++; }
         if (toca) { HUNDIDO.set(cu, O); at.needsUpdate = true; }
       });
     }
@@ -40232,7 +40272,7 @@
 
     function randomizeArmorSetup() {
       if (STATE.fit.paintedLook) {   // el aleatorio conserva su acabado de siempre
-        ['paintedLook', 'paintedDye', 'halfArmPauldron', 'shoulderUserScale', 'blenderTorso', 'blenderShoulders', 'blenderGloves', 'blenderCuisses', 'blenderBelt', 'blenderTassets', 'blenderKnees', 'blenderBoots', 'blenderHelmet', 'blenderWeapon', 'blenderShield', 'dosArmas', 'peinado', 'beltDrop', 'gemColor'].forEach(k => { STATE.fit[k] = FIT_DEFAULTS[k]; });
+        ['paintedLook', 'paintedDye', 'halfArmPauldron', 'shoulderUserScale', 'blenderTorso', 'blenderShoulders', 'blenderGloves', 'blenderCuisses', 'blenderBelt', 'blenderTassets', 'blenderKnees', 'blenderBoots', 'blenderHelmet', 'blenderWeapon', 'blenderShield', 'blenderBow', 'blenderQuiver', 'dosArmas', 'peinado', 'beltDrop', 'gemColor'].forEach(k => { STATE.fit[k] = FIT_DEFAULTS[k]; });
         syncPaintedLookUI();
         if (typeof syncHalfArmPauldronUI === 'function') syncHalfArmPauldronUI();
       }
@@ -40441,6 +40481,7 @@
     }
 
     function exportSlotToGLB(slotName) {
+      if (faltanBlender()) { showToast('La armadura todavía se está cargando: prueba en unos segundos'); return; }
       flushPaintedBake();
       if (typeof THREE.GLTFExporter === 'undefined') { showToast("Cargando GLTFExporter..."); return; }
       if (typeof restoreAllClothRestPose === 'function') restoreAllClothRestPose();
@@ -40457,8 +40498,8 @@
         try {
           const exportClips = withArcheryClip(baseClips, 30);
           runWithCleanUserData(mannequinRoot, (done) => {
-            exporter.parse(mannequinRoot, function (r) {
-              done();
+            exporter.parse(mannequinRoot, async function (r) {
+              done(); r = await texturasJPEG(r, 0.92);
               saveArrayBuffer(r, `Personaje_Armadura_Unificada.glb`);
               showToast(`¡Personaje + Armadura (.GLB) con ${exportClips.length} animaciones!${archeryRig ? '' : ' Equipa un arco para incluir el tiro.'}`);
             }, (err) => { done(); console.error(err); showToast('Error al exportar el personaje'); }, { binary: true, animations: exportClips });
@@ -41190,6 +41231,29 @@
       }
     }
 
+    // Vuelve a guardar en JPEG las texturas sin transparencia; las que la usan (pelo, pestañas) siguen en PNG
+    async function texturasJPEG(glb, calidad) {
+      try {
+        const dv = new DataView(glb), nj = dv.getUint32(12, true), json = JSON.parse(new TextDecoder().decode(new Uint8Array(glb, 20, nj)));
+        const bin = new Uint8Array(glb, 28 + nj, dv.getUint32(20 + nj, true)), vistas = json.bufferViews.map(b => bin.subarray(b.byteOffset || 0, (b.byteOffset || 0) + b.byteLength));
+        const conAlfa = new Set(); (json.materials || []).forEach(m => { const t = m.pbrMetallicRoughness && m.pbrMetallicRoughness.baseColorTexture; if (t && m.alphaMode && m.alphaMode !== 'OPAQUE') conAlfa.add(json.textures[t.index].source); });
+        for (const [i, im] of (json.images || []).entries()) {
+          if (im.bufferView === undefined || im.mimeType !== 'image/png' || conAlfa.has(i)) continue;
+          const v = vistas[im.bufferView], bmp = await createImageBitmap(new Blob([v], { type: 'image/png' }), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+          const cv = document.createElement('canvas'); cv.width = bmp.width; cv.height = bmp.height; const cx = cv.getContext('2d'); cx.drawImage(bmp, 0, 0); bmp.close();
+          const px = cx.getImageData(0, 0, cv.width, cv.height).data; let opaca = true; for (let p = 3; p < px.length; p += 4) if (px[p] < 255) { opaca = false; break; }
+          if (!opaca) continue;
+          const b = await new Promise(q => cv.toBlob(q, 'image/jpeg', calidad)); if (!b || b.size >= v.byteLength) continue;
+          vistas[im.bufferView] = new Uint8Array(await b.arrayBuffer()); im.mimeType = 'image/jpeg';
+        }
+        let total = 0; vistas.forEach((v, i) => { json.bufferViews[i].byteOffset = total; json.bufferViews[i].byteLength = v.byteLength; total += Math.ceil(v.byteLength / 4) * 4; });
+        json.buffers[0].byteLength = total; let s = JSON.stringify(json); let jb = new TextEncoder().encode(s); while (jb.length % 4) { s += ' '; jb = new TextEncoder().encode(s); }
+        const out = new ArrayBuffer(28 + jb.length + total), od = new DataView(out), u8 = new Uint8Array(out);
+        [0x46546C67, 2, out.byteLength, jb.length, 0x4E4F534A].forEach((x, i) => od.setUint32(i * 4, x, true)); u8.set(jb, 20); od.setUint32(20 + jb.length, total, true); od.setUint32(24 + jb.length, 0x004E4942, true);
+        vistas.forEach((v, i) => u8.set(v, 28 + jb.length + json.bufferViews[i].byteOffset)); return out;
+      } catch (e) { console.warn('Texturas sin comprimir', e); return glb; }
+    }
+
     let meshoptLoadPromise = null;
     function loadMeshoptSimplifier() {
       if (window.MeshoptSimplifier) return window.MeshoptSimplifier.ready.then(() => window.MeshoptSimplifier).catch(() => null);
@@ -41207,6 +41271,7 @@
     }
 
     function exportLightweightGLB(armorOnly = false) {
+      if (faltanBlender()) { showToast('La armadura todavía se está cargando: prueba en unos segundos'); return; }
       if (typeof THREE.GLTFExporter === 'undefined' || !mannequinRoot) { showToast("Exportador no disponible"); return; }
       showToast("Preparando GLB ligero…");
       flushPaintedBake();
@@ -41219,8 +41284,8 @@
           const built = buildLightweightExportScene({ armorOnly, maxTex: 512, clips, simplifyRatio: MS ? 0.5 : 1.0, simplifyError: 0.0025 });
           restoreBow();                      // la escena ligera ya es una copia: el arco del visor vuelve a su sitio
           const exporter = new THREE.GLTFExporter();
-          exporter.parse(built.scene, (rawGlb) => {
-            const glb = quantizeGLBBuffer(rawGlb);
+          exporter.parse(built.scene, async (rawGlb) => {
+            const glb = await texturasJPEG(quantizeGLBBuffer(rawGlb), 0.86);
             const mb = (glb.byteLength / (1024 * 1024)).toFixed(2);
             saveArrayBuffer(glb, armorOnly ? `Armadura_Ligera_${Date.now()}.glb` : `Personaje_Armadura_Ligero_${Date.now()}.glb`);
             showToast(`GLB ligero: ${mb} MB · ${Math.round(built.triangles / 1000)}k triángulos · ${clips.length} animaciones${archeryRig ? '' : ' (sin tiro con arco: equipa un arco)'}`);

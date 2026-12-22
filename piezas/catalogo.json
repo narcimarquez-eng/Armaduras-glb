@@ -223,6 +223,12 @@
         "nombre": "Capucha y Máscara de la Sombra Carmesí (Blender)",
         "nivel": 45,
         "archivo": "piezas/helmet/16.glb"
+      },
+      {
+        "idx": 17,
+        "nombre": "Diadema del Guardián del Alba (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/helmet/17.glb"
       }
     ],
     "shoulders": [
@@ -339,6 +345,12 @@
         "nombre": "Hombreras de Cuchillas de la Sombra Carmesí (Blender)",
         "nivel": 45,
         "archivo": "piezas/shoulders/19.glb"
+      },
+      {
+        "idx": 20,
+        "nombre": "Hombreras con Ala del Guardián del Alba (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/shoulders/20.glb"
       }
     ],
     "torso": [
@@ -509,6 +521,12 @@
         "nombre": "Jubón y Bufanda de la Sombra Carmesí (Blender)",
         "nivel": 45,
         "archivo": "piezas/torso/28.glb"
+      },
+      {
+        "idx": 29,
+        "nombre": "Coraza y Gola del Guardián del Alba (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/torso/29.glb"
       }
     ],
     "gloves": [
@@ -589,6 +607,12 @@
         "nombre": "Brazales de la Sombra Carmesí (Blender)",
         "nivel": 45,
         "archivo": "piezas/gloves/13.glb"
+      },
+      {
+        "idx": 14,
+        "nombre": "Brazales del Guardián del Alba (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/gloves/14.glb"
       }
     ],
     "belt": [
@@ -687,6 +711,12 @@
         "nombre": "Cinturón de Cuchillos de la Sombra Carmesí (Blender)",
         "nivel": 45,
         "archivo": "piezas/belt/16.glb"
+      },
+      {
+        "idx": 17,
+        "nombre": "Cinturón del Medallón del Guardián del Alba (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/belt/17.glb"
       }
     ],
     "tassets": [
@@ -791,6 +821,12 @@
         "nombre": "Faldón Rasgado de la Sombra Carmesí (Blender)",
         "nivel": 45,
         "archivo": "piezas/tassets/18.glb"
+      },
+      {
+        "idx": 19,
+        "nombre": "Faldas y Escarcelas del Guardián del Alba (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/tassets/19.glb"
       }
     ],
     "cuisses": [
@@ -877,6 +913,12 @@
         "nombre": "Musleras con Vaina de la Sombra Carmesí (Blender)",
         "nivel": 45,
         "archivo": "piezas/cuisses/14.glb"
+      },
+      {
+        "idx": 15,
+        "nombre": "Quijotes del Guardián del Alba (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/cuisses/15.glb"
       }
     ],
     "knees": [
@@ -1043,6 +1085,12 @@
         "nombre": "Botas de la Sombra Carmesí (Blender)",
         "nivel": 45,
         "archivo": "piezas/boots/20.glb"
+      },
+      {
+        "idx": 21,
+        "nombre": "Grebas Aladas del Guardián del Alba (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/boots/21.glb"
       }
     ],
     "weapon": [
@@ -1661,6 +1709,13 @@
         "nivel": 45,
         "archivo": "piezas/weapon/88.glb",
         "familia": "daga"
+      },
+      {
+        "idx": 89,
+        "nombre": "Arco Alado del Guardián del Alba (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/weapon/89.glb",
+        "familia": "arco"
       }
     ],
     "shield": [
@@ -1711,6 +1766,12 @@
         "nombre": "Daga Gemela de la Sombra Carmesí (izquierda) (Blender)",
         "nivel": 45,
         "archivo": "piezas/shield/18.glb"
+      },
+      {
+        "idx": 19,
+        "nombre": "Carcaj del Guardián del Alba (a la espalda) (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/shield/19.glb"
       }
     ]
   },
