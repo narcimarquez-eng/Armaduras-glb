@@ -884,6 +884,10 @@
               <span>👹 Guerrero Orco</span>
               <span class="text-[8px] text-slate-400 font-normal">Trenzas con Anillas de Oro</span>
             </button>
+            <button data-cut="p_halcon" class="hair-cut-btn p-2 rounded-xl text-left border border-white/5 bg-slate-950/70 text-slate-300 hover:text-white text-[10px] font-semibold flex flex-col gap-0.5">
+              <span>🦅 Trenzas del Norte</span>
+              <span class="text-[8px] text-slate-400 font-normal">Melena con Broche y Trenzas</span>
+            </button>
             <button data-cut="p_mono" class="hair-cut-btn p-2 rounded-xl text-left border border-white/5 bg-slate-950/70 text-slate-300 hover:text-white text-[10px] font-semibold flex flex-col gap-0.5">
               <span>🍡 Moño Alto</span>
               <span class="text-[8px] text-slate-400 font-normal">Enroscado con Mechones Sueltos</span>
@@ -36814,6 +36818,7 @@
       p_trenza: { name: 'Trenza', url: 'peinados/trenza.glb', tarjetas: true },
       p_elfica: { name: 'Élfica con trenzas', url: 'peinados/elfica.glb', tarjetas: true },
       p_orco: { name: 'Guerrero orco', url: 'peinados/orco.glb', tarjetas: true },
+      p_halcon: { name: 'Trenzas del norte', url: 'peinados/halcon.glb', tarjetas: true },
       p_mono: { name: 'Moño Alto', url: 'peinados/mono.glb', tarjetas: true },
       p_rizos: { name: 'Rizos', url: 'peinados/rizos.glb', tarjetas: true },
       p_afro: { name: 'Afro', url: 'peinados/afro.glb', tarjetas: true }
@@ -36843,6 +36848,7 @@
     const CARAS = {
       heroe:    { n: '🦁 Héroe', g: 'h', f: { mandibula: .35, pomulos: .45, mejillas: -.35, menton_sale: .3, arco: .35, ceja_alta: -.3, ojo_abierto: -.25, nariz_caballete: .15, nariz_ancha: -.45, aletas: -.3, nariz_punta_ancha: -.3, labio_inf: .2, surcos: .1, edad: .12 }, p: { cejas: 'pobladas', barba: 'completa', barbaF: .38 } },
       noble:    { n: '👑 Noble', g: 'h', f: { afilada: .45, pomulos: .55, mejillas: -.45, menton_ancho: -.25, nariz_larga: .15, nariz_ancha: -.45, griega: .5, ojo_abierto: -.15, ceja_alta: .1, labio_sup: .15 }, p: { cejas: 'angulo' } },
+      galan:    { n: '🦅 Explorador', g: 'h', f: { cuadrada: .30, mandibula: .45, pomulos: .40, mejillas: -.30, menton_sale: .25, menton_ancho: .15, arco: .45, ceja_alta: -.40, ojo_abierto: -.30, nariz_larga: .10, nariz_caballete: .10, nariz_ancha: -.35, aletas: -.25, nariz_punta_ancha: -.25, labio_inf: .15, surcos: .1, edad: .16 }, p: { cejas: 'pobladas', barba: 'completa', barbaF: .30 } },
       veterano: { n: '⚔️ Veterano', g: 'h', f: { edad: .55, cuadrada: .3, mandibula: .4, arco: .6, ceja_alta: -.5, ojo_abierto: -.35, nariz_caballete: .5, nariz_ancha: .2, comisuras: -.3 }, p: { cejas: 'pobladas', barba: 'completa', barbaF: .7, marca: 'cicatriz_ojo' } },
       barbaro:  { n: '🪓 Bárbaro', g: 'h', f: { cuadrada: .7, mandibula: .7, menton_ancho: .4, arco: .9, ceja_alta: -.6, ojo_grande: -.25, nariz_ancha: .5, nariz_caballete: .4, puente: .4, edad: .22 }, p: { cejas: 'pobladas', barba: 'completa', barbaF: .95, marca: 'garras', marcaColor: '#1d3f7a' } },
       joven:    { n: '🌱 Joven', g: 'h', f: { mandibula: -.3, mejillas: .25, ojo_grande: .3, menton_sale: -.1, nariz_punta: .25, nariz_sale: -.2, arco: -.4, labio_inf: .2 }, p: { cejas: 'normales' } },
@@ -37087,6 +37093,7 @@
       mateo:   { n: 'Mateo', d: 'Juglar', q: ['esbelto', 'joven', '#c4926c', '#54351c', 'p_rizos', ['#1c0f08', '#4c2a14', '#9a6334'], {}, { barba: 'completa', barbaF: .15 }] },
       aelis:   { n: 'Aelis', d: 'Elfa de plata', q: ['mujer', 'elfa', '#f2bfaa', '#7fa3c4', 'p_elfica', ['#c2c7d3', '#eef1f7', '#ffffff'], {}, {}] },
       gromak:  { n: 'Gromak', d: 'Campeón orco', q: ['orco', 'orco', '#77824a', '#a06a22', 'p_orco', ['#0c0b0d', '#2c2b30', '#6d6e78'], {}, {}] },
+      darian:  { n: 'Darian', d: 'Explorador del halcón', q: ['hombre', 'galan', '#dba088', '#6f8578', 'p_halcon', ['#2e1a10', '#6b4128', '#a87450'], {}, {}] },
       riven:   { n: 'Riven', d: 'Príncipe de plata', q: ['esbelto', 'elfo', '#e4bfae', '#7f9fd6', 'p_revuelto', ['#6f7688', '#dfe6f2', '#ffffff'], {}, {}] },
       aldara:  { n: 'Aldara', d: 'Anciana sabia', q: ['anciana', 'dama', '#dcae94', '#6f93a8', 'p_mono', ['#8d8f96', '#e4e6ea', '#ffffff'], { edad: .95, mejillas: -.2, ojo_grande: 0 }, { cejas: 'finas', labiosF: .15 }] }
     };
@@ -37702,7 +37709,7 @@
         if (/^Anillas/.test(o.name)) {          // anillas de metal de las trenzas
           const E = o.scale.x, lee = (a, e) => { const r = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) { r[i * 3] = a.getX(i) * e; r[i * 3 + 1] = a.getY(i) * e; r[i * 3 + 2] = a.getZ(i) * e; } return r; }, g = new THREE.BufferGeometry(), at = o.geometry.attributes, formas = { base: lee(at.position, E) };
           g.setAttribute('position', new THREE.BufferAttribute(formas.base.slice(), 3)); g.setAttribute('normal', new THREE.BufferAttribute(lee(at.normal, 1), 3)); g.setIndex(o.geometry.index); Object.entries(o.morphTargetDictionary || {}).forEach(([n, i]) => { formas[n] = lee(o.geometry.morphAttributes.position[i], E); });
-          const m = new THREE.Mesh(g, matAdornoPelo()); m.name = o.name; g.userData.ancha = /orco/.test(o.name); m.userData.formas = formas; m.castShadow = m.receiveShadow = true; obj.add(m); return;
+          const m = new THREE.Mesh(g, matAdornoPelo()); m.name = o.name; g.userData.ancha = /orco|halcon/.test(o.name); m.userData.formas = formas; m.castShadow = m.receiveShadow = true; obj.add(m); return;
         }
         const g = o.geometry.clone(), mo = g.morphAttributes.position || [], E = o.scale.x, formas = {};
         // Las mallas nuevas guardan posiciones y formas en 16 bits: se pasan a decimales con su escala
@@ -37717,7 +37724,7 @@
         mat.uniforms.uAlphaMap = { value: t }; mat.uniforms.uTexContrast.value = 1.0; mat.userData.atlasFino = true; mat.userData.tramo = conTramo;
         // El borde suave de las hebras no debe dejar el lienzo semitransparente
         mat.blending = THREE.CustomBlending; mat.blendSrc = THREE.OneFactor; mat.blendDst = THREE.ZeroFactor; mat.blendSrcAlpha = THREE.ZeroFactor; mat.blendDstAlpha = THREE.OneFactor;
-        const m = new THREE.Mesh(g, mat); m.name = o.name; g.userData.posa = /elfica/.test(o.name); g.userData.ancha = /orco/.test(o.name); m.userData.formas = formas; m.userData.isHairGlb = true;
+        const m = new THREE.Mesh(g, mat); m.name = o.name; g.userData.posa = /elfica/.test(o.name); g.userData.ancha = /orco|halcon/.test(o.name); m.userData.formas = formas; m.userData.isHairGlb = true;
         m.castShadow = m.receiveShadow = true; obj.add(m);
       });
       return obj;

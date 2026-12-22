@@ -130,6 +130,12 @@ class Peinado:
         X = np.asarray(c) + (a * np.cos(an)[:, None] + b * np.sin(an)[:, None] * achata)[None] * R[..., None] + e * (h * alto)[:, None, None]; k = np.arange((len(h) - 1) * (m + 1)).reshape(-1, m + 1)[:, :-1].ravel(); F = np.concatenate([np.stack([k, k + 1, k + m + 2], -1), np.stack([k, k + m + 2, k + m + 1], -1)]); X = X.reshape(-1, 3)
         q = X[F[len(F) // 4]]; F = F if np.cross(q[1] - q[0], q[2] - q[0]) @ (q.mean(0) - np.asarray(c)) > 0 else F[:, ::-1]; s.anillas.append((X, F, np.asarray(c, float), alta))
 
+    def medalla(s, c, eje, rx, ry, m=48):
+        """Broche ovalado de oro, con cenefa y botón en el centro; mira hacia eje."""
+        e = norma(np.asarray(eje, float)); a = norma(np.cross(ej(0, 1, 0), e)); b = np.cross(e, a); q = np.array([.001, .10, .17, .23, .27, .34, .42, .50, .58, .66, .72, .78, .84, .90, .95, 1., 1., .94]); h = np.array([.36, .345, .29, .20, .15, .15, .15, .145, .14, .135, .125, .20, .23, .20, .11, .02, -.12, -.16]); an = np.linspace(0, 2 * np.pi, m + 1)
+        al = h[:, None] + (.055 * np.exp(-((q - .50) / .13)**2))[:, None] * np.abs(np.sin(an * 4))[None] ** 2; X = np.asarray(c, float) + (a * np.cos(an)[:, None] * rx + b * np.sin(an)[:, None] * ry)[None] * q[:, None, None] + e * (al * rx)[..., None]; k = np.arange((len(h) - 1) * (m + 1)).reshape(-1, m + 1)[:, :-1].ravel()
+        F = np.concatenate([np.stack([k, k + 1, k + m + 2], -1), np.stack([k, k + m + 2, k + m + 1], -1)]); X = X.reshape(-1, 3); t = X[F[len(F) // 4]]; F = F if np.cross(t[1] - t[0], t[2] - t[0]) @ e > 0 else F[:, ::-1]; s.anillas.append((X, F, np.asarray(c, float), True))
+
     def malla(s, X, U, oc, sem, T, N):
         L, a, b = X.shape[:3]; i = np.arange(a * b).reshape(a, b); f = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4); f = np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]]); F = (f[None] + (np.arange(L) * a * b)[:, None, None]).reshape(-1, 3) + s.n
         s.P.append(X.reshape(-1, 3)); s.U.append(U.reshape(-1, 2)); s.O.append(np.stack([np.clip(oc, 0, 1.25).reshape(-1), sem.reshape(-1)], -1)); s.G.append(T.reshape(-1, 3)); s.N.append(norma(N.reshape(-1, 3))); s.F.append(F); s.n += L * a * b
@@ -142,9 +148,9 @@ class Peinado:
 
 
 # ---------------------------------------------------------------------------- piezas comunes
-def casquete(p, meta, n=230, largo=.055, alto=.0035, zona=None, luz=.72):
+def casquete(p, meta, n=230, largo=.055, alto=.0035, zona=None, luz=.72, margen=.004):
     """Fondo tupido pegado a la cabeza: que nunca asome piel."""
-    R = p.raices(n, zona, .004); C = p.crece(R, largo, meta, lambda P, f: np.full(len(P), alto), K=14, capa=.6); p.cintas(C, .028, p.r.integers(0, 3, len(C)), .35, p.r.random(len(C)), n=6, m=3, comba=.08, luz=luz)
+    R = p.raices(n, zona, margen); C = p.crece(R, largo, meta, lambda P, f: np.full(len(P), alto), K=14, capa=.6); p.cintas(C, .028, p.r.integers(0, 3, len(C)), .35, p.r.random(len(C)), n=6, m=3, comba=.08, luz=luz)
 
 
 def nacimiento(p, meta, n=90, largo=(.03, .06), alto=.006, ancho=.012, dens=2):
@@ -347,23 +353,44 @@ def cuero_orco(P, baja=0.0):
 
 def orco(p):
     """De guerrero orco: todo hacia atrás, medio recogido en una anilla de la que baja una trenza gruesa; melena suelta por detrás, una trenza por delante de cada hombro y otra fina a cada lado."""
-    p.cuero = cuero_orco; T = ej(0, .169, -.117); arriba = lambda q: q[:, 1] > .150 + .012 * suave(-.02, -.10, q[:, 2])
+    _medio_recogido(p, cuero_orco)
+
+
+def cuero_halcon(P, baja=0.0):
+    """Frente despejada con un pico suave, entradas marcadas y patilla hasta media oreja."""
+    x, y, z = np.abs(P[..., 0]) * 1e3, (P[..., 1] + baja) * 1e3, P[..., 2] * 1e3
+    yf = np.interp(x, [0, 10, 25, 45, 58, 66, 74], [179, 181, 187, 191, 185, 173, 152]); zl = np.interp(y, [80, 96, 108, 128, 143, 157, 172, 187, 196], [20, 22, 32, 36, 43, 54, 58, 60, 66])
+    return ((z > 46) & (y > yf)) | ((y > 138) & (z < zl)) | ((y > 100) & (y <= 138) & (z < zl) & (z > 14) & (x > 60)) | ((z < -30) & (y > 38))
+
+
+def halcon(p):
+    """De explorador del norte: hacia atrás, con una trenza pegada desde cada sien hasta el broche de la nuca; de él baja la trenza gruesa, y la melena, más larga que la del orco, lleva trenzas finas con cuentas."""
+    _medio_recogido(p, cuero_halcon, True)
+
+
+def _medio_recogido(p, linea, humano=False):
+    p.cuero = linea; T = ej(0, .158, -.119) if humano else ej(0, .169, -.117); arriba = lambda q: q[:, 1] > .150 + .012 * suave(-.02, -.10, q[:, 2])
     def meta(P, f, n):
         d = np.linalg.norm(P - T, axis=-1); return norma(T - P) + vec(-X(P) * 2.5 * suave(.03, .09, Z(P)), .55 * suave(.12, .20, d), -.30 * suave(.10, .2, d))
-    casquete(p, meta, 250, .07, .004, arriba)
+    casquete(p, meta, 250, .07, .004, arriba, margen=.014 if humano else .004)
     alto = lambda P, f: .006 + .009 * suave(.185, .245, Y(P)) + .004 * suave(.05, -.03, Z(P)) * suave(.14, .18, Y(P))
+    if humano: alto = lambda P, f: (.0050 + .0085 * suave(.195, .245, Y(P)) + .004 * suave(.05, -.03, Z(P)) * suave(.14, .18, Y(P))) * (.45 + .55 * suave(0, .28, f))
     for k, c, w, cc in ((170, .30, .026, (0, 3)), (110, .65, .020, (0, 5)), (100, 1., .016, (3, 6))):
-        R = p.raices(k, arriba, margen=.004); d = np.linalg.norm(R - T, axis=1); C = p.crece(R, np.clip(d * 1.24 - .004, .02, .36), meta, lambda P, f: alto(P, f) * (.45 + .55 * suave(.02, .07, np.linalg.norm(P - T, axis=-1))), K=34, inercia=.70, d0='meta', capa=np.clip(c + p.r.normal(0, .10, len(R)), .1, 1.15))
+        R = p.raices(k, arriba, margen=.009 if humano else .004); d = np.linalg.norm(R - T, axis=1); C = p.crece(R, np.clip(d * 1.24 - .004, .02, .36), meta, lambda P, f: alto(P, f) * (.45 + .55 * suave(.02, .07, np.linalg.norm(P - T, axis=-1))), K=34, inercia=.70, d0='meta', capa=np.clip(c + p.r.normal(0, .10, len(R)), .1, 1.15))
         q = suave(.74, 1, np.linspace(0, 1, C.shape[1]))[None, :, None]; C = C * (1 - q) + (T + (C - T) * .26) * q; s = p.r.random(len(R)); p.cintas(C, w, p.r.integers(*cc, len(C)), .35 + .6 * c, s, n=14, m=3, comba=.18, v1=.62, afina=.45, luz=p.r.uniform(.80, 1.10, len(R)) * (.8 if c < .5 else 1))
-    R = np.concatenate([p.linea(80, .0955, .001), p.linea(80, .0955, .005)]); C = p.crece(R, p.r.uniform(.10, .24, len(R)), meta, lambda P, f: alto(P, f) + .001, K=36, inercia=.75, d0='meta', capa=p.r.uniform(.6, 1.15, len(R))); p.cintas(C, .0125, p.r.integers(0, 7, len(R)), .9, p.r.random(len(R)), n=12, m=3, comba=.16, afina=.5, luz=p.r.uniform(.9, 1.1, len(R)))
+    R = np.concatenate([p.linea(80, .0955, .001), p.linea(80, .0955, .005)]); C = p.crece(R, p.r.uniform(.10, .24, len(R)), meta, lambda P, f: alto(P, f) + .001, K=36, inercia=.75, d0='meta', capa=p.r.uniform(.6, 1.15, len(R))); p.cintas(C, .0125, p.r.integers(*((4, 8) if humano else (0, 7)), len(R)), .9, p.r.random(len(R)), n=12, m=3, comba=.16, afina=.5, luz=p.r.uniform(.9, 1.1, len(R)))
+    if humano:                                     # borde de la frente y las sienes: cabello a cabello, sin puntas cuadradas
+        for o, w in ((.004, .0065), (.008, .008), (.013, .010)):
+            R = p.raices(330, lambda q: arriba(q) & (q[:, 2] > .0), orla=o); C = p.crece(R, p.r.uniform(.05, .11, len(R)), meta, lambda P, f: alto(P, f) * .85, K=22, inercia=.7, d0='meta', capa=p.r.uniform(.3, 1.1, len(R))); p.cintas(C, w, p.r.integers(5, 8, len(R)), .85, p.r.random(len(R)), n=9, m=2, comba=0, giro=p.r.normal(0, .15, len(R)), afina=.5, luz=p.r.uniform(.85, 1.08, len(R)))
     orla(p, meta, 300, (.03, .08), .0055, .011, lambda q: (q[:, 1] > .145) & (q[:, 2] > -.02))
-    R = p.raices(110, lambda q: (np.abs(q[:, 0]) > .06) & (q[:, 2] > .008) & (q[:, 1] < .165)); C = p.crece(R, p.r.uniform(.014, .028, len(R)), lambda P, f, n: vec(0 * X(P), -1, -.42), lambda P, f: np.full(len(P), .0045), K=12, d0='meta', inercia=.6, capa=p.r.uniform(.4, 1, len(R))); p.cintas(C, .0085, p.r.integers(3, 7, len(C)), .8, p.r.random(len(C)), n=5, m=2, comba=0, luz=.95)          # patilla
+    R = p.raices(230 if humano else 110, lambda q: (np.abs(q[:, 0]) > .06) & (q[:, 2] > .008) & (q[:, 1] < .165)); C = p.crece(R, p.r.uniform(.014, .028, len(R)), lambda P, f, n: vec(0 * X(P), -1, -.42 - .5 * humano), lambda P, f: np.full(len(P), .0045), K=12, d0='meta', inercia=.6, capa=p.r.uniform(.4, 1, len(R))); p.cintas(C, .0058 if humano else .0085, p.r.integers(*((5, 8) if humano else (3, 7)), len(C)), .8, p.r.random(len(C)), n=5, m=2, comba=0, luz=.95)          # patilla
     # melena suelta: nace bajo el recogido, detrás de la oreja, y cae recta con algo de vuelo
     baja = lambda q: (q[:, 1] < .158) & (q[:, 2] < -.028); xo = 0.
     def cae(P, f, n): return vec((xo - X(P)) * 5 * suave(.09, .02, Y(P)) + X(P) * 1.0 * suave(.08, .13, Y(P)), -1., -.34 * suave(.10, .03, Y(P)) * suave(-.17, -.12, Z(P)) - .10)
     casquete(p, cae, 150, .08, .003, baja)
     for k, c in ((60, .40), (70, .75), (66, 1.)):
-        R = p.raices(k, baja); ax = np.arctan2(np.abs(X(R)), -Z(R)); xo = np.sign(X(R)) * np.interp(np.abs(X(R)), [0, .05, .09], [.0, .068, .118]) + p.r.normal(0, .008, len(R)); s = p.r.random(len(R)); fin = np.where(p.r.random(len(R)) < .5, -.130, -.092) + p.r.normal(0, .022, len(R)) + .02 * suave(.6, 1.3, ax)
+        if humano: k = int(k * 1.25)
+        R = p.raices(k, baja); ax = np.arctan2(np.abs(X(R)), -Z(R)); xo = np.sign(X(R)) * np.interp(np.abs(X(R)), [0, .05, .09], [.0, .068, .118]) + p.r.normal(0, .008, len(R)); s = p.r.random(len(R)); fin = np.where(p.r.random(len(R)) < .5, -.130, -.092) + p.r.normal(0, .022, len(R)) + .02 * suave(.6, 1.3, ax) - .028 * humano
         C = p.crece(R, (Y(R) - fin) * 1.05, cae, lambda P, f: np.full(len(P), .012), K=70, inercia=.80, d0='meta', pega=LIBRE(.10, .15), capa=np.clip(c + p.r.normal(0, .1, len(R)), .15, 1.2), roce=.012); p.mechones(C, .0215, (0, 6), c, s, n=17, sep=.55, junta=.95, comba=.24, afina=.70, onda=.0065 * p.r.uniform(.4, 1.5, len(R)), vueltas=1.5, luz=p.r.uniform(.82, 1.1, len(R)))
     t, t2, t3 = np.linspace(0, 1, 80), np.linspace(0, 1, 58), np.linspace(0, 1, 44)
 
@@ -375,10 +402,18 @@ def orco(p):
     def firme(f): a = p.n; f(); p.firme.append((a, p.n))
 
     # trenza de la espalda, de anilla a anilla, y su cola
-    C = curva([T + ej(0, .001, -.012), (0, .150, -.136), (0, .110, -.147), (0, .050, -.155), (0, -.004, -.162)], .034); firme(lambda: _cabos(p, C, np.tile(ej(0, .1, -1), (80, 1)), (.0172 - .0040 * t) * (.70 + .30 * suave(0, .08, t)) * (1 - .30 * suave(.94, 1, t)), 3.6, .125)); p.anilla(T + ej(0, .001, -.008), norma(ej(0, -.42, -.9)), .0190, .019, .8, True); p.anilla(C[-1], C[-1] - C[-6], .0138, .022)
+    C = curva([T + (ej(0, -.014, -.008) if humano else ej(0, .001, -.012)), (0, .150 - .018 * humano, -.136), (0, .110, -.147), (0, .050, -.155), (0, -.004 + .030 * humano, -.162)], .029 if humano else .034); firme(lambda: _cabos(p, C, np.tile(ej(0, .1, -1), (80, 1)), (.0172 - .0040 * t) * (.70 + .30 * suave(0, .08, t)) * (1 - .30 * suave(.94, 1, t)), 3.6, .125)); p.anilla(T + ej(0, .001, -.008), norma(ej(0, -.42, -.9)), .0190, .019, .8, True) if not humano else p.medalla(T + ej(0, .001, -.0195), ej(0, .16, -1), .0225, .0190); p.anilla(C[-1], C[-1] - C[-6], .0138, .022)
     for l in (-1, 1):
         C1 = curva([(l * .074, .112, -.046), (l * .086, .092, -.041), (l * .093, .055, -.026), (l * .096, .0, .004), (l * .094, -.050, .040)], .017, 58); firme(lambda: _cabos(p, C1, norma(np.tile(ej(l, 0, .35), (58, 1))), .0112 * (.55 + .45 * suave(0, .15, t2)) * (1 - .22 * suave(.6, 1, t2)) * (1 - .3 * suave(.93, 1, t2)), 4.2, .085, .25)); p.anilla(C1[-1], C1[-1] - C1[-6], .0100, .017)
         C2 = curva([(l * .074, .132, -.080), (l * .084, .100, -.090), (l * .089, .060, -.102), (l * .091, .016, -.115)], .030, 44); firme(lambda: _cabos(p, C2, norma(np.tile(ej(l, 0, -.5), (44, 1))), .0070 * (.6 + .4 * suave(0, .15, t3)) * (1 - .3 * suave(.93, 1, t3)), 3.6, .035)); p.anilla(C2[-1], C2[-1] - C2[-6], .0064, .011)
+        if humano:
+            p.anilla(C2[17], C2[19] - C2[15], .0072, .009); C3 = curva([(l * .040, .128, -.118), (l * .046, .095, -.130), (l * .050, .040, -.142), (l * .054, -.030, -.150)], .034, 44); firme(lambda: _cabos(p, C3, np.tile(ej(l * .3, .1, -1), (44, 1)), .0074 * (.6 + .4 * suave(0, .15, t3)) * (1 - .3 * suave(.93, 1, t3)), 4.6, .05)); p.anilla(C3[-1], C3[-1] - C3[-6], .0064, .010)
+            # trenza de la sien al broche, pegada al cráneo
+            G = np.array([[l * .084, .166, .034], [l * .094, .160, .006], [l * .094, .157, -.026], [l * .084, .156, -.062], [l * .054, .157, -.098], [l * .016, .158, -.122]]); q = np.linspace(0, 5, 64); Q = ndi.gaussian_filter1d(np.stack([np.interp(q, range(6), G[:, k]) for k in range(3)], -1), 4, axis=0, mode='nearest'); u = np.linspace(0, 1, 64)
+            for _ in range(6): Q = Q + LISO.n(Q) * (.0040 + .0085 * suave(.05, .45, u) + .006 * suave(.6, .9, u) - LISO(Q))[:, None] * .7
+            Q = ndi.gaussian_filter1d(Q, 2, axis=0, mode='nearest'); firme(lambda: _cabos(p, Q, LISO.n(Q), .0104 * (.20 + .80 * suave(0, .30, u)) * (1 - .25 * suave(.85, 1, u)), 4.4))
+            # dos cabellos sueltos sobre la frente
+            R = p.linea(120, .0955, .002); R = R[(X(R) * l > .036) & (X(R) * l < .052)][:3]; C = p.crece(R, p.r.uniform(.055, .085, len(R)), lambda P, f, n: vec(l * (.75 - .9 * f), .9 - 2.6 * suave(0, .35, f), .9 * (1 - suave(0, .4, f))), lambda P, f: np.full(len(P), .008), K=26, d0='meta', inercia=.7, capa=1.); p.cintas(C, .0032, p.r.integers(0, 7, len(R)), .9, p.r.random(len(R)), n=14, m=2, comba=0, afina=.8)
 
 
 def mono(p):
@@ -412,8 +447,8 @@ def rizos(p): _rizado(p, .040, .075, ((150, .5, .75), (165, .8, 1.), (110, 1., 1
 def afro(p): _rizado(p, .060, .074, ((190, .45, .7), (210, .75, .95), (190, 1., 1.15)), .0040, 2.0, .05, .019, True)
 
 
-ESTILOS = {'corto': corto, 'revuelto': revuelto, 'raya': raya, 'larga': larga, 'ondas': ondas, 'bob': bob, 'coleta': coleta, 'trenza': trenza, 'mono': mono, 'elfica': elfica, 'orco': orco, 'rizos': rizos, 'afro': afro}
-LARGO = {'corto': 0.075, 'revuelto': 0.12, 'raya': 0.17, 'bob': 0.34, 'coleta': 0.6, 'trenza': 0.55, 'mono': 0.55, 'elfica': 0.60, 'orco': 0.42, 'rizos': 0.11, 'afro': 0.1, 'larga': 0.62, 'ondas': 0.58}      # hasta dónde llega el degradado de raíz a punta
+ESTILOS = {'corto': corto, 'revuelto': revuelto, 'raya': raya, 'larga': larga, 'ondas': ondas, 'bob': bob, 'coleta': coleta, 'trenza': trenza, 'mono': mono, 'elfica': elfica, 'orco': orco, 'halcon': halcon, 'rizos': rizos, 'afro': afro}
+LARGO = {'corto': 0.075, 'revuelto': 0.12, 'raya': 0.17, 'bob': 0.34, 'coleta': 0.6, 'trenza': 0.55, 'mono': 0.55, 'elfica': 0.60, 'orco': 0.42, 'halcon': 0.45, 'rizos': 0.11, 'afro': 0.1, 'larga': 0.62, 'ondas': 0.58}      # hasta dónde llega el degradado de raíz a punta
 RIZADOS = ('rizos', 'afro'); TAPAN = ('larga', 'ondas', 'bob')          # éstos cubren las orejas: el estudio las pliega
 
 
@@ -428,7 +463,7 @@ def formas(P, sep=.00275, res=.115):
 
 # ---------------------------------------------------------------------------- escritura (posiciones y formas en 16 bits)
 def escribir(nombre, sal):
-    A, B = Peinado(LISO if nombre in TAPAN + ('elfica', 'orco') else CUERPO, 11), Peinado(ARMADO, 11); A.ref = B.ref = LARGO[nombre]; ESTILOS[nombre](A); ESTILOS[nombre](B); P, Q = np.concatenate(A.P), np.concatenate(B.P); assert P.shape == Q.shape; F, U, O, G, N = (np.concatenate(getattr(A, k)) for k in 'FUOGN'); co, ca = formas(P, *((.0014, .03) if nombre in ('elfica', 'orco') else ()))
+    A, B = Peinado(LISO if nombre in TAPAN + ('elfica', 'orco', 'halcon') else CUERPO, 11), Peinado(ARMADO, 11); A.ref = B.ref = LARGO[nombre]; ESTILOS[nombre](A); ESTILOS[nombre](B); P, Q = np.concatenate(A.P), np.concatenate(B.P); assert P.shape == Q.shape; F, U, O, G, N = (np.concatenate(getattr(A, k)) for k in 'FUOGN'); co, ca = formas(P, *((.0014, .03) if nombre in ('elfica', 'orco', 'halcon') else ()))
     if nombre == 'elfica': co = co - LISO.n(co) * ((LISO(co) - .0002) * suave(.05, .075, co[:, 2]) * suave(.066, .050, np.abs(co[:, 0])) * suave(.210, .195, co[:, 1]))[:, None]          # tirante en la frente, bajo la corona
     for a_, b_ in A.firme: co[a_:b_] = P[a_:b_]          # las trenzas van por debajo del aro: no se aplastan
     E = .5; q16 = lambda v: np.clip(np.round(v / E * 32767), -32767, 32767).astype('<i2'); q8 = lambda v: np.clip(np.round(v * 127), -127, 127).astype('i1'); b, bv, ac = bytearray(), [], []; cero = ej(0, 0, 0); des = lambda v: np.c_[v, np.zeros(len(v), v.dtype)]; mez = {}
