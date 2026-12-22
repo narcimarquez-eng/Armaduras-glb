@@ -117,6 +117,15 @@
           <div id="rostro-grupos" class="flex flex-col gap-1"></div>
         </div>
       </div>
+      <div id="cuerpo-panel" class="flex flex-col gap-1.5 rounded-xl border border-amber-500/40 bg-slate-950/40 p-1.5">
+        <span class="text-[9px] font-bold text-amber-300 uppercase tracking-wider px-0.5">Cuerpo</span>
+        <p id="cuerpo-aviso" class="text-[9px] text-slate-400 px-0.5" style="display:none"></p>
+        <div id="cuerpo-mandos" class="flex flex-col gap-1.5">
+          <div id="cuerpo-tipos" class="grid grid-cols-2 gap-1"></div>
+          <button id="cuerpo-azar" type="button" class="glass-btn w-full py-1 rounded-lg text-[9px] text-amber-200">🎲 Otro cuerpo</button>
+          <div id="cuerpo-grupos" class="flex flex-col gap-1"></div>
+        </div>
+      </div>
       <div id="nariz-clasica" class="flex flex-col gap-1 px-0.5">
         <div class="flex items-center gap-1">
           <span class="text-[9px] text-slate-400 uppercase tracking-wider whitespace-nowrap">Nariz</span>
@@ -25390,7 +25399,7 @@
           return;
         }
         if (part === 'cloth_detail') {
-          mesh.visible = !hideShortsForLowerArmor;
+          mesh.visible = mesh.userData.ropaInterior ? !(mode > 0 || vCfg) : !hideShortsForLowerArmor;
           const orig = originalSkinMaterials.get(mesh.uuid);
           if (orig) mesh.material = orig;
           return;
@@ -29627,7 +29636,7 @@
 
     function updateWardrobePieces() {
       // Restaurar pose base del rig antes de calcular matrices de mundo para ornamentos articulados
-      restoreBindPose();
+      soltarCuerpo(); restoreBindPose();
       applyUnderlayerToBody();
       buildAllFittedArmor();
       normalizeShoulderSize();
@@ -29669,7 +29678,7 @@
       refreshActiveItemButtons();
       syncShieldAvailabilityUI();
       applyPaintedLook();
-      sincronizarPeinado(); ajustarMelena();
+      sincronizarPeinado(); ajustarMelena(); encajarCuerpo();
     }
 
     // Con un arma a dos manos (o con el arco, que ocupa la izquierda) no cabe escudo:
@@ -36840,6 +36849,7 @@
       if (piel) { clearTimeout(PANEL_ROSTRO.t); PANEL_ROSTRO.t = setTimeout(() => { CH.syncMaterialColors(); pintarRostro(CH.CONFIG.colors.skin, CH.CONFIG.colors.hair); }, 60); }
     }
     function sincronizarPanelRostro() {
+      sincronizarPanelCuerpo();
       PANEL_ROSTRO.controles.forEach(c => c());
       const act = CABEZA.activa && !CABEZA.fallo, v = (id, on) => { const e = document.getElementById(id); if (e) e.style.display = on ? '' : 'none'; };
       v('rostro-cuerpo', act); v('nariz-clasica', !act); const t = document.getElementById('rostro-tipo'); if (t) t.value = act ? 'nuevo' : 'clasico';
@@ -37050,8 +37060,8 @@
       $('rostro-acercar').addEventListener('click', () => { const b = $('btn-focus-face-nose'); if (b) b.click(); });
       $('rostro-fijo').addEventListener('change', (e) => { ROSTRO.fijo = e.target.checked; });
       $('rostro-tipo').addEventListener('change', (e) => { CABEZA.activa = e.target.value === 'nuevo'; sincronizarPanelRostro(); rehacer(); });
-      sincronizarPanelRostro();
-      PANEL_ROSTRO.listo = Promise.all([cargarCabeza(), cargarExtremos().catch(e => console.warn('Manos y pies clásicos:', e))]).then(() => { ponMarcas(); sincronizarPanelRostro(); if (mannequinRoot && mannequinRoot.userData.isCreadorNative && CABEZA.activa && !CH().CONFIG.cara.faceTexture) rehacer(); })
+      iniciarPanelCuerpo(); sincronizarPanelRostro();
+      PANEL_ROSTRO.listo = Promise.all([cargarCabeza(), cargarExtremos().catch(e => console.warn('Manos y pies clásicos:', e)), cargarForma().catch(e => console.warn('Cuerpo clásico:', e))]).then(() => { ponMarcas(); sincronizarPanelRostro(); if (mannequinRoot && mannequinRoot.userData.isCreadorNative && CABEZA.activa && !CH().CONFIG.cara.faceTexture) rehacer(); })
         .catch(e => { CABEZA.fallo = true; CABEZA.activa = false; sincronizarPanelRostro(); console.warn('Rostro esculpido no disponible: se usa el clásico', e); });
     }
 
@@ -37146,6 +37156,166 @@
       let q = [1, -1, 1, -1]; for (let i = 0; i < P.length; i += 3) if (Math.abs(P[i + 1] - .035) < .008) q = [Math.min(q[0], P[i]), Math.max(q[1], P[i]), Math.min(q[2], P[i + 2]), Math.max(q[3], P[i + 2])];
       ajustarPuno(P, q, radioEn(espinilla, -largo + .035 * escala, escala), -.012, .036);
       normalesSoldadas(P, m.geometry.attributes.normal.array, m.geometry.index.array, M.w, M.n); m.geometry.computeBoundingSphere(); pie.add(m); return m;
+    }
+
+    /* =========================================================================
+       FORMA DEL CUERPO
+       Radios medidos en cuerpos de MakeHuman (CC0) por tools/blender/crear_cuerpo.py: base de hombre y de mujer y lo que
+       cambia con el músculo, el peso y la edad. Se mezclan según los deslizadores y cada tramo se levanta sobre su hueso,
+       con los nombres de malla de siempre, así que la armadura se sigue midiendo sobre él. Los niños conservan su cuerpo.
+       ========================================================================= */
+    const FORMA = { datos: null, clave: '', hecho: null };
+    const CUERPO_EXTRA = { talla: 1, peso: 0, edad: 0, hombros: 1, cabeza: 1, fem: null };
+    const adultoForma = (c) => (c.piernas.length ?? 1) >= .88;
+    const usaForma = (c) => Boolean(CABEZA.activa && FORMA.datos && adultoForma(c));
+    async function cargarForma() {
+      const r = await fetch(CABEZA.url + 'cuerpo.bin'); if (!r.ok) throw new Error('cuerpo ' + r.status); const b = await r.arrayBuffer(), n = new DataView(b).getUint32(0, true), C = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), D = new Int16Array(b, 4 + n);
+      let o = 0; Object.values(C.variantes).forEach(v => { v.R = {}; Object.entries(C.tramos).forEach(([k, t]) => { const m = t.s.length * t.n; v.R[k] = D.subarray(o, o + m); o += m; }); }); FORMA.datos = C;
+    }
+    const mzc = THREE.MathUtils.lerp, svz = THREE.MathUtils.smoothstep, acota = THREE.MathUtils.clamp;
+    const femCuerpo = (c) => acota(c.torso.fem ?? c.cara.feminine ?? 0, 0, 1);
+    // valor de cada medida que deja la forma de MakeHuman tal cual: [hombre, mujer]
+    const FORMA_NEUTRA = { waistWidth: [.94, .76], hipWidth: [.96, 1.18], chestDepth: [1.08, 1.14], neckWidth: [1.06, .82], brazo: [1.06, .86], bicepSize: [1.12, .84], forearmSize: [1.06, .86], pierna: [1.05, .95], calfSize: [1.06, .94], gluteSize: [1, 1.2] };
+    // Medidas y radios del cuerpo elegido
+    function medirForma(c) {
+      const T = c.torso, B = c.brazos, G = c.piernas, clave = JSON.stringify([T, B, G, femCuerpo(c)]); if (FORMA.clave === clave) return FORMA.hecho;
+      const D = FORMA.datos, fem = femCuerpo(c), md = T.muscleDef ?? .5, p = acota(T.peso ?? 0, -1.3, 1.5), ed = acota(T.edad ?? 0, 0, 1), pesos = [];
+      [['m', 1 - fem, (md - .30) / .45], ['f', fem, (md - .12) / .60]].forEach(([s, q, w]) => {
+        if (q < .001) return; w = acota(w, -1, 1.6); const cr = Math.max(0, Math.min(w, 1)) * Math.max(0, Math.min(p, 1)), W = { base: 1, fuerte: Math.max(0, w), flojo: Math.max(0, -w), grueso: Math.max(0, p), delgado: Math.max(0, -p), mayor: ed };
+        W.base -= W.fuerte + W.flojo + W.grueso + W.delgado + W.mayor; W.fuerte -= cr; W.grueso -= cr; W.fuertegrueso = cr; W.base += cr; Object.entries(W).forEach(([k, x]) => { if (Math.abs(x) > 1e-4) pesos.push([D.variantes[s + '_' + k], x * q]); });
+      });
+      const suma = (f) => pesos.reduce((a, [v, x]) => a + f(v) * x, 0), H = Array.from({ length: 10 }, (_, i) => suma(v => v.hueso[i])), z0 = D.tramos.tronco.s.map((_, i) => suma(v => v.z0[i])), R = {};
+      Object.entries(D.tramos).forEach(([k, t]) => { const o = R[k] = new Float32Array(t.s.length * t.n); pesos.forEach(([v, x]) => { const a = v.R[k]; for (let i = 0; i < o.length; i++) o[i] += a[i] * x * 1e-4; }); });
+      const rel = (k, v, e) => Math.pow((v ?? 1) / mzc(FORMA_NEUTRA[k][0], FORMA_NEUTRA[k][1], fem), e), ta = T.talla ?? 1, torsoH = .62 * T.height * .96 * ta, KT = .807 * torsoH / H[2];
+      const hx = .174 * T.chestWidth * (T.hombros ?? 1), pe = 1 + (torsoH / .595 - 1) * .5; // la talla ensancha la mitad de lo que alarga
+      const r = { H, z0, R, torsoH, KT, KL: KT / (torsoH / .595) * pe, hombroX: hx * mzc(1, pe, .5), ta, largo: [.2912 * B.length * ta, .2704 * B.length * ta, .5376 * G.length * ta, .512 * G.length * ta] };
+      Object.assign(r, { rc: r.hombroX / H[0], rt: r.hombroX / H[0] / (T.hombros ?? 1), rw: r.KL * rel('waistWidth', T.waistWidth, .85), rh: r.KL * rel('hipWidth', T.hipWidth, .8), rp: rel('chestDepth', T.chestDepth, .85), gl: rel('gluteSize', G.gluteSize, .8), cu: rel('neckWidth', T.neckWidth, .8),
+        br: r.KL * rel('brazo', B.thickness, .7), bi: rel('bicepSize', B.bicepSize, .7), an: r.KL * Math.pow(rel('forearmSize', B.forearmSize, 1) * rel('brazo', B.thickness, 1), .6), pi: r.KL * 1.05 * rel('pierna', G.thickness, .8), ge: rel('calfSize', G.calfSize, .8) });
+      r.caderaX = H[1] * r.rh; FORMA.clave = clave; return (FORMA.hecho = r);
+    }
+    // Malla de un tramo. dir -1 = lado derecho; holgura = separación de la ropa; s0, s1 = trozo a cubrir
+    function mallaForma(c, tramo, dir = 1, holgura = 0, s0 = -9, s1 = 9) {
+      const f = medirForma(c), t = FORMA.datos.tramos[tramo], n = t.n, filas = t.s.map((s, i) => i).filter(i => t.s[i] >= s0 && t.s[i] <= s1), m = filas.length, P = new Float32Array(m * (n + 1) * 3), U = new Float32Array(m * (n + 1) * 2), I = [], R = f.R[tramo], H = f.H, tr = tramo === 'tronco', i0 = { brazo: 0, antebrazo: 1, muslo: 2, espinilla: 3 }[tramo];
+      let cx0 = 0; if (i0 === 1 || i0 === 3) { const q = t.s.findIndex(s => s >= .9); let a = 9, b = -9; for (let j = 0; j < n; j++) { const x = R[q * n + j] * Math.cos(j / n * Math.PI * 2); a = Math.min(a, x); b = Math.max(b, x); } cx0 = (a + b) / 2; }
+      filas.forEach((q, i) => {
+        const s = t.s[q], g = (a, an) => Math.exp(-(((s - a) / an) ** 2)); let y, kx, kz, kb, zc = 0; const cen = cx0 * f.KL * svz(s, .35, .9);
+        if (tr) {
+          const ci = svz(s, .12, .42), pe = svz(s, .45, .82), cl = svz(s, 1.02, 1.16), ho = svz(s, .72, .96); y = (s - .5512) * f.KT * H[2]; kx = mzc(mzc(f.rh, f.rw, ci), mzc(f.rt, f.rc, ho), pe); kx = mzc(kx, f.KL * f.cu, cl) * (1 - .22 * svz(s, 1.15, 1.2));
+          const kh = mzc(f.KL, f.rh, .5), kw = mzc(f.KL, f.rw, .8); kz = mzc(mzc(kh, kw, ci), f.KL * f.rp, pe); kz = mzc(kz, f.KL * f.cu, cl) * (1 - .22 * svz(s, 1.15, 1.2)); kb = kz * (1 + (f.gl - 1) * svz(s, -.2, 0) * (1 - svz(s, .2, .42)));
+          zc = f.z0[q] * f.KL - (H[4] * f.KL + .004) * svz(s, 0, 1);
+        } else {
+          const L = H[6 + i0] * f.KL, l = f.largo[i0], u = acota(s, 0, 1); y = -(L * s + (l - L) * u * u * (3 - 2 * u));
+          kx = tramo === 'brazo' ? mzc(mzc(f.rc, f.KL, .4), f.br * 1.04 * (1 + (f.bi - 1) * g(.5, .3)), svz(s, 0, .4)) : tramo === 'antebrazo' ? mzc(f.br * 1.04, f.an, svz(s, -.05, .25)) : tramo === 'muslo' ? mzc(f.rh, f.pi, svz(s, .05, .42)) : f.pi * (1 + (f.ge - 1) * g(.3, .28));
+          kz = tramo === 'muslo' ? mzc(mzc(f.KL, f.rh, .5), f.pi, svz(s, .05, .42)) : kx; kb = tramo === 'muslo' ? kz * (1 + (f.gl - 1) * (1 - svz(s, .1, .45))) : kz;
+        }
+        for (let j = 0; j <= n; j++) {
+          const jj = j % n, an = jj / n * Math.PI * 2 - (tr ? Math.PI / 2 : 0), a = R[q * n + jj], k = (i * (n + 1) + j) * 3, cx = Math.cos(an), sz = Math.sin(an);
+          P[k] = ((a * kx + holgura) * cx - cen) * dir; P[k + 1] = y; P[k + 2] = (a * (sz < 0 ? kb : kz) + holgura) * sz + zc; U[k / 3 * 2] = j / n; U[k / 3 * 2 + 1] = i / (m - 1);
+        }
+      });
+      const vuelta = (dir > 0) === tr; for (let i = 0; i < m - 1; i++) for (let j = 0; j < n; j++) { const a = i * (n + 1) + j, b = a + 1, d = a + n + 1, e = d + 1; vuelta ? I.push(a, d, b, b, d, e) : I.push(a, b, d, b, e, d); }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(U, 2)); geo.setIndex(I); geo.computeVertexNormals();
+      const N = geo.attributes.normal, v = new THREE.Vector3(), w = new THREE.Vector3(); for (let i = 0; i < m; i++) { const a = i * (n + 1), b = a + n; v.fromBufferAttribute(N, a).add(w.fromBufferAttribute(N, b)).normalize(); N.setXYZ(a, v.x, v.y, v.z); N.setXYZ(b, v.x, v.y, v.z); }
+      return geo;
+    }
+    // Ropa interior: la misma superficie del cuerpo un poco por fuera
+    function ropaForma(c, mat, rig) {
+      const pon = (g, en) => { const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; m.userData.zone = 'items'; m.userData.ropaInterior = true; en.add(m); };
+      pon(mallaForma(c, 'tronco', 1, .0035, -9, .27), rig.torso); pon(mallaForma(c, 'muslo', 1, .0035, -9, .24), rig.thighL); pon(mallaForma(c, 'muslo', -1, .0035, -9, .24), rig.thighR);
+      if (femCuerpo(c) > .3) pon(mallaForma(c, 'tronco', 1, .0035, .46, 1.075), rig.torso);
+    }
+
+
+    // ---- Panel del cuerpo
+    const CUERPO_GRUPOS = [
+      ['General', [['torso', 'talla', 'Altura', .86, 1.14], ['torso', 'peso', 'Peso', -1.2, 1.4], ['torso', 'muscleDef', 'Músculo', 0, 1], ['torso', 'fem', 'Silueta: masculina / femenina', 0, 1], ['torso', 'edad', 'Edad del cuerpo', 0, 1], ['torso', 'cabeza', 'Tamaño de la cabeza', .88, 1.14]]],
+      ['Tronco', [['torso', 'hombros', 'Hombros', .85, 1.2], ['torso', 'chestWidth', 'Ancho de la espalda', .78, 1.4], ['torso', 'chestDepth', 'Fondo del pecho', .8, 1.35], ['torso', 'waistWidth', 'Cintura', .62, 1.35], ['torso', 'hipWidth', 'Caderas', .75, 1.4], ['piernas', 'gluteSize', 'Glúteos', .75, 1.4], ['torso', 'neckWidth', 'Grosor del cuello', .72, 1.35], ['torso', 'height', 'Largo del tronco', .9, 1.12]]],
+      ['Brazos y manos', [['brazos', 'length', 'Largo de los brazos', .9, 1.12], ['brazos', 'thickness', 'Grosor de los brazos', .7, 1.45], ['brazos', 'bicepSize', 'Bíceps', .7, 1.5], ['brazos', 'forearmSize', 'Antebrazos', .74, 1.4], ['brazos', 'handSize', 'Manos', .84, 1.2]]],
+      ['Piernas y pies', [['piernas', 'length', 'Largo de las piernas', .89, 1.14], ['piernas', 'thickness', 'Grosor de las piernas', .75, 1.4], ['piernas', 'calfSize', 'Gemelos', .72, 1.45], ['piernas', 'footSize', 'Pies', .84, 1.18]]]
+    ];
+    // Cada tipo: [cambios de medida sobre la normal de su silueta, músculo hombre, músculo mujer, resto]
+    const CUERPO_TIPOS = {
+      normal: ['Normal', {}, .4, .15, {}], atletico: ['Atlético', { chestWidth: 1.02, waistWidth: .97, bicepSize: 1.04 }, .72, .5, {}],
+      fuerte: ['Musculoso', { chestWidth: 1.13, chestDepth: 1.08, waistWidth: .97, neckWidth: 1.12, thickness: 1.16, bicepSize: 1.18, forearmSize: 1.1, pierna: 1.14, calfSize: 1.16 }, .96, .85, { peso: .1 }],
+      esbelto: ['Esbelto', { chestWidth: .9, waistWidth: .92, hipWidth: .95, thickness: .9, pierna: .92, height: 1.02 }, .3, .12, { peso: -.6 }],
+      menudo: ['Menudo', { chestWidth: .9, hipWidth: .94, thickness: .92, pierna: .95, handSize: .94, footSize: .94 }, .25, .1, { talla: .91, peso: -.2 }],
+      robusto: ['Robusto', { chestWidth: 1.1, waistWidth: 1.14, hipWidth: 1.06, chestDepth: 1.08, neckWidth: 1.12, thickness: 1.12, pierna: 1.12 }, .6, .4, { peso: .8 }],
+      grande: ['Grande', { waistWidth: 1.12, hipWidth: 1.1, chestDepth: 1.05, thickness: 1.1, pierna: 1.14, neckWidth: 1.1 }, .15, .1, { peso: 1.3 }],
+      mayor: ['Mayor', { chestWidth: .96, waistWidth: 1.08, thickness: .94, pierna: .95 }, .2, .1, { peso: .2, edad: .85 }]
+    };
+    const CUERPO_NORMAL = [{ chestWidth: 1.12, waistWidth: .94, hipWidth: .96, chestDepth: 1.08, height: 1.02, neckWidth: 1.06, length: 1.02, thickness: 1.06, bicepSize: 1.12, forearmSize: 1.06, handSize: 1.02, largo: 1.02, pierna: 1.05, calfSize: 1.06, gluteSize: 1, footSize: 1.02 },
+      { chestWidth: .92, waistWidth: .76, hipWidth: 1.18, chestDepth: 1.14, height: .96, neckWidth: .82, length: .96, thickness: .86, bicepSize: .84, forearmSize: .86, handSize: .9, largo: .98, pierna: .95, calfSize: .94, gluteSize: 1.2, footSize: .92 }];
+    function medidasTipo(k, fem) {
+      const [, por, mh, mf, ex] = CUERPO_TIPOS[k], v = {}; Object.keys(CUERPO_NORMAL[0]).forEach(q => { v[q] = +(mzc(CUERPO_NORMAL[0][q], CUERPO_NORMAL[1][q], fem) * (por[q] ?? 1)).toFixed(3); });
+      const { length, thickness, bicepSize, forearmSize, handSize, largo, pierna, calfSize, gluteSize, footSize, ...torso } = v;
+      return { torso: { ...CUERPO_EXTRA, fem: undefined, ...torso, muscleDef: +mzc(mh, mf, fem).toFixed(3), ...ex }, brazos: { length, thickness, bicepSize, forearmSize, handSize }, piernas: { length: largo, thickness: pierna, calfSize, gluteSize, footSize } };
+    }
+    const PANEL_CUERPO = { base: null, controles: [], espera: 0 };
+    const AJUSTES_CUERPO = ['globalBulk', 'torsoScale', 'torsoOffsetY', 'limbScale', 'headScale', 'headOffsetY', 'shoulderSize', 'beltOffsetY', 'beltOffsetZ', 'beltScale', 'beltCrotchLength', 'tassetScale', 'tassetLength', 'tassetFlare', 'tassetWidth', 'tassetOffsetY', 'tassetOffsetZ', 'cuissesOffsetY', 'cuissesScale', 'cuissesLength', 'cuissesRidge', 'kneeScale', 'kneeOffsetY', 'kneeOffsetZ', 'kneeWingSize', 'smoothnessFactor', 'jointOverlap', 'explodedView', 'rolledEdgeFlange', 'flutingIntensity'];
+    // Rehace el cuerpo sin perder los ajustes finos que la armadura tuviera puestos
+    function rehacerCuerpo() {
+      const antes = {}; AJUSTES_CUERPO.forEach(k => { antes[k] = STATE.fit[k]; }); PANEL_ROSTRO.rehacer();
+      if (AJUSTES_CUERPO.some(k => antes[k] !== undefined && antes[k] !== STATE.fit[k])) { AJUSTES_CUERPO.forEach(k => { if (antes[k] !== undefined) STATE.fit[k] = antes[k]; }); syncFitSlidersUI(); updateWardrobePieces(); }
+    }
+    function sincronizarPanelCuerpo() {
+      const p = document.getElementById('cuerpo-panel'); if (!p || !window.CreadorHumano) return; const C = window.CreadorHumano.CONFIG, nino = !adultoForma(C), vale = CABEZA.activa && !nino;
+      document.getElementById('cuerpo-mandos').style.display = vale ? '' : 'none'; const a = document.getElementById('cuerpo-aviso'); a.style.display = vale ? 'none' : ''; a.textContent = nino ? 'Los cuerpos de niño usan sus propias medidas.' : 'Disponible con el rostro esculpido.';
+      PANEL_CUERPO.controles.forEach(f => f());
+    }
+    function iniciarPanelCuerpo() {
+      const $ = (id) => document.getElementById(id), caja = $('cuerpo-grupos'), CH = () => window.CreadorHumano; if (!caja) return;
+      const nodo = (h) => { const d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstChild; };
+      const lee = (z, k) => k === 'fem' ? femCuerpo(CH().CONFIG) : CH().CONFIG[z][k] ?? CUERPO_EXTRA[k] ?? 1;
+      const pronto = () => { clearTimeout(PANEL_CUERPO.espera); PANEL_CUERPO.espera = setTimeout(rehacerCuerpo, 140); };
+      const normal = (z, k) => (medidasTipo('normal', femCuerpo(CH().CONFIG))[z][k] ?? CUERPO_EXTRA[k] ?? 1);
+      CUERPO_GRUPOS.forEach(([n, L], gi) => {
+        const g = nodo(`<details ${gi ? '' : 'open'} class="rounded-xl border border-slate-700/50 bg-slate-950/50 px-1.5 py-1"><summary class="text-[9px] text-slate-300 hover:text-amber-300 cursor-pointer select-none">${n}</summary><div class="pt-1.5 space-y-1"></div></details>`); caja.appendChild(g);
+        L.forEach(([z, k, nom, a, b]) => {
+          const l = nodo(`<label class="block text-[9px] text-slate-400"><span class="flex justify-between"><span>${nom}</span><span class="font-mono text-amber-300/90"></span></span><input data-cuerpo="${k === 'length' || k === 'thickness' ? z + '-' + k : k}" type="range" min="${a}" max="${b}" step="0.01" class="w-full h-1 accent-amber-400 cursor-pointer"></label>`), e = l.querySelector('input'), t = l.querySelector('.font-mono');
+          // en pantalla, 50 es el punto medio del mando
+          const ver = () => { const v = lee(z, k); e.value = v; t.textContent = Math.round((acota(v, a, b) - a) / (b - a) * 100); };
+          e.addEventListener('input', () => { CH().CONFIG[z][k] = parseFloat(e.value); t.textContent = Math.round((e.value - a) / (b - a) * 100); pronto(); });
+          e.addEventListener('dblclick', () => { if (k === 'fem') CH().CONFIG.torso.fem = null; else CH().CONFIG[z][k] = normal(z, k); ver(); pronto(); });
+          PANEL_CUERPO.controles.push(ver); l.lastChild.title = 'Doble clic: medida normal'; g.lastChild.appendChild(l);
+        });
+      });
+      const pon = (m) => { const C = CH().CONFIG, fem = C.torso.fem; Object.keys(m).forEach(z => Object.assign(C[z], m[z])); C.torso.fem = fem; clearTimeout(PANEL_CUERPO.espera); rehacerCuerpo(); sincronizarPanelCuerpo(); };
+      Object.entries(CUERPO_TIPOS).forEach(([k, t]) => { const b = nodo(`<button type="button" data-tipo="${k}" class="glass-btn py-1 rounded-lg text-[9px] text-slate-200">${t[0]}</button>`); b.addEventListener('click', () => pon(medidasTipo(k, femCuerpo(CH().CONFIG)))); $('cuerpo-tipos').appendChild(b); });
+      $('cuerpo-azar').addEventListener('click', () => {
+        const ks = Object.keys(CUERPO_TIPOS).filter(k => k !== 'mayor'), m = medidasTipo(ks[Math.random() * ks.length | 0], femCuerpo(CH().CONFIG)), az = (a) => (Math.random() * 2 - 1) * a;
+        Object.values(m).forEach(z => Object.keys(z).forEach(k => { if (z[k] && !['peso', 'edad', 'muscleDef', 'fem', 'cabeza'].includes(k)) z[k] = +(z[k] * (1 + az(k === 'length' || k === 'height' ? .03 : .06))).toFixed(3); }));
+        m.torso.peso = +acota(m.torso.peso + az(.3), -1, 1.3).toFixed(2); m.torso.muscleDef = +acota(m.torso.muscleDef + az(.2), 0, 1).toFixed(2); pon(m);
+      });
+      sincronizarPanelCuerpo();
+    }
+
+    // El cuerpo se hunde un poco bajo las piezas de Blender allí donde las atravesaría (cinturas anchas, espaldas grandes...)
+    const HUNDIDO = new Map(), claveCelda = (x, y, z) => ((x + 512) * 1024 + y + 512) * 1024 + z + 512;
+    function soltarCuerpo() { HUNDIDO.forEach((P, m) => { m.geometry.attributes.position.array.set(P); m.geometry.attributes.position.needsUpdate = true; }); HUNDIDO.clear(); }
+    function encajarCuerpo() {
+      if (!mannequinRoot || !mannequinRoot.userData.isCreadorNative || !STATE.fit.paintedLook) return; const c = .03, tela = new Set(CLOTH_SIM_ENTRIES.map(e => e.rootGroup));
+      ['Torso_Chest', ...['L', 'R'].flatMap(s => ['UpperArm_' + s, 'Forearm_' + s, 'Thigh_' + s, 'Shin_' + s])].forEach(n => {
+        const cu = mannequinRoot.getObjectByName(n + '_Mesh'); if (!cu) return; const M = new Map(), v = new THREE.Vector3(), nm = new THREE.Matrix3(), tr = n === 'Torso_Chest', A = [], eje = new THREE.Vector3();
+        cu.parent.children.forEach(o => {
+          if (!o.isMesh || !o.userData.horneadoBlender || tela.has(o)) return; o.updateMatrix(); nm.getNormalMatrix(o.matrix); const P = o.geometry.attributes.position, N = o.geometry.attributes.normal, w = new THREE.Vector3(); if (!N) return;
+          const mete = () => { eje.set(tr ? v.x * .55 : 0, v.y, 0); if (w.dot(eje.subVectors(v, eje).normalize()) < .45) return; const k = claveCelda(Math.floor(v.x / c), Math.floor(v.y / c), Math.floor(v.z / c)); let L = M.get(k); if (!L) M.set(k, L = []); if (L.length < 80) { L.push(A.length); A.push(v.x, v.y, v.z, w.x, w.y, w.z); } };
+          for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrix); w.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); mete(); }
+          // los triángulos grandes también cuentan por dentro
+          const I = o.geometry.index, V = [0, 1, 2].map(() => new THREE.Vector3()), W = [0, 1, 2].map(() => new THREE.Vector3()); for (let t = 0, T = I ? I.count : P.count; t < T; t += 3) {
+            for (let q = 0; q < 3; q++) V[q].fromBufferAttribute(P, I ? I.getX(t + q) : t + q).applyMatrix4(o.matrix); const l = Math.max(V[0].distanceTo(V[1]), V[1].distanceTo(V[2]), V[2].distanceTo(V[0])); if (l < .014) continue; const n = Math.min(9, Math.ceil(l / .010));
+            for (let q = 0; q < 3; q++) W[q].fromBufferAttribute(N, I ? I.getX(t + q) : t + q).applyMatrix3(nm); for (let a = 0; a <= n; a++) for (let b = 0; a + b <= n; b++) { if (a === n || b === n || !(a + b)) continue; const g = 1 - (a + b) / n; v.set(0, 0, 0).addScaledVector(V[0], g).addScaledVector(V[1], a / n).addScaledVector(V[2], b / n); w.set(0, 0, 0).addScaledVector(W[0], g).addScaledVector(W[1], a / n).addScaledVector(W[2], b / n).normalize(); mete(); }
+          }
+        });
+        if (!A.length) return; const at = cu.geometry.attributes.position, P = at.array, O = Float32Array.from(P); let toca = 0;
+        for (let i = 0; i < P.length; i += 3) {
+          const x = O[i], y = O[i + 1], z = O[i + 2], a = Math.floor(x / c), b = Math.floor(y / c), d = Math.floor(z / c); let sw = 0, sd = 0, nx = 0, ny = 0, nz = 0, cerca = 9;
+          for (let p = -1; p < 2; p++) for (let q = -1; q < 2; q++) for (let r = -1; r < 2; r++) { const L = M.get(claveCelda(a + p, b + q, d + r)); if (L) for (const j of L) {
+            const dx = x - A[j], dy = y - A[j + 1], dz = z - A[j + 2], dn = dx * A[j + 3] + dy * A[j + 4] + dz * A[j + 5], q2 = dx * dx + dy * dy + dz * dz, lat = Math.sqrt(Math.max(0, q2 - dn * dn)); if (lat > .022) continue;
+            const w = Math.exp(-lat * lat / 8e-5); sw += w; sd += w * dn; nx += w * A[j + 3]; ny += w * A[j + 4]; nz += w * A[j + 5]; cerca = Math.min(cerca, lat); } }
+          if (sw < 1e-4) continue; const h = sd / sw + .007; if (h <= 0) continue; const e = Math.min(h, .045) * (1 - svz(cerca, .008, .02)), l = Math.hypot(nx, ny, nz) || 1; if (e <= 0) continue; P[i] -= nx / l * e; P[i + 1] -= ny / l * e; P[i + 2] -= nz / l * e; toca++;
+        }
+        if (toca) { HUNDIDO.set(cu, O); at.needsUpdate = true; }
+      });
     }
 
     // ---- Piel del resto del cuerpo
@@ -48705,7 +48875,8 @@ function buildProceduralItems(config, mats, rigRefs) {
   const outfit = config.items?.outfit || 'shorts';
   const accessory = config.items?.accessory || 'ninguno';
 
-  if (outfit === 'shorts' || outfit === 'conjunto') {
+  if (usaForma(config)) ropaForma(config, mats.cloth, rigRefs);
+  else if (outfit === 'shorts' || outfit === 'conjunto') {
     const hw = config.torso.hipWidth ?? 1.0;
     const ww = config.torso.waistWidth ?? 1.0;
 
@@ -48893,6 +49064,7 @@ const CONFIG = {
     height: 1.0,
     neckWidth: 1.0,
     muscleDef: 0.65,
+    ...CUERPO_EXTRA,
   },
   brazos: {
     length: 1.0,
@@ -49421,11 +49593,12 @@ function rebuildCharacter() {
   // Dimensiones maestras conectadas
   // Los niños conservan su cabeza proporcionalmente más grande
   const isAdultBody = (c.piernas.length ?? 1) >= 0.88;
-  const torsoH = 0.62 * c.torso.height * BODY_PROPORTIONS.torso;
-  const upperArmLen = 0.28 * c.brazos.length * 1.04;
-  const forearmLen = 0.26 * c.brazos.length * 1.04;
-  const thighLen = 0.42 * c.piernas.length * BODY_PROPORTIONS.leg;
-  const shinLen = 0.40 * c.piernas.length * BODY_PROPORTIONS.leg;
+  const forma = usaForma(c) ? medirForma(c) : null, talla = c.torso.talla ?? 1;
+  const torsoH = 0.62 * c.torso.height * BODY_PROPORTIONS.torso * talla;
+  const upperArmLen = 0.28 * c.brazos.length * 1.04 * talla;
+  const forearmLen = 0.26 * c.brazos.length * 1.04 * talla;
+  const thighLen = 0.42 * c.piernas.length * BODY_PROPORTIONS.leg * talla;
+  const shinLen = 0.40 * c.piernas.length * BODY_PROPORTIONS.leg * talla;
   const headK = isAdultBody ? BODY_PROPORTIONS.head : 1.0;
 
   // ==========================================================================
@@ -49435,10 +49608,10 @@ function rebuildCharacter() {
   rig.pelvis.add(rig.torso);
 
   const shoulderY = torsoH * 0.362;
-  const shoulderX = 0.174 * c.torso.chestWidth;
+  const shoulderX = forma ? forma.hombroX : 0.174 * c.torso.chestWidth * (c.torso.hombros ?? 1);
   const neckY = torsoH * 0.47;
   const hipY = -torsoH * 0.445;
-  const hipX = 0.096 * (c.torso.hipWidth ?? 1.0);
+  const hipX = forma ? forma.caderaX : 0.096 * (c.torso.hipWidth ?? 1.0);
 
   // Cuello y Cabeza
   rig.neck.position.set(0, neckY, -0.005);
@@ -49447,7 +49620,7 @@ function rebuildCharacter() {
   const neckLen = 0.11;
   // La cabeza se apoya algo por delante del eje del cuello (perfil natural: el cuello nace bajo la oreja, no bajo la barbilla)
   rig.head.position.set(0, neckLen * 0.72, 0.028);
-  rig.head.scale.setScalar(headK); // cabeza, cara, cabello y coronas escalan juntos
+  rig.head.scale.setScalar(headK * (c.torso.cabeza ?? 1)); // cabeza, cara, cabello y coronas escalan juntos
   rig.neck.add(rig.head);
 
   // Brazos Izquierdo (+X) y Derecho (-X)
@@ -49495,7 +49668,7 @@ function rebuildCharacter() {
   // ==========================================================================
   // 2. ESCULTURA DEL TORSO Y CUELLO (MALLA ORGÁNICA CONTINUA SIN ESFERAS SUELTAS)
   // ==========================================================================
-  const torsoGeo = buildSculptedTorsoGeometry(c.torso, c.piernas.gluteSize ?? 1.0);
+  const torsoGeo = forma ? mallaForma(c, 'tronco') : buildSculptedTorsoGeometry(c.torso, c.piernas.gluteSize ?? 1.0);
   const torsoMesh = new THREE.Mesh(torsoGeo, MAT.skin); torsoMesh.name = "Torso_Chest_Mesh"; torsoMesh.userData.isPrincipalAnatomy = true; torsoMesh.userData.isUnifiedTorsoPelvis = true;
   torsoMesh.castShadow = true;
   torsoMesh.receiveShadow = true;
@@ -49511,10 +49684,10 @@ function rebuildCharacter() {
   const neckGeo = createAnatomicalLathe(
     [
       [0.0, 0.002],
-      [0.06, 0.088 * nwNeck], // Base interna anclada en el tórax superior
-      [0.16, 0.084 * nwNeck], // Falda trapezoidea inferior en continuidad tangencial con el torso
-      [0.23, 0.076 * nwNeck], // Unión coaxial exacta en y = neckY (coincide con el anillo del torso)
-      [0.39, 0.061 * nwNeck], // Base media del cuello
+      [0.06, (forma ? .050 : 0.088) * nwNeck], // Base interna anclada en el tórax superior
+      [0.16, (forma ? .054 : 0.084) * nwNeck], // Falda trapezoidea inferior en continuidad tangencial con el torso
+      [0.23, (forma ? .056 : 0.076) * nwNeck], // Unión coaxial exacta en y = neckY (coincide con el anillo del torso)
+      [0.39, (forma ? .058 : 0.061) * nwNeck], // Base media del cuello
       [0.60, 0.058 * nwNeck], // Zona cervical superior
       [0.79, 0.062 * nwNeck], // Transición suave hacia suelo submentoniano y occipital
       [0.92, 0.060 * nwNeck], // Inserto craneal profundo sin escalón bajo la cabeza
@@ -49535,7 +49708,7 @@ function rebuildCharacter() {
         let dz = 0;
         const absX = Math.abs(x);
         // Pendiente lateral del trapecio fusionándose con el hombro en la base del cuello
-        if (t > 0.08 && t < 0.36 && absX > 0.025 * nwNeck) {
+        if (!forma && t > 0.08 && t < 0.36 && absX > 0.025 * nwNeck) {
           const trapU = 1.0 - THREE.MathUtils.smoothstep(t, 0.14, 0.36);
           const trapIn = THREE.MathUtils.smoothstep(t, 0.06, 0.16);
           dx += Math.sign(x) * trapU * trapIn * 0.014 * nwNeck * Math.min(1, absX / (0.065 * nwNeck));
@@ -49558,7 +49731,7 @@ function rebuildCharacter() {
           dz += subEnv * 0.0085 * Math.min(1, z / 0.045);
         }
         // Pendiente suave de la nuca hacia la espalda alta (z < 0 en la base)
-        if (z < 0 && t > 0.08 && t < 0.34) {
+        if (!forma && z < 0 && t > 0.08 && t < 0.34) {
           const napeBase = (1.0 - THREE.MathUtils.smoothstep(t, 0.12, 0.34)) * THREE.MathUtils.smoothstep(t, 0.06, 0.15);
           dz -= napeBase * 0.009 * Math.min(1, -z / 0.05);
         }
@@ -49616,7 +49789,7 @@ function rebuildCharacter() {
     const wristGroup = rig[`wrist${side}`];
 
     // Brazo superior continuo (incluye capuchón deltoideo cerrado, bíceps y tríceps esculpidos)
-    const upperArmGeo = buildSculptedUpperArmGeometry(
+    const upperArmGeo = forma ? mallaForma(c, 'brazo', side === 'L' ? 1 : -1) : buildSculptedUpperArmGeometry(
       side,
       upperArmLen,
       armThick,
@@ -49629,7 +49802,7 @@ function rebuildCharacter() {
     uArmGroup.add(upperArmMesh);
 
     // Antebrazo continuo (incluye codo cerrado, braquiorradial y muñeca ovalada)
-    const forearmGeo = buildSculptedForearmGeometry(
+    const forearmGeo = forma ? mallaForma(c, 'antebrazo', side === 'L' ? 1 : -1) : buildSculptedForearmGeometry(
       side,
       forearmLen,
       forearmFactor,
@@ -49671,7 +49844,7 @@ function rebuildCharacter() {
     const tHip = thighTopCap / totalThighH;
     const tKnee = (thighTopCap + thighLen) / totalThighH;
     const tSpan = Math.max(0.05, tKnee - tHip);
-    const thighGeo = createAnatomicalLathe(
+    const thighGeo = forma ? mallaForma(c, 'muslo', dir) : createAnatomicalLathe(
       [
         [0.0, 0.002],
         [tHip * 0.42, 0.072 * legThick], // Cabeza femoral inmersa dentro de la pelvis
@@ -49712,7 +49885,7 @@ function rebuildCharacter() {
         },
       }
     );
-    thighGeo.translate(0, thighTopCap, 0);
+    if (!forma) thighGeo.translate(0, thighTopCap, 0);
     const thighMesh = new THREE.Mesh(thighGeo, MAT.skin); thighMesh.name = `Thigh_${side}_Mesh`; thighMesh.userData.isPrincipalAnatomy = true;
     thighMesh.castShadow = true;
     thighMesh.receiveShadow = true;
@@ -49724,7 +49897,7 @@ function rebuildCharacter() {
     const sKnee = shinTopCap / totalShinH;
     const sAnkle = (shinTopCap + shinLen) / totalShinH;
     const sSpan = Math.max(0.05, sAnkle - sKnee);
-    const shinGeo = createAnatomicalLathe(
+    const shinGeo = forma ? mallaForma(c, 'espinilla', dir) : createAnatomicalLathe(
       [
         [0.0, 0.002],
         [sKnee * 0.38, 0.044 * legThick], // Semiesfera superior tibial inmersa en la rodilla
@@ -49751,7 +49924,7 @@ function rebuildCharacter() {
         },
       }
     );
-    shinGeo.translate(0, shinTopCap, 0);
+    if (!forma) shinGeo.translate(0, shinTopCap, 0);
     const shinMesh = new THREE.Mesh(shinGeo, MAT.skin); shinMesh.name = `Shin_${side}_Mesh`; shinMesh.userData.isPrincipalAnatomy = true;
     shinMesh.castShadow = true;
     shinMesh.receiveShadow = true;
@@ -50450,6 +50623,10 @@ function randomizeArchetype(archetypeKey) {
  * Aplica uno de los arquetipos base con generación aleatoria condicional (por defecto)
  * o con los valores preestablecidos estáticos exactos si randomize = false
  */
+// Lo que cada arquetipo añade al cuerpo: peso, edad y anchura de hombros
+Object.entries({ robusto: { peso: .85 }, esbelto: { peso: -.55 }, culturista: { peso: .15 }, anciano: { peso: .1, edad: .75 }, anciana: { peso: .25, edad: .8 }, atletico: {} }).forEach(([k, v]) => { if (ARCHETYPES[k]) Object.assign(ARCHETYPES[k].torso, v); });
+Object.values(ARCHETYPES).forEach(a => { a.torso = { ...CUERPO_EXTRA, ...a.torso }; });
+
 function applyArchetype(archetypeKey, options = {}) {
   CONFIG.cara.noseProj = 1.0;
   CONFIG.cara.noseTipTilt = 0.0;
@@ -50514,6 +50691,7 @@ function randomizeCharacter() {
   CONFIG.torso.height = isFem ? rRange(0.90, 1.04) : rRange(0.95, 1.10);
   CONFIG.torso.neckWidth = THREE.MathUtils.clamp(buildFactor * (isFem ? rRange(0.80, 0.92) : rRange(0.94, 1.10)), 0.75, 1.30);
   CONFIG.torso.muscleDef = muscleTone;
+  Object.assign(CONFIG.torso, CUERPO_EXTRA, { peso: rRange(-0.7, 0.7) });
   CONFIG.torso.bust = isFem ? rRange(0.55, 1.05) : 0.0;
 
   const limbLength = isFem ? rRange(0.91, 1.05) : rRange(0.94, 1.10);
@@ -51003,7 +51181,7 @@ function resetCharacter() {
       mannequinRoot = CH.characterGroup;
       mannequinRoot.name = `CreadorHumano_${archetype}`;
       mannequinRoot.userData.isCreadorNative = true;
-      mannequinRoot.userData.creadorRig = CH.rig;
+      mannequinRoot.userData.creadorRig = CH.rig; sincronizarPanelCuerpo();
       if (mannequinRoot.parent !== scene) {
         scene.add(mannequinRoot);
       }
