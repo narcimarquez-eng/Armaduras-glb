@@ -26,7 +26,10 @@ D, M = TODAS[CUAL]()
 T = Taller('', {k: (d.V(), 0) for k, d in D.items()}, 0, SALIDA, '--rapido' in sys.argv)
 T.puentes = True
 CB = json.load(open(os.path.join(AQUI, 'referencias', 'cuerpo_base.json')))
+CN = json.load(open(os.path.join(AQUI, 'referencias', 'cuerpo_nuevo.json')))      # el cuerpo actual: cinturón y escarcelas se ciñen a él
+if CUAL in ('escarcela', 'cinturon'): CB = {**CB, 'cadera': {**CN['falda'], 'r': np.maximum(np.array(CN['falda']['r']), .06)}}
 REF = {'caja_torso': json.load(open(os.path.join(AQUI, 'referencias', 'torso_base.json')))['caja_torso']}
+if CUAL in ('escarcela', 'cinturon'): REF = {'caja_torso': CN['caja_torso']}
 rad = np.radians
 r4 = lambda *q: tuple(int(v * T.ESC) for v in q)
 
@@ -92,8 +95,9 @@ igual = lambda q: q
 FIL, COL = T.FIL.astype(float), T.COL.astype(float)
 
 if CUAL == 'escarcela':                            # ------------------------------ placas, cota y faldilla, media por pierna
-    T.unidad = u = .0005; cad, C0 = cuerpo('cadera', True), CB['cadera']['centro']; Y0 = 1.215; g = 1256 / 180
-    r = lambda th, y, s: cad(th, y) + s + .07 * np.clip(Y0 - y, 0, 1) + .020 * suave(1.095, 1.035, y)
+    T.unidad = u = .0005; cad, C0 = cuerpo('cadera', True), CB['cadera']['centro']; Y0 = 1.222; g = 1256 / 180
+    # arriba las capas van apretadas bajo el cinturón; al bajar se separan y se abren
+    r = lambda th, y, s: cad(th, np.maximum(y, 1.03)) + s * (.50 + .50 * suave(.03, .10, Y0 - np.asarray(y))) + .10 * np.clip(Y0 - .03 - y, 0, 1) + .018 * suave(1.095, 1.035, y)
     T.colocar('e', 8, 8, 1.58); T.mapas['e'] = lambda c, f, h: polar(c / g, r(c / g, Y0 - f * u, .0185) + h * u, Y0 - f * u, C0)
     TEL, MAL = r4(8, 700, 2032, 640), r4(8, 1360, 2032, 400); col, tela, oro, alt = cota_acolchada(TEL[2], TEL[3], 92 * T.ESC * 2, orla=int(58 * T.ESC)); T.pegar(TEL[0], TEL[1], col, oro=oro, tela=tela); T.ALTURA[TEL[1]:TEL[1] + TEL[3], TEL[0]:TEL[0] + TEL[2]] = alt * .9; T.dibujar_malla(MAL, 62, 12)
     for n, t in (('delante', 3400), ('lado', 2700), ('detras', 3400)): T.anadir(n, lambda p, m=M[n]: T.lamina('e', m, D['e'].h, T.uv('e'), p, canto=7), t)
@@ -101,19 +105,19 @@ if CUAL == 'escarcela':                            # ---------------------------
     T.anadir_tira('tela', lambda U, V: polar(180 * U, r(180 * U, Y0 - .005 - .215 * V, .004) + onda(180 * U, Y0 - .215 * V), Y0 - .005 - .215 * V, C0), (73, 9), (561, 161), TEL)
     T.anadir_tira('cota', lambda U, V: polar(180 * U, r(180 * U, Y0 - .150 * V, .0105), Y0 - .150 * V, C0), (61, 6), (361, 61), MAL)
     T.montar('Escarcela_Leon', igual, distancia_ao=.05, cuerpo=malla_cuerpo(cad, .9, 1.3, C0), px=u); T.pintar(tinta=(.02, .22))
-    A = reposo([.9992, .04, 0], [-.04, .9992, 0], [0, 0, 1], [.095, 1.1511, 0]); T.exportar(par('Thigh', A, '', np.linalg.inv(A)), REF)
+    A = reposo(*np.array(CN['huesos']['Thigh_L'])[:3].T); T.exportar(par('Thigh', A, '', np.linalg.inv(A)), REF)
 
 elif CUAL == 'cinturon':                           # ------------------------------ banda con placas y medallón del león
-    T.unidad = u = .0005; cad, C0 = cuerpo('cadera', True), CB['cadera']['centro']; Y0 = 1.268; r = lambda th, y, s: cad(th, 1.225) + s + .05 * (1.235 - y)
+    T.unidad = u = .0005; cad, C0 = cuerpo('cadera', True), CB['cadera']['centro']; Y0 = 1.274; r = lambda th, y, s: cad(th, 1.225) + s - .022 + .012 * suave(1.262, 1.222, y)      # arriba toca la cintura; abajo monta sobre las escarcelas
     for i, v in enumerate('fb'): T.colocar(v, 8, 8 + 200 * i, 1.58, (0, 16, 1280, 144))
     T.colocar('m', 8, 420, 2.9, (0, 0, 420, 420)); LIS = r4(1300, 420, 700, 200); ribete_atlas(LIS)
     T.mapas['f'] = lambda c, f, h: polar((c - 640) / 640 * 90.4, r((c - 640) / 640 * 90.4, Y0 - f * u, .030) + h * u, Y0 - f * u, C0)
     T.mapas['b'] = lambda c, f, h: polar(180 + (c - 640) / 640 * 90.4, r(180 + (c - 640) / 640 * 90.4, Y0 - f * u, .030) + h * u, Y0 - f * u, C0)
     for v in 'fb': T.anadir('banda_' + v, lambda p, v=v: T.lamina(v, M[v], D[v].h, T.uv(v), p, canto=9), 2300)
-    e = .00031; frente = C0[1] + float(r(0, 1.225, .030)[0]); T.mapas['m'] = lambda c, f, h: np.stack([(c - 210) * e, -(frente + .011 + h * e * 1.15 - 2.2 * ((c - 210) * e)**2), 1.226 - (f - 210) * e], -1)
+    e = .00031; frente = C0[1] + float(r(0, 1.215, .030)[0]); T.mapas['m'] = lambda c, f, h: np.stack([(c - 210) * e, -(frente + .011 + h * e * 1.15 - 2.2 * ((c - 210) * e)**2), 1.232 - (f - 210) * e], -1)
     T.anadir('hebilla', lambda p: T.lamina('m', M['m'], D['m'].h, T.uv('m'), p, canto=22), 3400)
     T.montar('Cinturon_Leon', igual, distancia_ao=.03, cuerpo=malla_cuerpo(cad, 1.1, 1.33, C0), px=u); T.pintar(tinta=(.02, .22));
-    A = reposo([1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 1.4159, 0]); T.exportar({'Torso': (A, False, '', np.linalg.inv(A))}, REF)
+    A = reposo(*np.array(CN['huesos']['Torso'])[:3].T); T.exportar({'Torso': (A, False, '', np.linalg.inv(A))}, REF)
 
 elif CUAL == 'rodillera':                          # ------------------------------ copa con cresta, láminas, ala y correa
     T.unidad = u = .0004; pi = cuerpo('pierna'); Y0 = 330 * u

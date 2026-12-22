@@ -2278,6 +2278,18 @@
         colors: { secondaryColor: '#a8741f', clothColor: '#10203f', surfaceTexture: 'lion_painted' }
       },
       {
+        name: '★ Archimago del Eclipse (Blender)',
+        desc: 'Conjunto completo de mago hecho en Blender: túnica de terciopelo violeta y seda, esclavina de cuello alto, mangas anchas, faja con medallón, falda larga que se mueve al andar, botas, tiara alada, báculo de luna y grimorio',
+        gear: { underlayer: 1, helmet: 0, shoulders: 0, torso: 5, gloves: 0, belt: 0, tassets: 0, cuisses: 0, knees: 0, boots: 0, weapon: 85 },
+        texturePreset: 'dynasty_celestial_rose',
+        glow: '#b066ff',
+        fit: { paintedLook: true, paintedDye: true,
+               blenderTorso: { idx: 27, torso: 5 }, blenderShoulders: { idx: 18, torso: 5 }, blenderGloves: { idx: 12, gloves: 0 },
+               blenderBelt: { idx: 15, belt: 0 }, blenderTassets: { idx: 17, tassets: 0 }, blenderBoots: { idx: 19, boots: 0 },
+               blenderHelmet: { idx: 15, helmet: 0 }, blenderWeapon: { idx: 87, weapon: 85 }, blenderShield: { idx: 17, weapon: 85 }, gemColor: '#8d3be6' },
+        colors: { secondaryColor: '#a8741f', clothColor: '#22103f', surfaceTexture: 'lion_painted' }
+      },
+      {
         name: '2. Paladín Solar Sagrado (Blanco & Oro)',
         desc: 'De la 1ª imagen de referencia: Placas blanco marfil con relieves solares en oro, tabardo blanco/dorado y escudo del Sol',
         gear: { underlayer: 1, helmet: 0, shoulders: 1, torso: 1, gloves: 3, belt: 1, tassets: 1, cuisses: 1, knees: 2, boots: 1, weapon: 1 },
@@ -8800,6 +8812,31 @@
       return rawCaps;
     }
 
+    // Cada punto de la falda cae sobre su lado del muslo: los de delante por encima, los de detrás por debajo.
+    // Solo cuenta la tela que cubre el muslo (por su largo desde la cintura); el resto cuelga desde la rodilla.
+    function faldaPorDelante(entry, caps) {
+      for (const cap of caps) {
+        if (cap.role !== 'thigh') continue;
+        const L = cap.a.distanceTo(cap.b); if (L < 1e-3) continue;
+        const dx = (cap.b.x - cap.a.x) / L, dy = (cap.b.y - cap.a.y) / L, dz = (cap.b.z - cap.a.z) / L;
+        let nx = -dz * dx, ny = -dz * dy, nz = 1 - dz * dz; const nl = Math.hypot(nx, ny, nz); if (nl < .15) continue; nx /= nl; ny /= nl; nz /= nl;
+        const lx = ny * dz - nz * dy, ly = nz * dx - nx * dz, lz = nx * dy - ny * dx, R = cap.r + .055, techo = cap.a.y + R;
+        for (const nd of entry.nodes) {
+          if (nd.pinned || cap.a.y - nd.rest.y > L * 1.04) continue;
+          const s = nd.rest.z > .03 ? 1 : (nd.rest.z < -.05 ? -1 : 0); if (!s) continue;
+          const x = nd.cur.x - cap.a.x, y = nd.cur.y - cap.a.y, z = nd.cur.z - cap.a.z, lat = Math.abs(x * lx + y * ly + z * lz); if (lat >= R) continue;
+          const t = x * dx + y * dy + z * dz; if (t < -.06) continue;
+          const q = Math.max(0, Math.sqrt(R * R - lat * lat) - s * (x * nx + y * ny + z * nz)) * s;
+          // y se reparte a lo largo del muslo, hasta la rodilla, en vez de amontonarse en la cadera
+          const w = s > 0 ? Math.max(0, Math.min(L, cap.a.y - nd.rest.y) - t) * .45 : 0; if (!q && !w) continue;
+          const mx = nx * q + dx * w, my = ny * q + dy * w, mz = nz * q + dz * w;
+          nd.cur.x += mx; nd.cur.y += my; nd.cur.z += mz; nd.prev.x += mx; nd.prev.y += my; nd.prev.z += mz; // sin rebote
+        }
+        // la tela no puede subir por encima de la cadera
+        for (const nd of entry.nodes) if (!nd.pinned) { const m = Math.max(nd.rest.y, techo); if (nd.cur.y > m) { nd.cur.y = m; if (nd.prev.y < m) nd.prev.y = m; } }
+      }
+    }
+
     function updateClothSimulation(delta) {
       if (!CLOTH_SIM_ENTRIES.length) return;
       if (exportBusy || STATE.currentAnim === 'none') {
@@ -8913,6 +8950,7 @@
             const kRest = entry.restReturn * (1.25 - 0.74 * w);
             const ax = (gravNowLocal.x + inertiaLocal.x + windX + spinForceX) * w + restDiffX * kRest;
             const ay = (gravNowLocal.y + inertiaLocal.y) * w + restDiffY * (kRest * 1.25);
+            if (entry.porDelante && restDiffY < 0) nd.cur.y += Math.max(-9, restDiffY * 70) * h2; // el bajo pesa: si se levanta, cae
             const az = (gravNowLocal.z + inertiaLocal.z + windZ + spinForceZ) * w + restDiffZ * kRest;
 
             nd.cur.x += vx + ax * h2;
@@ -8951,6 +8989,7 @@
             // Resolver colisiones contra muslos, espinillas, pies/talones y pelvis (3 pasadas en faldas/delantales)
             const doCollide = (iter === 1 || iter === 3 || ((isFullSkirt || isFrontCloth) && iter === 2));
             if (doCollide) {
+              if (entry.porDelante) faldaPorDelante(entry, localCaps);
               for (let k = 0; k < entry.nodes.length; k++) {
                 const nd = entry.nodes[k];
                 if (nd.pinned) continue;
@@ -29122,8 +29161,8 @@
       { fit: 'blenderShoulders', slot: 'torso', carpeta: 'shoulders', letra: 'h', huesos: ['UpperArm_L', 'UpperArm_R'], quita: /(Spaulder|Pauldron|Shoulder)/i },
       { fit: 'blenderGloves', slot: 'gloves', carpeta: 'gloves', letra: 'g', huesos: ['Forearm_L', 'Forearm_R', 'hand_L', 'hand_R'], quita: /^(Armor_gloves_(forearm|upperarm|hand)|CurvedElbowCouter|Gauntlet_[LR]$)/, forro: ['Hand_L_Palm', 'Hand_R_Palm'], dedos: true },
       { fit: 'blenderCuisses', slot: 'cuisses', carpeta: 'cuisses', letra: 'm', huesos: ['Thigh_L', 'Thigh_R'], quita: /./, ademas: { belt: /^Armor_belt_thigh/ } },
+      { fit: 'blenderTassets', slot: 'tassets', carpeta: 'tassets', letra: 'e', huesos: ['Thigh_L', 'Thigh_R', 'Torso'], quita: /^/ },   // Torso: faldas enteras, de tela
       { fit: 'blenderBelt', slot: 'belt', carpeta: 'belt', letra: 'c', huesos: ['Torso'], quita: /^/ },
-      { fit: 'blenderTassets', slot: 'tassets', carpeta: 'tassets', letra: 'e', huesos: ['Thigh_L', 'Thigh_R'], quita: /^/ },
       { fit: 'blenderKnees', slot: 'knees', carpeta: 'knees', letra: 'r', huesos: ['Shin_L', 'Shin_R'], quita: /^/ },
       { fit: 'blenderBoots', slot: 'boots', carpeta: 'boots', letra: 'b', huesos: ['Shin_L', 'Shin_R', 'Ankle_L', 'Ankle_R'], quita: /^/ },
       { fit: 'blenderHelmet', slot: 'helmet', carpeta: 'helmet', letra: 'y', huesos: ['Head'], quita: /^/ },
@@ -29159,6 +29198,45 @@
       if (esperando) return true;
       PIEZAS_BLENDER.forEach(d => { const c = pideBlender(d); if (c && PETO_BLENDER.cache[d.letra + c.idx]) ponerPiezaBlender(d, d.letra + c.idx); });
       return false;
+    }
+    const CINTURA = { n: 72, dy: .01, y0: .90, ny: 54 };
+    const ejesMundo = () => new THREE.Matrix4().makeTranslation(0, mannequinRoot.position.y, 0).multiply(new THREE.Matrix4().copy(mannequinRoot.matrixWorld).invert());   // quieto y con el suelo en y = 0
+    function medirCintura(slot) {        // radio de lo que queda debajo (cuerpo, peto, musleras y, para el cinturón, lo que cuelga de él) por ángulo y altura, en ejes del maniquí
+      const { n, dy, y0, ny } = CINTURA, R = new Float32Array(n * ny), V = [0, 1, 2].map(() => new THREE.Vector3()), v = new THREE.Vector3(), M = new THREE.Matrix4(), inv = new THREE.Matrix4(); mannequinRoot.updateMatrixWorld(true); inv.copy(ejesMundo());
+      const mira = ['Torso_Chest_Mesh', 'Thigh_L_Mesh', 'Thigh_R_Mesh'].map(q => mannequinRoot.getObjectByName(q)); const nc = mira.length; (slot === 'belt' ? ['torso', 'tassets'] : ['torso', 'cuisses']).forEach(s => (slotArmorMeshes[s] || []).forEach(q => q.traverse(o => { if (o.isMesh && o.userData.horneadoBlender && !/Hombrera/.test(o.name)) mira.push(o); }))); let C = null;
+      const pon = () => { const j = Math.round((v.y - y0) / dy); if (j < 0 || j >= ny) return; const r = Math.hypot(v.x, v.z - .03), i = Math.round((Math.atan2(v.x, v.z - .03) / Math.PI + 1) * n / 2) % n, k = j * n + i; if (r > R[k]) R[k] = C ? Math.max(R[k], Math.min(r, C[k] + (slot === 'belt' ? .085 : .042))) : r; }, alto = y0 + ny * dy;
+      mira.forEach((o, io) => {
+        if (io === nc) { C = R.slice(); for (let k = 0; k < C.length; k++) if (!C[k]) C[k] = .12; }      // cuernos y salientes de la armadura no cuentan
+        if (!o || !o.geometry) return; M.multiplyMatrices(inv, o.matrixWorld); const P = o.geometry.attributes.position, I = o.geometry.index, T = I ? I.count : P.count;
+        for (let t = 0; t < T; t += 3) {
+          for (let q = 0; q < 3; q++) V[q].fromBufferAttribute(P, I ? I.getX(t + q) : t + q).applyMatrix4(M); if (Math.max(V[0].y, V[1].y, V[2].y) < y0 || Math.min(V[0].y, V[1].y, V[2].y) > alto) continue;
+          const l = Math.max(V[0].distanceTo(V[1]), V[1].distanceTo(V[2]), V[2].distanceTo(V[0])), m = Math.max(1, Math.min(12, Math.ceil(l / .009)));
+          for (let a = 0; a <= m; a++) for (let b = 0; a + b <= m; b++) { v.set(0, 0, 0).addScaledVector(V[0], 1 - (a + b) / m).addScaledVector(V[1], a / m).addScaledVector(V[2], b / m); pon(); }
+        }
+      });
+      return (i, a, b) => { let m = 0; for (let j = Math.max(0, Math.round((a - y0) / dy)); j <= Math.min(ny - 1, Math.round((b - y0) / dy)); j++) m = Math.max(m, R[j * n + (i + n) % n]); return m; };
+    }
+    function cenirCintura(m, bone, slot, cuerpo) {
+      const { n } = CINTURA, P = m.geometry.attributes.position, v = new THREE.Vector3(), M = new THREE.Matrix4(); m.updateMatrix(); M.copy(ejesMundo()).multiply(bone.matrixWorld).multiply(m.matrix); const I = M.clone().invert();
+      let y0 = 9, y1 = -9; const L = new Float32Array(P.count * 3), C = new Float32Array(P.count); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(M); v.toArray(L, i * 3); C[i] = (Math.atan2(v.x, v.z - .03) / Math.PI + 1) * n / 2; y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
+      const cinto = slot === 'belt', paso = cinto ? .013 : .036, borde = cinto ? .003 : .012, K = Math.max(1, Math.min(9, Math.ceil((y1 - Math.max(y0, .92)) / paso))), gira = (D, i) => D[(i + n) % n], bandas = [];
+      for (let b = 0; b < K; b++) {      // por franjas, de arriba abajo: radio de dentro de la pieza contra lo que tiene debajo
+        const a1 = y1 - b * paso, a0 = a1 - paso, ri = new Float32Array(n).fill(9);
+        for (let i = 0; i < P.count; i++) if (L[i * 3 + 1] >= a0 - borde && L[i * 3 + 1] <= a1 + borde) { const c = Math.round(C[i]) % n; ri[c] = Math.min(ri[c], Math.hypot(L[i * 3], L[i * 3 + 2] - .03)); }
+        let D = Array.from(ri, (r, i) => { if (r > 8) return null; const q = cinto ? cuerpo(i, a0 - .003, a1 + .003) : cuerpo(i, a0, a1); return q ? Math.max(-.08, Math.min(.12, q + (cinto ? .004 : .0025) - r)) : null; });
+        if (D.every(q => q === null)) { bandas.push(bandas[b - 1] || new Array(n).fill(0)); continue; }
+        D = D.map((q, i) => { for (let k = 0; q === null && k < n; k++) q = gira(D, i + k) ?? gira(D, i - k); return q; });
+        for (let k = 0; k < 3; k++) D = D.map((q, i) => Math.max(q, (gira(D, i - 1) + 2 * q + gira(D, i + 1)) / 4));
+        if (!cinto && b) D = D.map((q, i) => { const s = bandas[0][i]; return Math.max(q, s < 0 ? s * (1 - _sstep(.03, .22, b * paso)) : s); });      // sólo la cintura estrecha: lo de abajo conserva el vuelo
+        bandas.push(D);
+      }
+      let hebilla = -9; if (cinto) bandas.forEach(D => { for (let i = -3; i <= 3; i++) hebilla = Math.max(hebilla, D[n / 2 + i]); });
+      for (let i = 0; i < P.count; i++) {
+        const x = L[i * 3], y = L[i * 3 + 1], z = L[i * 3 + 2] - .03, r = Math.hypot(x, z) || 1, a = Math.floor(C[i]), t = C[i] - a, f = Math.max(0, Math.min(K - 1, (y1 - y) / paso - .5)), b = Math.floor(f), g = f - b;
+        const en = D => D[a % n] * (1 - t) + D[(a + 1) % n] * t; let e = en(bandas[b]) * (1 - g) + en(bandas[Math.min(K - 1, b + 1)]) * g; if (cinto) { const w = 1 - _sstep(4.2, 6.6, Math.abs(C[i] - n / 2)); e = e * (1 - w) + hebilla * w; }      // el medallón va rígido
+        v.set(x * (1 + e / r), y, z * (1 + e / r) + .03).applyMatrix4(I); P.setXYZ(i, v.x, v.y, v.z);
+      }
+      P.needsUpdate = true; m.geometry.computeBoundingBox(); m.geometry.computeBoundingSphere();
     }
     function ponerPiezaBlender(d, k) {
       const tpl = PETO_BLENDER.cache[k], tBox = getWorldBoxOfParts(['torso']);
@@ -29198,14 +29276,14 @@
         m.castShadow = m.receiveShadow = true; m.userData.isArmorShell = true; m.userData.slot = d.slot; m.userData.horneadoBlender = true;
         palma.parent.add(m); generatedArmorShells.push(m); slotArmorMeshes[d.slot].push(m);
       });
-      tpl.updateMatrixWorld(true);
+      tpl.updateMatrixWorld(true); const cintura = d.slot === 'belt' || d.slot === 'tassets' ? medirCintura(d.slot) : null;
       d.huesos.forEach(nombre => {
         const bone = enMano || findBoneFlexible([nombre]), hueso = tpl.getObjectByName(nombre); if (!hueso) return;
         // Se ajusta al cuerpo actual comparando su caja con la del maniquí con el que se modeló
         let ref = null; try { ref = JSON.parse(hueso.userData.caja_torso); } catch (e) { }
         const esc = new THREE.Vector3(1, 1, 1);
         if (ref) ['x', 'y', 'z'].forEach((a, i) => { esc[a] = THREE.MathUtils.clamp((tBox.max[a] - tBox.min[a]) / (ref.max[i] - ref.min[i]), 0.7, 1.4); });
-        if (d.huesos.length > 1) esc.setScalar((esc.x + esc.y + esc.z) / 3);      // en el brazo los ejes van girados: escala pareja
+        if (d.huesos.length > 1 && nombre !== 'Torso') esc.setScalar((esc.x + esc.y + esc.z) / 3);      // en el brazo los ejes van girados: escala pareja
         const inv = new THREE.Matrix4().copy(hueso.matrixWorld).invert(), M = new THREE.Matrix4();
         hueso.traverse(o => {
           if (!o.isMesh) return;
@@ -29221,6 +29299,13 @@
           if (!m.material.map) m.material.color.set('#c8143c');
           m.scale.copy(esc); m.castShadow = m.receiveShadow = true;
           m.userData.isArmorShell = true; m.userData.slot = d.slot; m.userData.horneadoBlender = true;
+          if (cintura) cenirCintura(m, bone, d.slot, cintura);
+          if (/^Falda/.test(m.name)) {      // tela: la mueve la simulación del estudio, con las piernas dentro
+            const g = new THREE.Group(); g.name = 'Tela_' + m.name; g.userData = { isArmorShell: true, slot: d.slot, horneadoBlender: true }; g.add(m); bone.add(g);
+            generatedArmorShells.push(g); slotArmorMeshes[d.slot].push(g);
+            registerFlexibleClothGroup(g, [m], { kind: 'full_skirt', uMode: 'polar', wrapU: true, nu: 18, nv: 14, pinFraction: 0.06, pinPow: 0.18, restReturn: 13, damping: 0.945, windAmp: 0.42, footKickBoost: 1.35, extraMargin: 0.010 }); CLOTH_SIM_ENTRIES[CLOTH_SIM_ENTRIES.length - 1].porDelante = true;
+            return;
+          }
           bone.add(m); if (enMano) return;
           generatedArmorShells.push(m); slotArmorMeshes[d.slot].push(m);
         });
@@ -37306,7 +37391,8 @@
             for (let q = 0; q < 3; q++) W[q].fromBufferAttribute(N, I ? I.getX(t + q) : t + q).applyMatrix3(nm); for (let a = 0; a <= n; a++) for (let b = 0; a + b <= n; b++) { if (a === n || b === n || !(a + b)) continue; const g = 1 - (a + b) / n; v.set(0, 0, 0).addScaledVector(V[0], g).addScaledVector(V[1], a / n).addScaledVector(V[2], b / n); w.set(0, 0, 0).addScaledVector(W[0], g).addScaledVector(W[1], a / n).addScaledVector(W[2], b / n).normalize(); mete(); }
           }
         });
-        if (!A.length) return; const at = cu.geometry.attributes.position, P = at.array, O = Float32Array.from(P); let toca = 0;
+        const bajoFalda = n.startsWith('Thigh') && CLOTH_SIM_ENTRIES.some(e => e.porDelante);
+        if (!A.length && !bajoFalda) return; const at = cu.geometry.attributes.position, P = at.array, O = Float32Array.from(P); let toca = 0;
         for (let i = 0; i < P.length; i += 3) {
           const x = O[i], y = O[i + 1], z = O[i + 2], a = Math.floor(x / c), b = Math.floor(y / c), d = Math.floor(z / c); let sw = 0, sd = 0, nx = 0, ny = 0, nz = 0, cerca = 9;
           for (let p = -1; p < 2; p++) for (let q = -1; q < 2; q++) for (let r = -1; r < 2; r++) { const L = M.get(claveCelda(a + p, b + q, d + r)); if (L) for (const j of L) {
@@ -37314,6 +37400,10 @@
             const w = Math.exp(-lat * lat / 8e-5); sw += w; sd += w * dn; nx += w * A[j + 3]; ny += w * A[j + 4]; nz += w * A[j + 5]; cerca = Math.min(cerca, lat); } }
           if (sw < 1e-4) continue; const h = sd / sw + .007; if (h <= 0) continue; const e = Math.min(h, .045) * (1 - svz(cerca, .008, .02)), l = Math.hypot(nx, ny, nz) || 1; if (e <= 0) continue; P[i] -= nx / l * e; P[i + 1] -= ny / l * e; P[i + 2] -= nz / l * e; toca++;
         }
+        // bajo la falda larga el muslo se afina hasta la rodilla, para dejar sitio a la tela
+        if (bajoFalda) for (let i = 0; i < P.length; i += 3) { const k = .80 + .20 * svz(-P[i + 1], .26, .42); P[i] *= k; P[i + 2] *= k; toca++; }
+        // bajo una túnica con mangas el cuerpo no se ve: se recoge entero para que no asome al mover los brazos
+        if (cu.parent.children.some(o => o.isMesh && /^(Tunica|Hombrera)_Mago/.test(o.name))) for (let i = 0; i < P.length; i += 3) { const k = tr ? 1 - .10 * (1 - svz(P[i + 1], .06, .14)) : .70; P[i] *= k; P[i + 2] *= k; toca++; }
         if (toca) { HUNDIDO.set(cu, O); at.needsUpdate = true; }
       });
     }

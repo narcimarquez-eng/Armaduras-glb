@@ -146,6 +146,11 @@
       "idx": 14,
       "name": "Corona del León Rugiente (Blender)",
       "nivel": 45
+    },
+    {
+      "idx": 15,
+      "name": "Tiara Alada del Eclipse (Blender)",
+      "nivel": 45
     }
   ],
   "shoulders": [
@@ -220,6 +225,11 @@
     {
       "idx": 17,
       "name": "Hombreras del León Rugiente (Blender)",
+      "nivel": 45
+    },
+    {
+      "idx": 18,
+      "name": "Hombreras de Pétalos del Eclipse (Blender)",
       "nivel": 45
     }
   ],
@@ -333,6 +343,11 @@
       "idx": 26,
       "name": "Coraza del León Rugiente (Blender)",
       "nivel": 45
+    },
+    {
+      "idx": 27,
+      "name": "Túnica y Esclavina del Eclipse (Blender)",
+      "nivel": 45
     }
   ],
   "gloves": [
@@ -383,6 +398,11 @@
     {
       "idx": 11,
       "name": "Guanteletes del León Rugiente (Blender)",
+      "nivel": 45
+    },
+    {
+      "idx": 12,
+      "name": "Mangas del Eclipse (Blender)",
       "nivel": 45
     }
   ],
@@ -446,6 +466,11 @@
     {
       "idx": 14,
       "name": "Cinturón del León Rugiente (Blender)",
+      "nivel": 45
+    },
+    {
+      "idx": 15,
+      "name": "Faja con Medallón del Eclipse (Blender)",
       "nivel": 45
     }
   ],
@@ -513,6 +538,11 @@
     {
       "idx": 16,
       "name": "Escarcelas del León Rugiente (Blender)",
+      "nivel": 45
+    },
+    {
+      "idx": 17,
+      "name": "Falda de Gala del Eclipse (Blender)",
       "nivel": 45
     }
   ],
@@ -686,6 +716,11 @@
     {
       "idx": 18,
       "name": "Grebas y Escarpes del León Rugiente (Blender)",
+      "nivel": 45
+    },
+    {
+      "idx": 19,
+      "name": "Botas del Eclipse (Blender)",
       "nivel": 45
     }
   ],
@@ -1130,6 +1165,12 @@
       "name": "Espada del León Rugiente (Blender)",
       "familia": "espada",
       "nivel": 45
+    },
+    {
+      "idx": 87,
+      "name": "Báculo de la Luna del Eclipse (Blender)",
+      "familia": "cetro",
+      "nivel": 45
     }
   ],
   "shield": [
@@ -1165,6 +1206,11 @@
     {
       "idx": 16,
       "name": "Escudo del León Rugiente (Blender)",
+      "nivel": 45
+    },
+    {
+      "idx": 17,
+      "name": "Grimorio del Eclipse (Blender)",
       "nivel": 45
     }
   ]

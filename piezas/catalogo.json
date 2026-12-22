@@ -211,6 +211,12 @@
         "nombre": "Corona del León Rugiente (Blender)",
         "nivel": 45,
         "archivo": "piezas/helmet/14.glb"
+      },
+      {
+        "idx": 15,
+        "nombre": "Tiara Alada del Eclipse (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/helmet/15.glb"
       }
     ],
     "shoulders": [
@@ -315,6 +321,12 @@
         "nombre": "Hombreras del León Rugiente (Blender)",
         "nivel": 45,
         "archivo": "piezas/shoulders/17.glb"
+      },
+      {
+        "idx": 18,
+        "nombre": "Hombreras de Pétalos del Eclipse (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/shoulders/18.glb"
       }
     ],
     "torso": [
@@ -473,6 +485,12 @@
         "nombre": "Coraza del León Rugiente (Blender)",
         "nivel": 45,
         "archivo": "piezas/torso/26.glb"
+      },
+      {
+        "idx": 27,
+        "nombre": "Túnica y Esclavina del Eclipse (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/torso/27.glb"
       }
     ],
     "gloves": [
@@ -541,6 +559,12 @@
         "nombre": "Guanteletes del León Rugiente (Blender)",
         "nivel": 45,
         "archivo": "piezas/gloves/11.glb"
+      },
+      {
+        "idx": 12,
+        "nombre": "Mangas del Eclipse (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/gloves/12.glb"
       }
     ],
     "belt": [
@@ -627,6 +651,12 @@
         "nombre": "Cinturón del León Rugiente (Blender)",
         "nivel": 45,
         "archivo": "piezas/belt/14.glb"
+      },
+      {
+        "idx": 15,
+        "nombre": "Faja con Medallón del Eclipse (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/belt/15.glb"
       }
     ],
     "tassets": [
@@ -719,6 +749,12 @@
         "nombre": "Escarcelas del León Rugiente (Blender)",
         "nivel": 45,
         "archivo": "piezas/tassets/16.glb"
+      },
+      {
+        "idx": 17,
+        "nombre": "Falda de Gala del Eclipse (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/tassets/17.glb"
       }
     ],
     "cuisses": [
@@ -953,6 +989,12 @@
         "nombre": "Grebas y Escarpes del León Rugiente (Blender)",
         "nivel": 45,
         "archivo": "piezas/boots/18.glb"
+      },
+      {
+        "idx": 19,
+        "nombre": "Botas del Eclipse (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/boots/19.glb"
       }
     ],
     "weapon": [
@@ -1557,6 +1599,13 @@
         "nivel": 45,
         "archivo": "piezas/weapon/86.glb",
         "familia": "espada"
+      },
+      {
+        "idx": 87,
+        "nombre": "Báculo de la Luna del Eclipse (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/weapon/87.glb",
+        "familia": "cetro"
       }
     ],
     "shield": [
@@ -1595,6 +1644,12 @@
         "nombre": "Escudo del León Rugiente (Blender)",
         "nivel": 45,
         "archivo": "piezas/shield/16.glb"
+      },
+      {
+        "idx": 17,
+        "nombre": "Grimorio del Eclipse (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/shield/17.glb"
       }
     ]
   },
