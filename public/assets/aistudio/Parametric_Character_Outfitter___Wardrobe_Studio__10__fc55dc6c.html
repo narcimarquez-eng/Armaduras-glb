@@ -831,6 +831,10 @@
               <span>🌪️ Despeinado con Volumen</span>
               <span class="text-[8px] text-slate-400 font-normal">Hacia Atrás + Mechones en la Frente</span>
             </button>
+            <button data-cut="melena_leon" class="hair-cut-btn p-2 rounded-xl text-left border border-white/5 bg-slate-950/70 text-slate-300 hover:text-white text-[10px] font-semibold flex flex-col gap-0.5">
+              <span>🦁 Melena del León</span>
+              <span class="text-[8px] text-slate-400 font-normal">Media Hacia Atrás · Hecha en Blender</span>
+            </button>
             <button data-cut="glb_despeinado_ficha" class="hair-cut-btn p-2 rounded-xl text-left border border-white/5 bg-slate-950/70 text-slate-300 hover:text-white text-[10px] font-semibold flex flex-col gap-0.5">
               <span>🖼️ Despeinado (Ficha Texturizada)</span>
               <span class="text-[8px] text-slate-400 font-normal">Modelado en Python + Textura de la Ilustración</span>
@@ -1377,6 +1381,7 @@
         blenderHelmet: null,       // corona o yelmo (piezas/helmet)
         blenderWeapon: null,       // arma de la mano derecha (piezas/weapon)
         blenderShield: null,       // escudo de la izquierda (piezas/shield), con el arma a la que acompaña
+        peinado: null,             // peinado propio del conjunto: { corte, colores: [raíz, punta, mechas] }
         beltDrop: 0,               // cuánto baja el cinturón, en partes de la altura (sólo con peto de Blender)
         globalBulk: 1.00, 
         torsoScale: 1.00, 
@@ -2170,7 +2175,8 @@
                blenderGloves: { idx: 11, gloves: 4 }, blenderCuisses: { idx: 13, cuisses: 6 },
                blenderBelt: { idx: 14, belt: 6 }, blenderTassets: { idx: 16, tassets: 0 }, blenderKnees: { idx: 13, knees: 6 },
                blenderBoots: { idx: 18, boots: 4 }, blenderHelmet: { idx: 14, helmet: 0 },
-               blenderWeapon: { idx: 86, weapon: 5 }, blenderShield: { idx: 16, weapon: 5 }, beltDrop: 0.036, gemColor: '#1c8fe6' },
+               blenderWeapon: { idx: 86, weapon: 5 }, blenderShield: { idx: 16, weapon: 5 }, peinado: { corte: 'melena_leon', colores: ['#2a160a', '#8a5122', '#e0a856'] },
+               beltDrop: 0.036, gemColor: '#1c8fe6' },
         colors: { secondaryColor: '#a8741f', clothColor: '#10203f', surfaceTexture: 'lion_painted' }
       },
       {
@@ -29571,6 +29577,7 @@
       refreshActiveItemButtons();
       syncShieldAvailabilityUI();
       applyPaintedLook();
+      sincronizarPeinado(); ajustarMelena();
     }
 
     // Con un arma a dos manos (o con el arco, que ocupa la izquierda) no cabe escudo:
@@ -36490,10 +36497,62 @@
 
     // Peinados modelados en Python a partir de una ficha de referencia (malla + textura proyectada de la ilustración)
     const HAIR_GLB_STYLES = {
-      glb_despeinado_ficha: { name: 'Despeinado (ficha, texturizado)', url: 'peinados/despeinado_ficha.glb' }
+      glb_despeinado_ficha: { name: 'Despeinado (ficha, texturizado)', url: 'peinados/despeinado_ficha.glb' },
+      // Tarjetas hechas en Blender (tools/blender/crear_melena_leon.py): llevan el material de pelo del estudio y su color
+      melena_leon: { name: 'Melena del León (Blender)', url: 'peinados/melena_leon.glb', tarjetas: true }
     };
     const HAIR_GLB_FIT = 1.06;  // ajuste fino de escala respecto a la separación de las orejas (pelo por fuera del cráneo)
     let hairGlbKey = null, hairGlbObj = null;
+    // Bajo una corona de Blender el pelo se hunde en el aro; con los demás cascos va pegado al cráneo
+    function formaMelena() {
+      if (STATE.equipment.helmet > 0) return 'casco';
+      const d = PIEZAS_BLENDER.find(q => q.slot === 'helmet'), c = pideBlender(d);
+      return c && PETO_BLENDER.cache[d.letra + c.idx] ? 'corona' : '';
+    }
+    function ajustarMelena(forzar) {
+      if (!hairGlbObj || !hairGlbObj.userData.tarjetas) return;
+      const forma = formaMelena(); if (!forzar && hairGlbObj.userData.forma === forma) return;
+      hairGlbObj.userData.forma = forma;
+      hairGlbObj.traverse(o => {
+        const q = o.userData.formas; if (!q) return;
+        const P = o.geometry.attributes.position, d = q[forma];
+        for (let i = 0; i < P.array.length; i++) P.array[i] = q.base[i] + (d ? d[i] : 0);
+        P.needsUpdate = true; o.geometry.computeBoundingSphere(); o.geometry.computeBoundingBox();
+      });
+    }
+    // Conjuntos con peinado propio (STATE.fit.peinado): lo ponen al equiparse y, al cambiar de conjunto, vuelve el que había
+    let peinadoPuesto = null, peinadoAntes = null;
+    function sincronizarPeinado() {
+      const q = STATE.fit.peinado;
+      if (q && peinadoPuesto !== q.corte) {
+        if (!peinadoPuesto) peinadoAntes = { cfg: { ...HAIR_CONFIG }, tira: hairStripKey, glb: hairGlbKey };
+        peinadoPuesto = q.corte; setHairPresetColor(...q.colores, true); applyHairCutPreset(q.corte, true);
+      } else if (!q && peinadoPuesto) {
+        const sigue = hairGlbKey === peinadoPuesto, a = peinadoAntes; peinadoPuesto = peinadoAntes = null;
+        if (!sigue || !a) return;                 // se eligió otro peinado a mano: se respeta
+        Object.assign(HAIR_CONFIG, a.cfg); hairStripKey = a.tira; hairGlbKey = a.glb;
+        hairUniforms.uLength.value = HAIR_CONFIG.length; hairUniforms.uCurl.value = HAIR_CONFIG.curl; hairUniforms.uDensity.value = HAIR_CONFIG.density;
+        setHairPresetColor(HAIR_CONFIG.colorRoot, HAIR_CONFIG.colorTip, HAIR_CONFIG.colorHighlight, true); syncHairUISliders(); rebuildCurrentHair();
+      }
+    }
+    function montarMelena(scene) {
+      const obj = new THREE.Group(); obj.userData.tarjetas = true;
+      scene.traverse(o => {
+        if (!o.isMesh) return;
+        const g = o.geometry.clone(), mo = g.morphAttributes.position || [], P = g.attributes.position, formas = { base: Float32Array.from(P.array) };
+        Object.entries(o.morphTargetDictionary || {}).forEach(([n, i]) => { if (mo[i]) formas[n] = mo[i].array; });
+        g.morphAttributes = {}; g.setAttribute('aTangent', g.attributes._fibra); g.setAttribute('aStrandData', g.attributes._capa);
+        g.deleteAttribute('_fibra'); g.deleteAttribute('_capa');
+        const mat = createAnisotropicHairShader(true, 0.30), t = o.material.map;
+        t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; t.needsUpdate = true;
+        mat.uniforms.uAlphaMap = { value: t }; mat.uniforms.uTexContrast.value = 1.0; mat.userData.atlasFino = true;
+        // El borde suave de las hebras no debe dejar el lienzo semitransparente
+        mat.blending = THREE.CustomBlending; mat.blendSrc = THREE.OneFactor; mat.blendDst = THREE.ZeroFactor; mat.blendSrcAlpha = THREE.ZeroFactor; mat.blendDstAlpha = THREE.OneFactor;
+        const m = new THREE.Mesh(g, mat); m.name = o.name; m.userData.formas = formas; m.userData.isHairGlb = true;
+        m.castShadow = m.receiveShadow = true; obj.add(m);
+      });
+      return obj;
+    }
     const _hairGlbCache = {};
     function attachHairGlb() {
       if (hairGlbObj && hairGlbObj.parent) hairGlbObj.parent.remove(hairGlbObj);
@@ -36501,6 +36560,11 @@
       if (!hairGlbKey || !armorSockets.hair) return;
       const def = HAIR_GLB_STYLES[hairGlbKey];
       const place = (scene) => {
+        if (def.tarjetas) {
+          if (hairGlbObj && hairGlbObj.parent) hairGlbObj.parent.remove(hairGlbObj);
+          hairGlbObj = montarMelena(scene); hairGlbObj.name = 'HairGLB_' + hairGlbKey;
+          armorSockets.hair.add(hairGlbObj); ajustarMelena(true); hairGlbObj.visible = HAIR_CONFIG.visible; return;
+        }
         const obj = scene.clone(true);
         let sep = 0.15, eyeDy = 0.02;
         obj.traverse(o => {
@@ -36524,7 +36588,7 @@
       };
       if (_hairGlbCache[def.url]) place(_hairGlbCache[def.url]);
       else new THREE.GLTFLoader().load(def.url, (g) => { _hairGlbCache[def.url] = g.scene; if (hairGlbKey && HAIR_GLB_STYLES[hairGlbKey].url === def.url) place(g.scene); },
-        undefined, (e) => { console.warn('Peinado GLB no disponible', e); });
+        undefined, (e) => { console.warn('Peinado GLB no disponible', e); if (def.tarjetas && hairGlbKey && HAIR_GLB_STYLES[hairGlbKey] === def) applyHairCutPreset('peinado_atras', true); });
     }
 
     function rebuildCurrentHair() {
@@ -36533,7 +36597,7 @@
       if (hairGlbKey) {
         syncScalpAndBeardWithHairColor();
         clearHairMesh();
-        if (hairMeshGroup) { hairMeshGroup.visible = HAIR_CONFIG.visible; if (HAIR_CONFIG.visible) hairMeshGroup.add(buildHairLabScalpCapMesh()); }
+        if (hairMeshGroup) { hairMeshGroup.visible = HAIR_CONFIG.visible; if (HAIR_CONFIG.visible && !HAIR_GLB_STYLES[hairGlbKey].tarjetas) hairMeshGroup.add(buildHairLabScalpCapMesh()); }
         attachHairGlb();
         if (hairGlbObj) hairGlbObj.visible = HAIR_CONFIG.visible;
         return;
@@ -39117,7 +39181,7 @@
 
     function randomizeArmorSetup() {
       if (STATE.fit.paintedLook) {   // el aleatorio conserva su acabado de siempre
-        ['paintedLook', 'paintedDye', 'halfArmPauldron', 'shoulderUserScale', 'blenderTorso', 'blenderShoulders', 'blenderGloves', 'blenderCuisses', 'blenderBelt', 'blenderTassets', 'blenderKnees', 'blenderBoots', 'blenderHelmet', 'blenderWeapon', 'blenderShield', 'beltDrop', 'gemColor'].forEach(k => { STATE.fit[k] = FIT_DEFAULTS[k]; });
+        ['paintedLook', 'paintedDye', 'halfArmPauldron', 'shoulderUserScale', 'blenderTorso', 'blenderShoulders', 'blenderGloves', 'blenderCuisses', 'blenderBelt', 'blenderTassets', 'blenderKnees', 'blenderBoots', 'blenderHelmet', 'blenderWeapon', 'blenderShield', 'peinado', 'beltDrop', 'gemColor'].forEach(k => { STATE.fit[k] = FIT_DEFAULTS[k]; });
         syncPaintedLookUI();
         if (typeof syncHalfArmPauldronUI === 'function') syncHalfArmPauldronUI();
       }
@@ -39711,7 +39775,7 @@
         if (hairTexCache.has(key)) return hairTexCache.get(key);
         let out = null;
         try {
-          const W = 256, H = 512;
+          const W = m.userData.atlasFino ? 1024 : 256, H = m.userData.atlasFino ? 1024 : 512;
           const c = document.createElement('canvas'); c.width = W; c.height = H;
           const ctx = c.getContext('2d');
           ctx.drawImage(am.image, 0, 0, W, H);
@@ -39765,7 +39829,7 @@
         const em = m.emissive ? m.emissive.getHexString() + ':' + (m.emissiveIntensity || 1).toFixed(2) : '0';
         const key = [m.isShaderMaterial ? 'hair' : 'std', color.getHexString(), metal.toFixed(2), rough.toFixed(2), em,
           m.map ? imgId(m.map.image) + ':' + m.map.repeat.x.toFixed(2) : '-', m.normalMap ? imgId(m.normalMap.image) + ':' + m.normalMap.repeat.x.toFixed(2) : '-',
-          m.transparent ? (m.opacity || 1).toFixed(2) : '1', m.side, m.vertexColors ? 'vc' : ''].join('|');
+          m.transparent ? (m.opacity || 1).toFixed(2) : '1', m.side, m.vertexColors ? 'vc' : '', m.emissiveMap ? imgId(m.emissiveMap.image) : ''].join('|');
         if (matCache.has(key)) return matCache.get(key);
         const nm = new THREE.MeshStandardMaterial({
           name: (m.name || (m.isShaderMaterial ? 'Cabello' : 'Material')) + '_' + matCache.size,
@@ -39780,6 +39844,9 @@
         });
         if (m.normalMap && m.normalScale) nm.normalScale.copy(m.normalScale);
         if (m.emissive) { nm.emissive.copy(m.emissive).convertSRGBToLinear(); nm.emissiveIntensity = Math.min(1, m.emissiveIntensity ?? 1); }
+        // Sin su mapa, el brillo de las gemas encendería la pieza entera (salía blanca)
+        if (m.emissiveMap) { nm.emissiveMap = lightTex(m.emissiveMap, true); if (!nm.emissiveMap) nm.emissive.set(0x000000); }
+        if (m.userData.horneado && m.metalnessMap) nm.metalnessMap = nm.roughnessMap = lightTex(m.metalnessMap, false);
         matCache.set(key, nm);
         return nm;
       };
