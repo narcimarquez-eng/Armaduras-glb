@@ -8868,7 +8868,7 @@
         const L = cap.a.distanceTo(cap.b); if (L < 1e-3) continue;
         const dx = (cap.b.x - cap.a.x) / L, dy = (cap.b.y - cap.a.y) / L, dz = (cap.b.z - cap.a.z) / L;
         let nx = -dz * dx, ny = -dz * dy, nz = 1 - dz * dz; const nl = Math.hypot(nx, ny, nz); if (nl < .15) continue; nx /= nl; ny /= nl; nz /= nl;
-        const lx = ny * dz - nz * dy, ly = nz * dx - nx * dz, lz = nx * dy - ny * dx, R = cap.r + .055, techo = cap.a.y + R;
+        const lx = ny * dz - nz * dy, ly = nz * dx - nx * dz, lz = nx * dy - ny * dx, R = cap.r + (entry.tabardo ? .105 : .055), techo = cap.a.y + R;
         for (const nd of entry.nodes) {
           if (nd.pinned || cap.a.y - nd.rest.y > L * 1.04) continue;
           const s = nd.rest.z > .03 ? 1 : (nd.rest.z < -.05 ? -1 : 0); if (!s) continue;
@@ -9044,6 +9044,7 @@
                 for (let c = 0; c < localCaps.length; c++) {
                   const cap = localCaps[c];
                   if (cap.role === 'body' && isFrontCloth) continue;
+                  if (entry.tabardo && cap.role === 'thigh') continue;          // ya lo ha puesto encima faldaPorDelante
                   if (cap.role === 'pelvis_front' && isBackCloth) continue;
                   _clothPointToSegment(nd.cur, cap.a, cap.b, _cV1);
                   _cV2.subVectors(nd.cur, _cV1); // desde cápsula hacia nodo de tela
@@ -9070,7 +9071,7 @@
                       _cV2.z = Math.min(_cV2.z, -0.62);
                       _cV2.normalize();
                     } else if (isFrontCloth && _cV2.z < 0.28 && (cap.role === 'thigh' || cap.role === 'shin' || cap.role === 'foot' || cap.role === 'pelvis_front')) {
-                      _cV2.z = Math.max(_cV2.z, 0.68);
+                      _cV2.z = Math.max(_cV2.z, 0.68); if (entry.tabardo) _cV2.x *= .2;
                       _cV2.normalize();
                     } else if (isFullSkirt && (cap.role === 'thigh' || cap.role === 'shin' || cap.role === 'foot')) {
                       // En faldas cerradas 360°, guiar el empuje siempre hacia fuera según el sector radial de reposo de la falda
@@ -29378,7 +29379,7 @@
             [1, -1].forEach(s => {
               const q = new THREE.Mesh(mediaMalla(m.geometry, s), m.material), g = new THREE.Group(); q.name = m.name + (s > 0 ? '' : '_Detras'); q.scale.copy(m.scale); q.position.copy(m.position); q.castShadow = q.receiveShadow = true; Object.assign(q.userData, m.userData);
               g.name = 'Tela_' + q.name; g.userData = { isArmorShell: true, slot: d.slot, horneadoBlender: true }; g.add(q); bone.add(g); generatedArmorShells.push(g); slotArmorMeshes[d.slot].push(g);
-              const n = CLOTH_SIM_ENTRIES.length; registerFlexibleClothGroup(g, [q], { kind: s > 0 ? 'front_banner' : 'mantle', uMode: 'x', nu: 7, nv: 14, pinFraction: 0.14, pinPow: 0.30, restReturn: 24, damping: 0.92, windAmp: 0.14, footKickBoost: 0.55, extraMargin: 0.012 }); if (CLOTH_SIM_ENTRIES.length > n) CLOTH_SIM_ENTRIES[n].porDelante = true;
+              const n = CLOTH_SIM_ENTRIES.length; registerFlexibleClothGroup(g, [q], { kind: s > 0 ? 'front_banner' : 'mantle', uMode: 'x', nu: 7, nv: 14, pinFraction: 0.14, pinPow: 0.30, restReturn: 24, damping: 0.92, windAmp: 0.14, footKickBoost: 0.55, extraMargin: 0.012 }); if (CLOTH_SIM_ENTRIES.length > n) { CLOTH_SIM_ENTRIES[n].porDelante = true; CLOTH_SIM_ENTRIES[n].tabardo = s > 0; }
             });
             return;
           }

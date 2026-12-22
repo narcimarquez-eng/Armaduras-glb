@@ -172,7 +172,7 @@ elif CUAL == 'bota':
     def talon(c, f, h): t = np.pi + (c - 660) / 236 * 2.35; y = S0 + (300 - f) * .00047; rr = .056 + .006 * suave(.05, 0, y) + h * .00042; return np.stack([X0 + rr * np.sin(t) * 1.02, -(-.022 + rr * 1.22 * np.cos(t)), y], -1)
     T.mapas['t'] = talon; cara('t', 't', M['t'], 1300, canto=7, grupo='_pie')
     def suela(U, V): z = -.082 + .281 * U; w = np.where(z < 0, .055 * np.sqrt(np.clip(1 - (np.minimum(z, 0) / -.084)**2, 0, 1)), fan(np.maximum(z, 0)) + .005); return np.stack([X0 + (2 * V - 1) * w - .004 * suave(.05, .20, z), -z, S0 - .004 * np.sin(np.pi * V)**.3], -1)
-    tira('suela', suela, (25, 5), (101, 21), SUE, '_pie'); tira('tobillo', lambda U, V: polar(360 * U, .043 + .012 * V, .190 - .120 * V, (X0, -.016)), (29, 4), (161, 41), TEL, '_pie')
+    tira('suela', suela, (25, 5), (101, 21), SUE, '_pie'); tira('tobillo', lambda U, V: polar(360 * U, .033 + .022 * V**.6, .172 - .102 * V, (X0, -.016)), (29, 4), (161, 41), TEL, '_pie')
     A = reposo([.9992, .04, 0], [-.04, .9984, .04], [.0016, -.04, .9992], [.117, .6031, 0]); K = reposo([.9992, .04, 0], [-.04, .9992, 0], [0, 0, 1], [.1378, .0817, -.0209])
     for p in T.piezas:
         if p.get('grupo') != '_pie':
