@@ -7092,6 +7092,7 @@
         }
       });
       if (mannequinRoot) mannequinRoot.updateMatrixWorld(true);
+      asentarHombreras();
     }
 
     function finalizeBodySkinClassification() {
@@ -8885,7 +8886,18 @@
       }
     }
 
+    const _hoA = new THREE.Quaternion(), _hoB = new THREE.Quaternion(), _hoC = new THREE.Quaternion();
+    function asentarHombreras() {
+      ['L', 'R'].forEach(l => {
+        const B = bonesMap['UpperArm_' + l]; if (!B) return; const M = B.children.filter(o => o.isMesh && /^Hombrera_/.test(o.name) && o.userData.horneadoBlender); if (!M.length) return;
+        _hoA.identity(); _hoB.identity(); for (let q = B; q && q !== bonesMap.Torso; q = q.parent) { _hoA.premultiply(q.quaternion); _hoB.premultiply(q.userData.bindQuat || q.quaternion); }
+        _hoB.invert().multiply(_hoA); if (_hoB.w < 0) _hoB.set(-_hoB.x, -_hoB.y, -_hoB.z, -_hoB.w);
+        const k = Math.hypot(_hoB.y, _hoB.w), a = k < 1e-4 ? 0 : -2 * Math.atan2(_hoB.y, _hoB.w) * .9 * THREE.MathUtils.smoothstep(k, .1, .4);
+        _hoC.set(0, Math.sin(a / 2), 0, Math.cos(a / 2)); M.forEach(o => { o.quaternion.copy(_hoC); o.updateMatrixWorld(true); });
+      });
+    }
     function updateClothSimulation(delta) {
+      if (!exportBusy) asentarHombreras();
       if (!CLOTH_SIM_ENTRIES.length) return;
       if (exportBusy || STATE.currentAnim === 'none') {
         restoreAllClothRestPose();
@@ -27078,9 +27090,9 @@
     function archeryDrawShoulder(w) {
       const sh = bonesMap.Shoulder_R;
       if (!sh) return;
-      if (!sh.userData.archeryRest) sh.userData.archeryRest = sh.position.clone();
+      const pu = sh.userData.archeryPuesto; if (!sh.userData.archeryRest || !pu || pu.distanceToSquared(sh.position) > 1e-8) sh.userData.archeryRest = sh.position.clone();      // cuerpo nuevo: reposo nuevo
       const r = sh.userData.archeryRest;
-      sh.position.set(r.x, r.y + AR_DRAW.hombroArriba * w, r.z);
+      sh.position.set(r.x, r.y + AR_DRAW.hombroArriba * w, r.z); sh.userData.archeryPuesto = sh.position.clone();
     }
 
     /* -------------------------------------------------------------------------
