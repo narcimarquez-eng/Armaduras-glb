@@ -37200,9 +37200,10 @@
     // Con guantelete, la mano de dentro lleva guante de cuero
     function vestirManos() {
       if (!EXTREMOS.datos || !mannequinRoot) return; ['L', 'R'].forEach(l => {
-        const m = mannequinRoot.getObjectByName('PielMano_' + l); if (!m) return; let cubre = false; m.parent.traverse(o => { if (/^(Gauntlet_|GauntletFingerLame|Guantelete)/.test(o.name)) cubre = true; });
-        if (cubre) m.material = EXTREMOS.guante || (EXTREMOS.guante = new THREE.MeshStandardMaterial({ name: 'Guante_Cuero', color: '#1d1410', roughness: .8, metalness: 0, normalMap: EXTREMOS.datos.rel, normalScale: new THREE.Vector2(.5, -.5), envMapIntensity: .4 }));
-        else if (m.material === EXTREMOS.guante) m.material = EXTREMOS.datos.mat;
+        const m = mannequinRoot.getObjectByName('PielMano_' + l); if (!m) return; let cubre = false, negro = false; m.parent.traverse(o => { if (/^(Gauntlet_|GauntletFingerLame|Guantelete)/.test(o.name)) cubre = true; if (/_Asesino/.test(o.name)) negro = true; });
+        if (cubre && negro) m.material = EXTREMOS.guanteNegro || (EXTREMOS.guanteNegro = new THREE.MeshStandardMaterial({ name: 'Guante_Negro', color: '#0b0a0d', roughness: .62, metalness: 0, normalMap: EXTREMOS.datos.rel, normalScale: new THREE.Vector2(.8, -.8), envMapIntensity: .5 }));
+        else if (cubre) m.material = EXTREMOS.guante || (EXTREMOS.guante = new THREE.MeshStandardMaterial({ name: 'Guante_Cuero', color: '#1d1410', roughness: .8, metalness: 0, normalMap: EXTREMOS.datos.rel, normalScale: new THREE.Vector2(.5, -.5), envMapIntensity: .4 }));
+        else if (m.material === EXTREMOS.guante || m.material === EXTREMOS.guanteNegro) m.material = EXTREMOS.datos.mat;
       });
     }
     const EXT_K = [.955, .935, .925];           // tono medio de la piel del cuerpo
