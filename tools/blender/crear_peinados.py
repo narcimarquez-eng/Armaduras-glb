@@ -66,14 +66,14 @@ def cuero(P, baja=0.0):
 class Peinado:
     """Se construye dos veces, con el cuerpo desnudo y con el hueco de la armadura: mismos sorteos, distinta caída."""
 
-    def __init__(s, campo, semilla): s.c = campo; s.r = np.random.default_rng(semilla); s.P, s.F, s.U, s.O, s.G, s.N, s.n = [], [], [], [], [], [], 0; s.firme = []; s.ref = .30          # ref: largo al que el pelo ya es todo punta
+    def __init__(s, campo, semilla): s.c = campo; s.r = np.random.default_rng(semilla); s.P, s.F, s.U, s.O, s.G, s.N, s.n = [], [], [], [], [], [], 0; s.firme = []; s.cuero = cuero; s.anillas = []; s.ref = .30          # ref: largo al que el pelo ya es todo punta
 
     def raices(s, n, zona=None, borde=0.0, margen=.0, orla=.0):
         r = s.r; v = norma(r.normal(size=(14000, 3))); p = CEN + v * .13
         for _ in range(5): p = p - LISO.n(p) * (LISO(p) - .001)[:, None]
-        ok = cuero(p, -borde) & (np.abs(LISO(p) - .001) < .002) & (p[:, 1] > .02)
+        ok = s.cuero(p, -borde) & (np.abs(LISO(p) - .001) < .002) & (p[:, 1] > .02)
         if zona is not None: ok &= zona(p)
-        if margen or orla: t = cKDTree(p[~cuero(p) & (p[:, 1] > -.03)]); d = t.query(p)[0]; ok &= (d < orla) if orla else (d > margen)
+        if margen or orla: t = cKDTree(p[~s.cuero(p) & (p[:, 1] > -.03)]); d = t.query(p)[0]; ok &= (d < orla) if orla else (d > margen)
         p = p[ok]; el = [0] if len(p) else []; d = np.linalg.norm(p - p[0], axis=1) if len(p) else None      # reparto uniforme: siempre el punto más lejano de los ya puestos
         while len(el) < min(n, len(p)): i = int(np.argmax(d)); el.append(i); d = np.minimum(d, np.linalg.norm(p - p[i], axis=1))
         q = p[el]; return q[r.permutation(len(q))]
@@ -84,7 +84,7 @@ class Peinado:
         for t in np.linspace(-1, 1, n):
             lon = t * np.degrees(np.arcsin(min(1, ancho / .105))); la = np.radians(np.arange(5, 75, .4)); lo = np.radians(lon); p = CEN + .13 * np.stack([np.sin(lo) * np.cos(la), np.sin(la), np.cos(lo) * np.cos(la)], -1)
             for _ in range(5): p = p - CUERPO.n(p) * (CUERPO(p) - .001)[:, None]
-            k = np.nonzero(cuero(p, -alza))[0]
+            k = np.nonzero(s.cuero(p, -alza))[0]
             if len(k): out.append(p[k[0]])
         return np.array(out)
 
@@ -122,6 +122,13 @@ class Peinado:
     def mechones(s, C, ancho, cols_, capa, sem, abre=(-1, 0, 1), sep=.55, giro=.4, luz=1., **k):
         """Un mechón son varias cintas que se juntan hacia la punta."""
         for d in abre: s.cintas(C, ancho, s.r.integers(cols_[0], cols_[1], len(C)), capa, np.clip(sem + s.r.normal(0, .06, len(C)), 0, 1), giro=d * giro, desvio=d * np.asarray(ancho) * sep, luz=np.asarray(luz) - .08 * abs(d), corta=s.r.uniform(.92, 1, len(C)), **k)
+
+    def anilla(s, c, eje, r, alto, achata=1., alta=False, m=32):
+        """Anilla de oro labrada: cuerpo abombado con cenefa de lazos y un cordón en cada borde."""
+        e = norma(np.asarray(eje, float)); a = norma(np.cross(e, ej(0, 0, 1) if abs(e[2]) < .8 else ej(0, 1, 0))); b = np.cross(e, a); h = np.array([-.5, -.5, -.46, -.36, -.32, -.24, -.12, 0, .12, .24, .32, .36, .46, .5, .5]); g = np.array([-.18, .06, .12, .10, 0, .01, .02, .025, .02, .01, 0, .10, .12, .06, -.18]); an = np.linspace(0, 2 * np.pi, m + 1)
+        d = (np.maximum(0, 1 - np.abs(h) / .30)[:, None] > 0) * .05 * (np.abs(np.sin(an[None] * 4 + h[:, None] * 9)) ** 3 + np.abs(np.sin(an[None] * 4 - h[:, None] * 9)) ** 3); R = r * (1 + g[:, None] + d)
+        X = np.asarray(c) + (a * np.cos(an)[:, None] + b * np.sin(an)[:, None] * achata)[None] * R[..., None] + e * (h * alto)[:, None, None]; k = np.arange((len(h) - 1) * (m + 1)).reshape(-1, m + 1)[:, :-1].ravel(); F = np.concatenate([np.stack([k, k + 1, k + m + 2], -1), np.stack([k, k + m + 2, k + m + 1], -1)]); X = X.reshape(-1, 3)
+        q = X[F[len(F) // 4]]; F = F if np.cross(q[1] - q[0], q[2] - q[0]) @ (q.mean(0) - np.asarray(c)) > 0 else F[:, ::-1]; s.anillas.append((X, F, np.asarray(c, float), alta))
 
     def malla(s, X, U, oc, sem, T, N):
         L, a, b = X.shape[:3]; i = np.arange(a * b).reshape(a, b); f = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4); f = np.concatenate([f[:, [0, 1, 2]], f[:, [0, 2, 3]]]); F = (f[None] + (np.arange(L) * a * b)[:, None, None]).reshape(-1, 3) + s.n
@@ -291,13 +298,13 @@ def trenza(p):
     _pelusa(p, 9, (.06, .12))
 
 
-def _cabos(p, Cc, Nn, g, vueltas, cola=0.):
+def _cabos(p, Cc, Nn, g, vueltas, cola=0., frente=0.):
     """Trenza de tres cabos sobre la curva Cc, tumbada según la normal Nn; g es el grueso en cada punto."""
     K = len(Cc); t = np.linspace(0, 1, K); Tt = norma(np.gradient(Cc, axis=0)); S = norma(np.cross(Nn, Tt)); Nn = np.cross(Tt, S); ph = 2 * np.pi * vueltas * t
     for i in range(3):
         a = ph + 2 * np.pi * i / 3; C = Cc + S * (np.sin(a) * g * .66)[:, None] + Nn * (np.sin(2 * a) * g * .36)[:, None]
         for j, (dx, r, lz) in enumerate(((0, .62, .94), (.20, .5, 1.04), (-.20, .5, 1.0))): p.cordon(C + S * (dx * g * np.cos(a))[:, None] + Nn * (.12 * g * (j > 0))[:, None], g * r, i % 3, .25 + .25 * i + .06 * j, 6, lz, achata=.80, rep=4, paso=.055, v0=.05, v1=.55, eje=Nn, tramo=.30 + .4 * t)
-    if cola: an = p.r.uniform(0, 6.283, 10); R = Cc[-1] + (S[-1] * np.cos(an)[:, None] + Nn[-1] * np.sin(an)[:, None]) * g[-1] * .5; C = p.crece(R, p.r.uniform(.6, 1, 10) * cola, lambda P, f, n: vec(np.cos(an) * .22 * (1 - f), -1, 0 * an), lambda P, f: np.full(len(P), .03), K=16, pega=lambda P, f: np.zeros(len(P)), d0=ej(0, -1, 0), capa=1); p.cintas(C, .012, p.r.integers(0, 6, 10), .9, p.r.random(10), n=8, m=2, comba=0, afina=.6, g0=.35)
+    if cola: an = p.r.uniform(0, 6.283, 10); R = Cc[-1] + (S[-1] * np.cos(an)[:, None] + Nn[-1] * np.sin(an)[:, None]) * g[-1] * .5; C = p.crece(R, p.r.uniform(.6, 1, 10) * cola, lambda P, f, n: vec(np.cos(an) * .22 * (1 - f), -1, 0 * an + frente), lambda P, f: np.full(len(P), .03), K=16, pega=lambda P, f: np.zeros(len(P)), d0=ej(0, -1, 0), capa=1); p.cintas(C, .012, p.r.integers(0, 6, 10), .9, p.r.random(10), n=8, m=2, comba=0, afina=.6, g0=.35)
 
 
 def elfica(p):
@@ -331,6 +338,49 @@ def elfica(p):
         C = p.crece(R0, p.r.uniform(.34, .43, n_), cae, lambda P, f: np.full(len(P), .016), K=100, inercia=.78, d0='meta', pega=lambda P, f: np.full(len(P), .25 * (1 - suave(.05, .2, f))), capa=p.r.uniform(.5, 1.1, n_), roce=.008); p.mechones(C, .0135, (0, 6), .95, s, n=20, sep=.5, junta=.5, comba=.22, afina=.5, onda=.004, vueltas=1.1, luz=p.r.uniform(.92, 1.1, n_))
 
 
+def cuero_orco(P, baja=0.0):
+    """Nacimiento del pelo del orco: pico en la frente, entradas hondas y patilla (la misma línea que pinta crear_piel_orco.py)."""
+    x, y, z = np.abs(P[..., 0]) * 1e3, (P[..., 1] + baja) * 1e3, P[..., 2] * 1e3
+    yf = np.interp(x, [0, 10, 25, 45, 58, 66, 74], [200, 202, 207, 209, 204, 192, 165]); zl = np.interp(y, [80, 84, 103, 135, 150, 166, 185, 203, 211], [18, 21, 30, 33, 45, 56, 52, 50, 60])
+    return ((z > 40) & (y > yf)) | ((y > 143) & (z < zl)) | ((y > 90) & (y <= 143) & (z < zl) & (z > 11) & (x > 60)) | ((z < -30) & (y > 38))
+
+
+def orco(p):
+    """De guerrero orco: todo hacia atrás, medio recogido en una anilla de la que baja una trenza gruesa; melena suelta por detrás, una trenza por delante de cada hombro y otra fina a cada lado."""
+    p.cuero = cuero_orco; T = ej(0, .169, -.117); arriba = lambda q: q[:, 1] > .150 + .012 * suave(-.02, -.10, q[:, 2])
+    def meta(P, f, n):
+        d = np.linalg.norm(P - T, axis=-1); return norma(T - P) + vec(-X(P) * 2.5 * suave(.03, .09, Z(P)), .55 * suave(.12, .20, d), -.30 * suave(.10, .2, d))
+    casquete(p, meta, 250, .07, .004, arriba)
+    alto = lambda P, f: .006 + .009 * suave(.185, .245, Y(P)) + .004 * suave(.05, -.03, Z(P)) * suave(.14, .18, Y(P))
+    for k, c, w, cc in ((170, .30, .026, (0, 3)), (110, .65, .020, (0, 5)), (100, 1., .016, (3, 6))):
+        R = p.raices(k, arriba, margen=.004); d = np.linalg.norm(R - T, axis=1); C = p.crece(R, np.clip(d * 1.24 - .004, .02, .36), meta, lambda P, f: alto(P, f) * (.45 + .55 * suave(.02, .07, np.linalg.norm(P - T, axis=-1))), K=34, inercia=.70, d0='meta', capa=np.clip(c + p.r.normal(0, .10, len(R)), .1, 1.15))
+        q = suave(.74, 1, np.linspace(0, 1, C.shape[1]))[None, :, None]; C = C * (1 - q) + (T + (C - T) * .26) * q; s = p.r.random(len(R)); p.cintas(C, w, p.r.integers(*cc, len(C)), .35 + .6 * c, s, n=14, m=3, comba=.18, v1=.62, afina=.45, luz=p.r.uniform(.80, 1.10, len(R)) * (.8 if c < .5 else 1))
+    R = np.concatenate([p.linea(80, .0955, .001), p.linea(80, .0955, .005)]); C = p.crece(R, p.r.uniform(.10, .24, len(R)), meta, lambda P, f: alto(P, f) + .001, K=36, inercia=.75, d0='meta', capa=p.r.uniform(.6, 1.15, len(R))); p.cintas(C, .0125, p.r.integers(0, 7, len(R)), .9, p.r.random(len(R)), n=12, m=3, comba=.16, afina=.5, luz=p.r.uniform(.9, 1.1, len(R)))
+    orla(p, meta, 300, (.03, .08), .0055, .011, lambda q: (q[:, 1] > .145) & (q[:, 2] > -.02))
+    R = p.raices(110, lambda q: (np.abs(q[:, 0]) > .06) & (q[:, 2] > .008) & (q[:, 1] < .165)); C = p.crece(R, p.r.uniform(.014, .028, len(R)), lambda P, f, n: vec(0 * X(P), -1, -.42), lambda P, f: np.full(len(P), .0045), K=12, d0='meta', inercia=.6, capa=p.r.uniform(.4, 1, len(R))); p.cintas(C, .0085, p.r.integers(3, 7, len(C)), .8, p.r.random(len(C)), n=5, m=2, comba=0, luz=.95)          # patilla
+    # melena suelta: nace bajo el recogido, detrás de la oreja, y cae recta con algo de vuelo
+    baja = lambda q: (q[:, 1] < .158) & (q[:, 2] < -.028); xo = 0.
+    def cae(P, f, n): return vec((xo - X(P)) * 5 * suave(.09, .02, Y(P)) + X(P) * 1.0 * suave(.08, .13, Y(P)), -1., -.34 * suave(.10, .03, Y(P)) * suave(-.17, -.12, Z(P)) - .10)
+    casquete(p, cae, 150, .08, .003, baja)
+    for k, c in ((60, .40), (70, .75), (66, 1.)):
+        R = p.raices(k, baja); ax = np.arctan2(np.abs(X(R)), -Z(R)); xo = np.sign(X(R)) * np.interp(np.abs(X(R)), [0, .05, .09], [.0, .068, .118]) + p.r.normal(0, .008, len(R)); s = p.r.random(len(R)); fin = np.where(p.r.random(len(R)) < .5, -.130, -.092) + p.r.normal(0, .022, len(R)) + .02 * suave(.6, 1.3, ax)
+        C = p.crece(R, (Y(R) - fin) * 1.05, cae, lambda P, f: np.full(len(P), .012), K=70, inercia=.80, d0='meta', pega=LIBRE(.10, .15), capa=np.clip(c + p.r.normal(0, .1, len(R)), .15, 1.2), roce=.012); p.mechones(C, .0215, (0, 6), c, s, n=17, sep=.55, junta=.95, comba=.24, afina=.70, onda=.0065 * p.r.uniform(.4, 1.5, len(R)), vueltas=1.5, luz=p.r.uniform(.82, 1.1, len(R)))
+    t, t2, t3 = np.linspace(0, 1, 80), np.linspace(0, 1, 58), np.linspace(0, 1, 44)
+
+    def curva(G, hueco, m=80):
+        G = np.array(G, float); u = np.r_[0, np.cumsum(np.linalg.norm(np.diff(G, axis=0), axis=1))]; C = ndi.gaussian_filter1d(np.stack([np.interp(np.linspace(0, u[-1], m), u, G[:, k]) for k in range(3)], -1), 5, axis=0, mode='nearest')
+        for _ in range(8): C = C + p.c.n(C) * np.clip(hueco - p.c(C), 0, .02)[:, None] * suave(0, .1, np.linspace(0, 1, m))[:, None]; C = ndi.gaussian_filter1d(C, 2, axis=0, mode='nearest')
+        return C
+
+    def firme(f): a = p.n; f(); p.firme.append((a, p.n))
+
+    # trenza de la espalda, de anilla a anilla, y su cola
+    C = curva([T + ej(0, .001, -.012), (0, .150, -.136), (0, .110, -.147), (0, .050, -.155), (0, -.004, -.162)], .034); firme(lambda: _cabos(p, C, np.tile(ej(0, .1, -1), (80, 1)), (.0172 - .0040 * t) * (.70 + .30 * suave(0, .08, t)) * (1 - .30 * suave(.94, 1, t)), 3.6, .125)); p.anilla(T + ej(0, .001, -.008), norma(ej(0, -.42, -.9)), .0190, .019, .8, True); p.anilla(C[-1], C[-1] - C[-6], .0138, .022)
+    for l in (-1, 1):
+        C1 = curva([(l * .074, .112, -.046), (l * .086, .092, -.041), (l * .093, .055, -.026), (l * .096, .0, .004), (l * .094, -.050, .040)], .017, 58); firme(lambda: _cabos(p, C1, norma(np.tile(ej(l, 0, .35), (58, 1))), .0112 * (.55 + .45 * suave(0, .15, t2)) * (1 - .22 * suave(.6, 1, t2)) * (1 - .3 * suave(.93, 1, t2)), 4.2, .085, .25)); p.anilla(C1[-1], C1[-1] - C1[-6], .0100, .017)
+        C2 = curva([(l * .074, .132, -.080), (l * .084, .100, -.090), (l * .089, .060, -.102), (l * .091, .016, -.115)], .030, 44); firme(lambda: _cabos(p, C2, norma(np.tile(ej(l, 0, -.5), (44, 1))), .0070 * (.6 + .4 * suave(0, .15, t3)) * (1 - .3 * suave(.93, 1, t3)), 3.6, .035)); p.anilla(C2[-1], C2[-1] - C2[-6], .0064, .011)
+
+
 def mono(p):
     """Moño alto enroscado."""
     T = ej(0, .262, -.078); _recogido(p, T, .009); a = norma(ej(0, .80, -.60)); X1 = ej(1, 0, 0); Y1 = np.cross(a, X1); O = T + a * .029; r = p.r
@@ -362,8 +412,8 @@ def rizos(p): _rizado(p, .040, .075, ((150, .5, .75), (165, .8, 1.), (110, 1., 1
 def afro(p): _rizado(p, .060, .074, ((190, .45, .7), (210, .75, .95), (190, 1., 1.15)), .0040, 2.0, .05, .019, True)
 
 
-ESTILOS = {'corto': corto, 'revuelto': revuelto, 'raya': raya, 'larga': larga, 'ondas': ondas, 'bob': bob, 'coleta': coleta, 'trenza': trenza, 'mono': mono, 'elfica': elfica, 'rizos': rizos, 'afro': afro}
-LARGO = {'corto': 0.075, 'revuelto': 0.12, 'raya': 0.17, 'bob': 0.34, 'coleta': 0.6, 'trenza': 0.55, 'mono': 0.55, 'elfica': 0.60, 'rizos': 0.11, 'afro': 0.1, 'larga': 0.62, 'ondas': 0.58}      # hasta dónde llega el degradado de raíz a punta
+ESTILOS = {'corto': corto, 'revuelto': revuelto, 'raya': raya, 'larga': larga, 'ondas': ondas, 'bob': bob, 'coleta': coleta, 'trenza': trenza, 'mono': mono, 'elfica': elfica, 'orco': orco, 'rizos': rizos, 'afro': afro}
+LARGO = {'corto': 0.075, 'revuelto': 0.12, 'raya': 0.17, 'bob': 0.34, 'coleta': 0.6, 'trenza': 0.55, 'mono': 0.55, 'elfica': 0.60, 'orco': 0.42, 'rizos': 0.11, 'afro': 0.1, 'larga': 0.62, 'ondas': 0.58}      # hasta dónde llega el degradado de raíz a punta
 RIZADOS = ('rizos', 'afro'); TAPAN = ('larga', 'ondas', 'bob')          # éstos cubren las orejas: el estudio las pliega
 
 
@@ -378,7 +428,7 @@ def formas(P, sep=.00275, res=.115):
 
 # ---------------------------------------------------------------------------- escritura (posiciones y formas en 16 bits)
 def escribir(nombre, sal):
-    A, B = Peinado(LISO if nombre in TAPAN + ('elfica',) else CUERPO, 11), Peinado(ARMADO, 11); A.ref = B.ref = LARGO[nombre]; ESTILOS[nombre](A); ESTILOS[nombre](B); P, Q = np.concatenate(A.P), np.concatenate(B.P); assert P.shape == Q.shape; F, U, O, G, N = (np.concatenate(getattr(A, k)) for k in 'FUOGN'); co, ca = formas(P, *((.0014, .03) if nombre == 'elfica' else ()))
+    A, B = Peinado(LISO if nombre in TAPAN + ('elfica', 'orco') else CUERPO, 11), Peinado(ARMADO, 11); A.ref = B.ref = LARGO[nombre]; ESTILOS[nombre](A); ESTILOS[nombre](B); P, Q = np.concatenate(A.P), np.concatenate(B.P); assert P.shape == Q.shape; F, U, O, G, N = (np.concatenate(getattr(A, k)) for k in 'FUOGN'); co, ca = formas(P, *((.0014, .03) if nombre in ('elfica', 'orco') else ()))
     if nombre == 'elfica': co = co - LISO.n(co) * ((LISO(co) - .0002) * suave(.05, .075, co[:, 2]) * suave(.066, .050, np.abs(co[:, 0])) * suave(.210, .195, co[:, 1]))[:, None]          # tirante en la frente, bajo la corona
     for a_, b_ in A.firme: co[a_:b_] = P[a_:b_]          # las trenzas van por debajo del aro: no se aplastan
     E = .5; q16 = lambda v: np.clip(np.round(v / E * 32767), -32767, 32767).astype('<i2'); q8 = lambda v: np.clip(np.round(v * 127), -127, 127).astype('i1'); b, bv, ac = bytearray(), [], []; cero = ej(0, 0, 0); des = lambda v: np.c_[v, np.zeros(len(v), v.dtype)]; mez = {}
@@ -396,6 +446,15 @@ def escribir(nombre, sal):
     while len(b) % 4: b.append(0)
     j = {'asset': {'version': '2.0', 'generator': 'crear_peinados.py'}, 'extensionsUsed': ['KHR_mesh_quantization'], 'extensionsRequired': ['KHR_mesh_quantization'], 'scene': 0, 'scenes': [{'nodes': [0]}], 'nodes': [{'name': 'Peinado_' + nombre, 'mesh': 0, 'scale': [E, E, E], 'extras': {'textura': 'rizos' if nombre in RIZADOS else 'mechones', 'tapa_orejas': nombre in TAPAN, 'tramo': 1}}],
          'meshes': [{'name': 'Peinado_' + nombre, 'primitives': [{'attributes': at, 'indices': idx, 'targets': tg}], 'weights': [0] * len(tg), 'extras': {'targetNames': [k for k, _ in fo]}}], 'accessors': ac, 'bufferViews': bv, 'buffers': [{'byteLength': len(b)}]}
+    if A.anillas:
+        X, Y_ = (np.concatenate([q[0] for q in k.anillas]) for k in (A, B)); I_, n_ = [], 0; Cc = np.concatenate([np.where(q[3], q[2] + LISO.n(q[2]) * -.03, q[0]) for q in A.anillas])          # bajo un casco, la de arriba se esconde
+        for q in A.anillas: I_.append(q[1] + n_); n_ += len(q[0])
+        I_ = np.concatenate(I_); nn = np.zeros_like(X); f = np.cross(X[I_[:, 1]] - X[I_[:, 0]], X[I_[:, 2]] - X[I_[:, 0]])
+        for c in range(3): np.add.at(nn, I_[:, c], f)
+        t = [('corona', X), ('casco', Cc), ('armado', Y_)]; j['meshes'].append({'name': 'Anillas_' + nombre, 'primitives': [{'attributes': {'POSITION': dato(des(q16(X)), 'VEC3', 5122, True, lim=True, paso=8), 'NORMAL': dato(des(q8(norma(nn))), 'VEC3', 5120, True, paso=4)}, 'indices': dato(I_.astype('<u2').ravel(), 'SCALAR', 5123, dest=34963), 'targets': [{'POSITION': dato(des(q16(V - X)), 'VEC3', 5122, True, lim=True, paso=8)} for _, V in t]}], 'weights': [0] * 3, 'extras': {'targetNames': [k for k, _ in t]}})
+        j['nodes'].append({'name': 'Anillas_' + nombre, 'mesh': 1, 'scale': [E, E, E]}); j['scenes'][0]['nodes'].append(1)
+        while len(b) % 4: b.append(0)
+        j['buffers'][0]['byteLength'] = len(b)
     s = json.dumps(j, separators=(',', ':')).encode(); s += b' ' * (-len(s) % 4); f = os.path.join(sal, nombre + '.glb'); open(f, 'wb').write(struct.pack('<III', 0x46546C67, 2, 28 + len(s) + len(b)) + struct.pack('<II', len(s), 0x4E4F534A) + s + struct.pack('<II', len(b), 0x004E4942) + bytes(b))
     print(f'{nombre:9s} {len(F):6d} triángulos {len(P):6d} vértices {os.path.getsize(f) / 1e6:.2f} MB  alto {P[:, 1].min():.3f}…{P[:, 1].max():.3f}  dentro del cuerpo {(CUERPO(P) < -.002).mean() * 100:.1f} %', flush=True)
 

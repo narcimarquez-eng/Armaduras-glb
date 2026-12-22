@@ -184,7 +184,7 @@ FINA, qv, _, borde_o = subdivide(Fv[oc], NV); _, qt, LIN, _ = subdivide(Ft[oc], 
 UV_O = LIN @ UV; ANTES, BASE = BASE, FINA @ BASE; NV2 = len(BASE); DES = {k: tuple(None if x is None else FINA @ x for x in v) for k, v in DES.items()}
 
 
-def oreja_elfo():
+def oreja_elfo(SALE):
     """Hoja larga y afilada que sale hacia fuera, arriba y atrás. Contorno calcado de la hoja de diseño (de perfil), en metros desde el centro de la concha."""
     D = np.zeros((NV2, 3)); u_ = np.unique(qv)
     CONT = np.array(HOJA_ELFO); PUNTA = CONT[np.argmax(np.hypot(*CONT.T))]; L = np.hypot(*PUNTA); eje_ = PUNTA / L; aP = np.arctan2(eje_[1], eje_[0]); giro = lambda a: (a + np.pi) % (2 * np.pi) - np.pi
@@ -204,7 +204,7 @@ def oreja_elfo():
 # contorno de perfil (atrás, arriba) y cuánto se separa la punta de la cabeza
 CONCHA = (.0005, .0915); SALE = .063
 HOJA_ELFO = [(-.0125, .010), (-.0095, .024), (.002, .037), (.024, .054), (.052, .0745), (.0425, .047), (.0325, .019), (.0225, -.004), (.0125, -.020), (.001, -.0285), (-.011, -.022), (-.0125, -.006)]
-DES['oreja_elfo'] = (oreja_elfo(), None)
+DES['oreja_elfo'] = (oreja_elfo(SALE), None)
 
 
 # Rostro élfico: puntos de la cara (mm; x, y, y cuánto avanza z) llevados a los de la hoja de diseño, de frente y de perfil. Entre ellos, una deformación suave.
@@ -231,6 +231,36 @@ def rostro_elfico():
 
 
 DES['elfico'] = (rostro_elfico(), None); v_ = np.linalg.norm(DES['elfico'][0], axis=1); print('rostro élfico: mueve hasta', round(v_[np.unique(Fv)].max() * 1e3, 1), 'mm')
+
+# Rostro de orco, calcado igual de su hoja (referencias/orco): aquí cada punto dice a qué profundidad z va (mm)
+#        de (x, y)      a (x, y, z)
+ORCO = [((0, 155), (0, 157, 124)), ((0, 140), (0, 139, 131)), ((0, 122), (0, 123, 127)), ((0, 100), (0, 107, 134)), ((0, 80), (0, 93, 142)), ((0, 71), (0, 81, 137)), ((0, 64), (0, 74, 126)), ((0, 55), (0, 62, 128)), ((0, 48), (0, 53, 131)),
+        ((0, 40), (0, 46, 131)), ((0, 28), (0, 31, 132)), ((0, 21), (0, 23, 124)), ((0, 8), (0, 5, 127)), ((0, -12), (0, -14, 113)),
+        ((13, 134), (12, 129, '+7')), ((38, 139), (40, 136, '+8')), ((60, 134), (66, 134, '+5')), ((19.5, 120), (20, 118.5, '+0')), ((55, 120), (54, 121.5, '+0')), ((39, 127), (38, 125.5, '+1')), ((39, 115.5), (38, 116, '+0')),
+        ((21, 74), (25, 90, '-3')), ((15, 84), (20, 100, '-3')), ((10, 69), (13, 82, '-5')), ((10, 110), (13, 112, '+2')), ((30, 90), (31, 100, '+0')), ((40, 62), (55, 64, '+5')), ((22, 62), (30, 68, '+3')), ((31, 37.5), (48, 37, '-5')),
+        ((15, 47), (24, 52, '-2')), ((15, 39.5), (24, 44.5, '+1')), ((15, 28), (25, 30, '+4')), ((20, 20), (28, 20, '+3')), ((31, 64), (42, 69, '-1')), ((20, 0), (24, -4, '+3')), ((35, 8), (40, 1, '+3')), ((50, 20), (57, 13, '+2')), ((64, 38), (75, 34, '+0')),
+        ((70, 70), (79, 70, '+0')), ((71, 100), (80, 103, '+1')), ((74, 125), (79, 126, '+1')), ((72, 150), (72, 150, '+1')), ((40, 155), (40, 157, '+3'))]
+
+CUELLO_ORCO = .26
+
+
+def rostro_orco():
+    from scipy.interpolate import RBFInterpolator
+    B = BASE; ca = np.unique(Fv[~oc]); A, D = [], []
+    for (x, y), (x2, y2, z2) in ORCO:
+        q = B[ca]; k = ca[np.argsort(np.hypot(q[:, 0] - x / 1e3, q[:, 1] - y / 1e3) + np.where(q[:, 2] < .03, 1, 0) - q[:, 2] * .08)[0]]; dz = float(z2) if isinstance(z2, str) else z2 - B[k, 2] * 1e3
+        for l in ((1, -1) if x else (1,)): p_ = B[k] * (np.sign(B[k, 0] or 1) * l, 1, 1) if x else B[k] * (0, 1, 1); A.append(p_); D.append((x2 * l / 1e3 - p_[0], y2 / 1e3 - p_[1], dz / 1e3))
+    for l in (1, -1):
+        for q in ((.088, .07, -.005), (.060, -.045, .02), (.090, .13, -.005), (.06, .2, .05), (.03, .2, .09)): A.append(np.array(q) * (l, 1, 1)); D.append((0, 0, 0))
+        A.append(np.array((.078, .035, .005)) * (l, 1, 1)); D.append((.003 * l, -.003, 0))
+    f = RBFInterpolator(np.array(A) * 1e3, np.array(D) * 1e3, kernel='thin_plate_spline', smoothing=1.)(B * 1e3) / 1e3
+    f[:, 0] = np.where(np.abs(B[:, 0]) < 1e-4, 0, f[:, 0]); oreja = np.zeros(NV2, bool); oreja[np.unique(qv)] = True; f *= (suave(-.004, .030, B[:, 2]) * suave(.182, .158, B[:, 1]) * suave(-.050, -.022, B[:, 1]) * ~oreja)[:, None]
+    # cuello de toro: el arranque del cuello se ensancha con él (cuello del cuerpo de orco)
+    q = B[:, [0, 2]] - (0, .018); w = suave(.058, .004, B[:, 1]) * suave(.080, .035, B[:, 2]) * ~oreja; f[:, [0, 2]] = f[:, [0, 2]] * (1 - w)[:, None] + (q * CUELLO_ORCO * w[:, None])
+    return f + (oreja_elfo(.022) - DES['oreja_elfo'][0])          # la oreja de punta, más recogida que la de los elfos
+
+
+DES['orco'] = (rostro_orco(), None); v_ = np.linalg.norm(DES['orco'][0], axis=1); print('rostro de orco: mueve hasta', round(v_[np.unique(Fv[~oc])].max() * 1e3, 1), 'mm')
 
 MALLAS = {'Cabeza': montar(Fv[~oc], Ft[~oc], UV), 'Orejas': montar(qv, qt, UV_O)}
 pv = np.concatenate([G[f'helper-{s}-eyelashes-{k}'] for s in 'lr' for k in (1, 2)]); UP = T0.copy()          # pestañas: u a lo largo del párpado, v de la raíz (0) a la punta (1)
@@ -270,6 +300,29 @@ class Glb:
         s.a.append(a); return len(s.a) - 1
 
 
+def tubo(C, R, n=12, cierra=True):
+    """Tubo de radio R alrededor de la curva C; triángulos y uv."""
+    C = np.asarray(C, float); t = np.gradient(C, axis=0); t /= np.linalg.norm(t, axis=1)[:, None]; a = np.cross(t, [.13, .2, 1.]); a /= np.linalg.norm(a, axis=1)[:, None]; b = np.cross(t, a); an = np.linspace(0, 2 * np.pi, n + 1)
+    P = C[:, None] + (a[:, None] * np.cos(an)[None, :, None] + b[:, None] * np.sin(an)[None, :, None]) * np.asarray(R)[:, None, None]; m = len(C); k = np.arange((m - 1) * (n + 1)).reshape(m - 1, n + 1)[:, :-1].ravel(); T = np.concatenate([np.stack([k, k + 1, k + n + 2], -1), np.stack([k, k + n + 2, k + n + 1], -1)])
+    U = np.stack(np.meshgrid(np.linspace(0, 1, n + 1), np.linspace(0, 1, m)), -1).reshape(-1, 2); P = P.reshape(-1, 3); v = P[T[0]]; nn = np.cross(v[1] - v[0], v[2] - v[0]); T = T if nn @ (v.mean(0) - C[:2].mean(0)) > 0 else T[:, ::-1]; return P, U, T
+
+
+EXTRAS = {}; BO = BASE + DES['orco'][0]; piel_ = np.unique(Fv[~oc]); lob = np.unique(qv); q_ = BASE + DES['oreja_elfo'][0] + DES['orco'][0]
+def anade(nombre, piezas):
+    """piezas: (vértices en la cabeza de orco, uv, triángulos, vértice de la piel que los lleva)"""
+    P, U, T, A_ = [], [], [], []; n = 0
+    for p, u, t, a in piezas: P.append(p); U.append(u); T.append(t + n); A_.append(np.full(len(p), a)); n += len(p)
+    EXTRAS[nombre] = (np.concatenate(P), np.concatenate(U), np.concatenate(T), np.concatenate(A_))
+col, aros = [], []
+for l in (1, -1):
+    t = np.linspace(0, 1, 16)
+    delante = lambda x, y: np.array([(lambda d: BO[piel_][d < .0045][:, 2].max() if (d < .0045).any() else BO[piel_][np.argmin(d), 2])(np.hypot(BO[piel_, 0] - a, BO[piel_, 1] - b)) for a, b in zip(x, y)])
+    for (x0, xm, x1), (y0, y1), gordo, sale in (((.0405, .0480, .0450), (.0370, .0710), .0064, .0030), ((.0285, .0290, .0280), (.0430, .0530), .0033, .0016)):          # el grande y el pequeño de al lado
+        X_ = l * ((1 - t)**2 * x0 + 2 * t * (1 - t) * xm + t**2 * x1); Y_ = y0 + (y1 - y0) * t; Z_ = ndi.gaussian_filter1d(delante(X_, Y_), 2, mode='nearest') - gordo * 1.25 + (sale + gordo * .85) * suave(0, .32, t); b0 = np.array((X_[0], Y_[0], Z_[0])); k = piel_[np.argmin(np.linalg.norm(BO[piel_] - b0, axis=1))]
+        C_ = np.concatenate([[b0 - (0, .003, .006)], np.stack([X_, Y_, Z_], -1)]); R_ = gordo * np.r_[.8, (1 - t**1.9) * (.88 + .12 * np.sin(t * np.pi)) + .0002 / gordo]; col.append((*tubo(C_, R_), k))
+    k = lob[np.argmin(np.where(q_[lob, 0] * l > 0, np.linalg.norm(q_[lob] - np.array([l * .098, .073, -.006]), axis=1), 9))]; c = q_[k] + (l * .0035, -.0045, -.002); a = np.linspace(0, 2 * np.pi, 37); aros.append((*tubo(c + np.stack([l * .002 * np.sin(a), .0105 * np.cos(a), .0105 * np.sin(a)], -1), np.full(37, .0014), 8), k)); print('aro en', q_[k].round(4))
+anade('Colmillos', col); anade('Aros', aros)
+
 g = Glb(); mallas, nodos = [], []; N = np.zeros((NV, 3)); q = np.concatenate([Fv[:, [0, 1, 2]], Fv[:, [0, 2, 3]]]); n = np.cross(BASE[q[:, 1]] - BASE[q[:, 0]], BASE[q[:, 2]] - BASE[q[:, 0]])
 for c in range(3): np.add.at(N, q[:, c], n)
 N[np.unique(pv[..., 0])] = (0, 0, 1); N = FINA @ N; N /= np.maximum(np.linalg.norm(N, axis=1), 1e-12)[:, None]
@@ -277,7 +330,13 @@ for k, (i, u, t) in MALLAS.items():
     p = {'attributes': {'POSITION': g.dato(BASE[i].astype(np.float32), 'VEC3', 5126, 34962, True), 'NORMAL': g.dato(N[i].astype(np.float32), 'VEC3', 5126, 34962), 'TEXCOORD_0': g.dato(u.astype(np.float32), 'VEC2', 5126, 34962)},
          'indices': g.dato(t.astype(np.uint16).ravel(), 'SCALAR', 5123, 34963), 'material': 0, 'targets': [{'POSITION': g.disperso(d[i])} for d in FORMAS.values()]}
     mallas.append({'name': k, 'primitives': [p], 'weights': [0.0] * len(FORMAS), 'extras': {'targetNames': list(FORMAS)}}); nodos.append({'name': k, 'mesh': len(mallas) - 1})
-j = {'asset': {'version': '2.0', 'generator': 'crear_cabeza.py', 'copyright': 'CC0 - MakeHuman (Data Collection AB, Joel Palmius, Jonas Hauquier)'}, 'scene': 0, 'scenes': [{'nodes': [3]}], 'nodes': nodos + [{'name': 'Head', 'children': [0, 1, 2], 'extras': {'ojos': ojos}}],
+for k, (P, U, T, a) in EXTRAS.items():
+    lleva = {n: d[a] for n, d in FORMAS.items()}; base = P - lleva['orco+'] - (lleva['oreja_elfo+'] if k == 'Aros' else 0); nn = np.zeros_like(P); q = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]])
+    for c in range(3): np.add.at(nn, T[:, c], q)
+    p = {'attributes': {'POSITION': g.dato(base.astype(np.float32), 'VEC3', 5126, 34962, True), 'NORMAL': g.dato((nn / np.maximum(np.linalg.norm(nn, axis=1), 1e-12)[:, None]).astype(np.float32), 'VEC3', 5126, 34962), 'TEXCOORD_0': g.dato(U.astype(np.float32), 'VEC2', 5126, 34962)},
+         'indices': g.dato(T.astype(np.uint16).ravel(), 'SCALAR', 5123, 34963), 'material': 0, 'targets': [{'POSITION': g.disperso(d)} for d in lleva.values()]}
+    mallas.append({'name': k, 'primitives': [p], 'weights': [0.0] * len(FORMAS), 'extras': {'targetNames': list(FORMAS)}}); nodos.append({'name': k, 'mesh': len(mallas) - 1})
+j = {'asset': {'version': '2.0', 'generator': 'crear_cabeza.py', 'copyright': 'CC0 - MakeHuman (Data Collection AB, Joel Palmius, Jonas Hauquier)'}, 'scene': 0, 'scenes': [{'nodes': [len(nodos)]}], 'nodes': nodos + [{'name': 'Head', 'children': list(range(len(nodos))), 'extras': {'ojos': ojos}}],
      'meshes': mallas, 'materials': [{'name': 'Piel', 'pbrMetallicRoughness': {'baseColorFactor': [.85, .62, .51, 1], 'metallicFactor': 0, 'roughnessFactor': .6}}], 'accessors': g.a, 'bufferViews': g.v, 'buffers': [{'byteLength': len(g.b)}]}
 J = json.dumps(j, separators=(',', ':')).encode(); J += b' ' * (-len(J) % 4); g.b += b'\0' * (-len(g.b) % 4)
 open(SAL, 'wb').write(struct.pack('<III', 0x46546C67, 2, 28 + len(J) + len(g.b)) + struct.pack('<II', len(J), 0x4E4F534A) + J + struct.pack('<II', len(g.b), 0x004E4942) + bytes(g.b))
