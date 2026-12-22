@@ -208,7 +208,7 @@ class Taller:
         return rellenar(np.where(ndi.distance_transform_edt(m) < 9, z, y), m)
 
     def lamina(s, k, m, y, uv, paso, voltear=False, recorta=None, canto=0, espejo=False):
-        """Malla de la máscara m (rejilla de `paso` px con el contorno ajustado) sobre el fondo y(fila, col). canto = grosor visible."""
+        """Malla de la máscara m (rejilla de `paso` px con el contorno ajustado) sobre el fondo y(fila, col). canto = grosor visible; negativo: el fondo es plano, a esa altura (placas de dos caras, que se juntan ahí)."""
         AL, AN = s.AL, s.AN
         sd = ndi.gaussian_filter(ndi.distance_transform_edt(m) - ndi.distance_transform_edt(~m), 0.9)
         f, c = np.mgrid[0:AL:paso, 0:AN:paso].astype(float); mc = lambda A, f, c: ndi.map_coordinates(A, [f, c], order=1)
@@ -238,6 +238,7 @@ class Taller:
             if s.puentes:                          # recto hacia el fondo y con el filo de atrás liso, sin copiar los dientes del relieve
                 w_ = ndi.gaussian_filter(m.astype(float), 12); lisa = ndi.gaussian_filter(np.where(m, y, 0), 12) / np.maximum(w_, 1e-3)
                 fondo = s.a3d(k, c, f, mc(np.where(w_ > .05, lisa, y), f, c) - canto).reshape(-1, 3)[us][vs]
+            if canto < 0: fondo = s.a3d(k, c, f, np.full_like(Y, canto)).reshape(-1, 3)[us][vs]
             P = np.concatenate([P, fondo]); U = np.concatenate([U, U[vs]])
             q = np.concatenate([q, np.stack([b[:, 1], b[:, 0], nu[b[:, 0]], nu[b[:, 1]]], -1)])
         if espejo: P = P * np.array([-1, 1, 1]); q = q[:, ::-1]

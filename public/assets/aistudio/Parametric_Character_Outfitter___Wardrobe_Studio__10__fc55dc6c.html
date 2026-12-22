@@ -37544,7 +37544,7 @@
       const vo = STATE.fit && STATE.fit.villagerOutfit; if (vo && /cap|beanie|hat|beret|kerchief/.test(vo.head || '')) return 'casco';
       return llevaCapucha() ? 'casco' : petoCorona() ? 'corona' : '';
     }
-    const mallasPeto = () => { const s = new Set(); (slotArmorMeshes.torso || []).concat(armorSockets.torso || []).forEach(g => g && g.traverse(o => { if (o.isMesh && o.visible && o.geometry.attributes.position) s.add(o); })); return [...s]; };
+    const mallasPeto = () => { const s = new Set(); (slotArmorMeshes.torso || []).concat(armorSockets.torso || []).forEach(g => g && g.traverse(o => { if (o.isMesh && o.visible && o.geometry.attributes.position && !/^Carcaj/.test(o.name)) s.add(o); })); return [...s]; };
     // Contorno del peto visto desde la cabeza: por cada dirección, hasta dónde sube y cuánto sobresale a cada altura
     function contornoPeto() {
       const H = armorSockets.hair; if (!H) return null;
@@ -41237,15 +41237,25 @@
         const dv = new DataView(glb), nj = dv.getUint32(12, true), json = JSON.parse(new TextDecoder().decode(new Uint8Array(glb, 20, nj)));
         const bin = new Uint8Array(glb, 28 + nj, dv.getUint32(20 + nj, true)), vistas = json.bufferViews.map(b => bin.subarray(b.byteOffset || 0, (b.byteOffset || 0) + b.byteLength));
         const conAlfa = new Set(); (json.materials || []).forEach(m => { const t = m.pbrMetallicRoughness && m.pbrMetallicRoughness.baseColorTexture; if (t && m.alphaMode && m.alphaMode !== 'OPAQUE') conAlfa.add(json.textures[t.index].source); });
-        for (const [i, im] of (json.images || []).entries()) {
-          if (im.bufferView === undefined || im.mimeType !== 'image/png' || conAlfa.has(i)) continue;
-          const v = vistas[im.bufferView], bmp = await createImageBitmap(new Blob([v], { type: 'image/png' }), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
-          const cv = document.createElement('canvas'); cv.width = bmp.width; cv.height = bmp.height; const cx = cv.getContext('2d'); cx.drawImage(bmp, 0, 0); bmp.close();
-          const px = cx.getImageData(0, 0, cv.width, cv.height).data; let opaca = true; for (let p = 3; p < px.length; p += 4) if (px[p] < 255) { opaca = false; break; }
-          if (!opaca) continue;
-          const b = await new Promise(q => cv.toBlob(q, 'image/jpeg', calidad)); if (!b || b.size >= v.byteLength) continue;
-          vistas[im.bufferView] = new Uint8Array(await b.arrayBuffer()); im.mimeType = 'image/jpeg';
-        }
+        const lista = (json.images || []).filter((im, i) => im.bufferView !== undefined && im.mimeType === 'image/png' && !conAlfa.has(i));
+        const pasa = async (png, calidad, lienzo, aBlob) => {      // null si la imagen usa transparencia
+          const bmp = await createImageBitmap(png, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), cv = lienzo(bmp.width, bmp.height), cx = cv.getContext('2d', { willReadFrequently: true });
+          cx.drawImage(bmp, 0, 0); bmp.close();
+          const px = cx.getImageData(0, 0, cv.width, cv.height).data; for (let p = 3; p < px.length; p += 4) if (px[p] < 255) return null;
+          return aBlob(cv, calidad);
+        };
+        const pon = async (im, b) => { if (b && b.size < vistas[im.bufferView].byteLength) { vistas[im.bufferView] = new Uint8Array(await b.arrayBuffer()); im.mimeType = 'image/jpeg'; } };
+        const blob = im => new Blob([vistas[im.bufferView]], { type: 'image/png' });
+        let sig = 0; const hilos = [], url = typeof OffscreenCanvas === 'undefined' ? '' : URL.createObjectURL(new Blob([`const pasa = ${pasa}; onmessage = async e => { try { postMessage({ b: await pasa(e.data, ${calidad}, (w, h) => new OffscreenCanvas(w, h), (c, q) => c.convertToBlob({ type: 'image/jpeg', quality: q })) }); } catch (x) { postMessage({ mal: 1 }); } }`]));
+        const aMano = async im => pon(im, await pasa(blob(im), calidad, (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h }), (c, q) => new Promise(ok => c.toBlob(ok, 'image/jpeg', q))));
+        await Promise.all(Array.from({ length: Math.min(lista.length, url ? Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1)) : 1) }, async () => {
+          let w = null; if (url) try { w = new Worker(url); hilos.push(w); } catch (e) { }
+          while (sig < lista.length) {
+            const im = lista[sig++], r = w ? await new Promise(ok => { w.onmessage = e => ok(e.data); w.onerror = () => ok({ mal: 1 }); w.postMessage(blob(im)); }) : { mal: 1 };
+            if (r.mal) { w = null; await aMano(im); } else await pon(im, r.b);
+          }
+        }));
+        hilos.forEach(w => w.terminate()); if (url) URL.revokeObjectURL(url);
         let total = 0; vistas.forEach((v, i) => { json.bufferViews[i].byteOffset = total; json.bufferViews[i].byteLength = v.byteLength; total += Math.ceil(v.byteLength / 4) * 4; });
         json.buffers[0].byteLength = total; let s = JSON.stringify(json); let jb = new TextEncoder().encode(s); while (jb.length % 4) { s += ' '; jb = new TextEncoder().encode(s); }
         const out = new ArrayBuffer(28 + jb.length + total), od = new DataView(out), u8 = new Uint8Array(out);

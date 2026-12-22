@@ -66,7 +66,7 @@ def aleta(nombre, v, c0, f0, p, A, B, e, tris, grupo='', grueso=1.0, comba=0.0):
     p, A, B = (np.asarray(q, float) for q in (p, A, B)); A = A / np.linalg.norm(A); B = B - A * (A @ B); B /= np.linalg.norm(B); n = np.cross(A, B)
     for s in (1, -1):
         def f(c, q, h, s=s): a, b = (c - c0) * e, (f0 - q) * e; return p + A * a[..., None] + B * b[..., None] + n * (s * np.asarray(h) * e * grueso + comba * (a * a + b * b))[..., None]
-        T.mapas[v] = f; T.anadir(f'{nombre}{s}', lambda q: T.lamina(v, M[v], H[v], T.uv(v), q, canto=1.5), tris); T.piezas[-1]['grupo'] = grupo
+        T.mapas[v] = f; T.anadir(f'{nombre}{s}', lambda q: T.lamina(v, M[v], H[v], T.uv(v), q, canto=-.1), tris); T.piezas[-1]['grupo'] = grupo
 
 
 def al_hueso(n): A = hueso(n); T.exportar({n: (A, False, '', np.linalg.inv(A))}, REF if n == 'Torso' else None)
@@ -78,7 +78,7 @@ if CUAL == 'peto':
     T.colocar('f', 8, 8, 1.03, (6, 0, 954, 1010)); T.colocar('b', 1010, 8, 1.03, (6, 0, 954, 1010)); T.colocar('g', 8, 1100, 1.80, (0, 0, 1100, 460)); TEL = r4(8, 1950, 900, 90); tela(TEL, NEGRO)
     T.mapas['f'] = lambda c, f, h: polar(ang(c), r(ang(c), Y0 - f * u) + h * u, Y0 - f * u, C0); T.mapas['b'] = lambda c, f, h: polar(180 + ang(c), r(180 + ang(c), Y0 - f * u) - .0025 * suave(82, 90, np.abs(ang(c))) + h * u, Y0 - f * u, C0)
     cara('f', 'f', M['f'], 5200, canto=6); cara('b', 'b', M['b'], 4400, canto=6)
-    s_ = np.array([0, .34, .52, .76, 1]); PF = np.array([[.083, 1.762], [.089, 1.736], [.114, 1.724], [.150, 1.696], [.176, 1.655]]); PL = np.array([[.080, 1.792], [.088, 1.752], [.114, 1.744], [.146, 1.730], [.184, 1.700]]); PB = np.array([[.080, 1.800], [.086, 1.754], [.112, 1.740], [.148, 1.718], [.178, 1.674]])      # (radio, altura) de arriba abajo: delante, al lado y detrás
+    s_ = np.array([0, .34, .52, .76, 1]); PF = np.array([[.083, 1.762], [.089, 1.736], [.114, 1.724], [.150, 1.696], [.176, 1.655]]); PL = np.array([[.080, 1.774], [.088, 1.750], [.114, 1.744], [.146, 1.730], [.184, 1.700]]); PB = np.array([[.080, 1.774], [.086, 1.750], [.112, 1.740], [.148, 1.718], [.178, 1.674]])      # (radio, altura) de arriba abajo: delante, al lado y detrás
     F_, L_, B_ = (Pch(s_, q) for q in (PF, PL, PB))
     def gola(c, f, h):
         th = (c - 550) / 550 * 180.8; w = np.cos(rad(th)); a, b = np.clip(w, 0, 1)**1.6, np.clip(-w, 0, 1)**1.6; l = 1 - a - b; s = np.clip(f / 460., 0, 1); q = lambda s: F_(s) * a[..., None] + B_(s) * b[..., None] + L_(s) * l[..., None]
@@ -127,7 +127,7 @@ elif CUAL == 'cinturon':
     def chapa(g, x0, y0, ex, ey, sep, vuelo=0.0, plano=0.0):
         def f(c, q, h): x = (c - x0) * ex; y = y0 - q * ey; R = r(g, 1.23); th = g + np.degrees(x / (R + sep)); return polar(th, r(g + (th - g) * (1 - plano), np.clip(y, 1.17, 1.29)) + sep + vuelo * np.maximum(1.20 - y, 0) + h * u, y, C0)
         return f
-    T.mapas['s'] = chapa(90, 260, 1.297, .00052, .00036, .010); T.mapas['z'] = chapa(180, 250, 1.222, .00048, .00046, .006, .34)
+    T.mapas['s'] = chapa(90, 260, 1.297, .00052, .00036, .017); T.mapas['z'] = chapa(180, 250, 1.222, .00048, .00046, .006, .34)
     for s in (False, True): cara(f's{s}', 's', M['s'], 900, canto=9, espejo=s)
     cara('z', 'z', M['z'], 1500, canto=9); T.mapas['j'] = lambda c, q, h: chapa(0, 0, 1.190, .00046, .00050, .006, .42)(200 - c + 40, q, h)
     for s in (False, True): cara(f'j{s}', 'j', M['j'], 700, canto=8, espejo=s)
@@ -139,7 +139,7 @@ elif CUAL == 'falda':                              # ---------------------------
     T.unidad = u = .0005; B = dict(N['falda']); cad, C0 = cuerpo(B, True, 1.2), B['centro']; v2 = lambda v: 1.236 - (v - 441) * .0022
     def r(th, y, s, k=.115): b = np.maximum(1.205 - y, 0); return np.maximum(cad(th, np.maximum(y, .82)), .10) + s + k * b**1.12
     T.colocar('d', 8, 8, 1.35, (8, 0, 392, 860)); T.colocar('b', 540, 8, 1.35, (4, 0, 326, 860)); T.colocar('q', 8, 1190, .84, (0, 0, 1180, 420)); T.colocar('p', 1000, 8, 1.75, (4, 0, 556, 470)); T.colocar('t', 1000, 850, 1.75, (4, 0, 556, 480))
-    T.mapas['q'] = lambda c, f, h: polar((c - 590) / 590 * 180.5, r((c - 590) / 590 * 180.5, 1.222 - f * .00072, .005, .115) + .006 * suave(.05, .25, f * .00072) * np.sin(rad((c - 590) / 590 * 180 * 9)) + h * u, 1.222 - f * .00072, C0); cara('q', 'q', M['q'] & (np.arange(AN)[None] > 594), 1500, canto=4, grupo='_esc')      # media faldilla en cada muslo: así no se monta sobre las escarcelas
+    T.mapas['q'] = lambda c, f, h: polar((c - 590) / 590 * 180.5, r((c - 590) / 590 * 180.5, 1.222 - f * .00072, .005, .115) + .006 * suave(.05, .25, f * .00072) * np.sin(rad((c - 590) / 590 * 180 * 9)) + h * u, 1.222 - f * .00072, C0); cara('q', 'q', M['q'] & (np.abs(np.arange(AN)[None] - 879) < 227), 1500, canto=4, grupo='_esc')      # media faldilla en cada muslo, abierta donde caen los paños
     def pano(g, cx, v0, ex, ey, sep, k):
         def f(c, q, h): y = v2(v0) + .03 - q * ey; x = (c - cx) * ex; R = r(g, y, sep, k); return polar(g + np.degrees(x / R), R + .004 * np.sin(x * 60) * suave(1.1, .7, y) + h * u, y, C0)
         return f
@@ -200,14 +200,14 @@ elif CUAL == 'arco':                               # ---------------------------
     rect_de(CUE, trenza)
     for g, sg in (('_up', 1), ('_lo', -1)):
         for s in (1, -1):
-            T.mapas['a'] = lambda c, f, h, s=s, sg=sg: np.stack([s * (h * e * 1.25 + .0015), (30 + c / 4 - 108) * ES, sg * (499.5 - 112 - f / 4) * ES], -1)
-            cara(f'pala{g}{s}', 'a', M['a'], 6500, canto=3.4, grupo=g)
+            T.mapas['a'] = lambda c, f, h, s=s, sg=sg: np.stack([s * h * e * 1.5, (30 + c / 4 - 108) * ES, sg * (499.5 - 112 - f / 4) * ES], -1)
+            cara(f'pala{g}{s}', 'a', M['a'], 6500, canto=-.1, grupo=g)
     eje = lambda z: (0, .006 - .9 * z * z, z)
     tira('puno', cordon([eje(z) for z in np.linspace(-.070, .070, 11)], [.0165, .0172, .0180, .0186, .0190, .0190, .0190, .0186, .0180, .0172, .0165]), (11, 15), (121, 65), CUE)
     for s in (1, -1): tira(f'collar{s}', cordon([eje(s * z) for z in (.066, .070, .076, .082, .096, .108, .120, .126)], [.017, .0235, .0245, .020, .0185, .019, .021, .012]), (8, 17), (61, 65), MET)
     T.nombres.update({'': 'Arco_Centro', '_up': 'Arco_Arriba', '_lo': 'Arco_Abajo'}); A = N['agarre']['espada']; mano, loc = C4 @ np.array(A['mano']) @ C4.T, C4 @ np.array(A['local']) @ C4.T
     huesos = {'ArcoCentro': '', 'ArcoArriba': '_up', 'ArcoAbajo': '_lo'}; T.padres.update({n: ('hand_L' + g, espejo(mano)) for n, g in huesos.items()})
-    T.montar('Arco', igual, distancia_ao=.03, px=u * 2); T.pintar(tinta=TINTAS); T.exportar({n: (espejo(loc), False, g, None) for n, g in huesos.items()})
+    T.montar('Arco', igual, distancia_ao=.03, px=u); T.pintar(tinta=TINTAS); T.exportar({n: (espejo(loc), False, g, None) for n, g in huesos.items()})
 
 elif CUAL == 'carcaj':                             # ------------------------------ a la espalda, con la boca hacia el hombro derecho
     T.unidad = u = .00046; tr, C0 = cuerpo(N['tronco'], liso_=1.4), N['tronco']['centro']; T.colocar('v', 8, 8, 1.42, (4, 0, 396, 1360)); T.colocar('p', 600, 8, 1.8, (0, 0, 160, 330)); CUE, MET, MAD = r4(900, 8, 600, 900), r4(900, 930, 600, 120), r4(900, 1080, 600, 80); cuero(CUE, .8); metal(MET); cuero(MAD, 1.2)

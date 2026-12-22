@@ -7,7 +7,7 @@ import numpy as np
 from scipy import ndimage as ndi
 
 from calco import AZUL, NEGRO, PARDO, Calco
-from dibujo import ORO
+from dibujo import ORO, dentro
 from hoja_placas import suave
 
 
@@ -34,6 +34,12 @@ def acolchado(d, m, paso=62, nivel=0.0):
     d.h += np.where(z, 5 * p, 0); d.col = np.where(z[..., None], d.col * (.50 + .62 * p)[..., None], d.col)
 
 
+def canto(d, m, w=4):
+    """El borde de lo que se ve por los dos lados va dorado, sin la línea de tinta (en el canto saldría una franja negra)."""
+    q = (dentro(m) < w) & (np.asarray(m) > .5); d.oro[q] = 1; d.col[q] = ORO * .85; q = (ndi.distance_transform_edt(np.asarray(m) < .5) < 6) & (np.asarray(m) < .5); d.oro[q] = 1; d.col[q] = ORO * .85
+    z = np.asarray(m) > .5; d.h = np.where(z, 1.5 + np.clip(d.h - np.percentile(d.h[z], 3), 0, None) * np.sqrt(np.clip(dentro(m) / 9, 0, 1)), 0)      # todo por encima de cero: las dos caras no se cruzan
+
+
 def filete(d, P, w=5.0, donde=None, alto=4.0): d.trazo(P, w, alto, donde)
 def ambos(cx, P): return [[(cx + q * x, y) for x, y in P] for q in (1, -1)]
 
@@ -57,7 +63,7 @@ def ala_hombro():
     """Ala de la hombrera izquierda, calcada del frente de la hoja."""
     K = 5.0; x0, y0 = 472, 128; d = Calco(int(122 * K), int(148 * K)); f = lambda P: [((x - x0) * K, (v - y0) * K) for x, v in P]
     m = d.poli(f(curva([(476, 237), (492, 233), (500, 222), (512, 205), (534, 187), (556, 168), (570, 150), (580, 133)], [(580, 133), (581, 152), (575, 172)], [(575, 172), (587, 167), (584, 184), (572, 202)], [(572, 202), (582, 200), (574, 216), (560, 226)], [(560, 226), (566, 229), (552, 240), (534, 247), (514, 246)], [(514, 246), (509, 258), (497, 273)], [(497, 273), (486, 262), (479, 250), (476, 237)])))
-    d.calco(m, (x0, y0), (0, 0), K, bisel=9, caida=6, oro=4, solo=('oro', 'gema')); z = m > .5; d.ribete(m, 8, 4); o = z & (d.gema < .5); d.oro[o] = 1; e = np.array(ORO) * (.55 + .45 * np.clip(d.col[o].mean(-1, keepdims=True) / .55, 0, 1)); d.col[o] = np.where((np.abs(d.col[o] - d.base[o]).sum(-1, keepdims=True) < .02), e, d.col[o]); return d, z
+    d.calco(m, (x0, y0), (0, 0), K, bisel=9, caida=6, oro=4, solo=('oro', 'gema')); z = m > .5; d.ribete(m, 8, 4); canto(d, z); o = z & (d.gema < .5); d.oro[o] = 1; e = np.array(ORO) * (.55 + .45 * np.clip(d.col[o].mean(-1, keepdims=True) / .55, 0, 1)); d.col[o] = np.where((np.abs(d.col[o] - d.base[o]).sum(-1, keepdims=True) < .02), e, d.col[o]); return d, z
 
 
 def brazal():
@@ -191,13 +197,13 @@ def tiara():
 def arco():
     """Pala con sus alas («a»), calcada; la otra es su reflejo. Origen: centro del puño en (108, 499.5) de la hoja."""
     K = 4.0; d = Calco(740, 1330); f = lambda P: [((x - 30) * K, (y - 112) * K) for x, y in P]; from calco import hoja; W = hoja(); q = W['al'][112:445, 30:215].copy(); q[:, 153:] &= (np.arange(112, 445)[:, None] < 250) & (np.arange(112, 445)[:, None] > 0); q = ndi.binary_opening(np.pad(q, 2), iterations=2)[2:-2, 2:-2] | (q & ndi.binary_dilation(ndi.binary_opening(q, iterations=2), iterations=2)); lab, n = ndi.label(q); q = lab == 1 + int(np.argmax(ndi.sum(q, lab, range(1, n + 1))))
-    a = ndi.map_coordinates(ndi.gaussian_filter(q * 1.0, 1.0), [(d.F + .5) / K - .5, (d.C + .5) / K - .5], order=3) > .5; d.calco(a * 1.0, (30, 112), (0, 0), K, bisel=16, caida=14, oro=5, cambia={3: 1, 4: 1, 5: 1}); d.ribete(a * 1.0, 7, 4); return dict(a=d), dict(a=a)
+    a = ndi.map_coordinates(ndi.gaussian_filter(q * 1.0, 1.0), [(d.F + .5) / K - .5, (d.C + .5) / K - .5], order=3) > .5; d.calco(a * 1.0, (30, 112), (0, 0), K, bisel=16, caida=14, oro=5, cambia={3: 1, 4: 1, 5: 1}); d.ribete(a * 1.0, 7, 4); canto(d, a); return dict(a=d), dict(a=a)
 
 
 def carcaj():
     """Vaina («v») y emplumado de las flechas («p»)."""
     K = 4.4; X = 180; d = Calco(400, 1360); f = lambda T: [((x - 630) * K + 14, (y - 374) * K + 6) for x, y in T]
-    m = d.poli(f(curva([(630, 376), (645, 384), (660, 402), (670, 420)], [(670, 420), (682, 412), (695, 407), (710, 408)], [(710, 408), (706, 440), (700, 520), (692, 620)], [(692, 620), (692, 640), (690, 677)], [(690, 677), (668, 665), (645, 646), (638, 628)], [(638, 628), (644, 590), (643, 500), (640, 445), (634, 410), (630, 376)]))); d.calco(m, (630, 374), (14, 6), K, bisel=12, caida=7); d.ribete(m, 9, 4)
+    m = d.poli(f(curva([(630, 376), (645, 384), (660, 402), (670, 420)], [(670, 420), (682, 412), (695, 407), (710, 408)], [(710, 408), (706, 440), (700, 520), (692, 620)], [(692, 620), (692, 640), (690, 677)], [(690, 677), (668, 665), (645, 646), (638, 628)], [(638, 628), (644, 590), (643, 500), (640, 445), (634, 410), (630, 376)]))); d.calco(m, (630, 374), (14, 6), K, bisel=12, caida=7); d.ribete(m, 17, 5)
     p = Calco(160, 330); q = p.poli(curva([(78, 60), (40, 30), (6, 4)], [(6, 4), (14, 90), (34, 200), (78, 300)]) + [(82, 300)] + curva([(82, 300), (126, 200), (146, 90), (154, 4)], [(154, 4), (120, 30), (82, 60)])); p.placa(q, 0, 6, 2, 'tela', np.array([.52, .55, .60]) * np.ones((p.AL, p.AN, 1)))
     for s in (1, -1):
         for y in range(40, 300, 13): p.trazo([(80 + s * 4, y + 34), (80 + s * 76, y - 26)], 1.0, 1.5, q, np.array([.36, .38, .43]), 'tela', 0)
