@@ -107,7 +107,7 @@ def ceja_elfica():
         a = j['accessors'][p['targets'][m['extras']['targetNames'].index(nom)]['POSITION']]['sparse']; v = lambda q, t, k: np.frombuffer(B, t, a['count'] * k, j['bufferViews'][q['bufferView']]['byteOffset']).reshape(-1, k); P[v(a['indices'], '<u2', 1)[:, 0]] += v(a['values'], '<f4', 3) * f
     q = (Nn[:, 2] > .05) & (P[:, 2] > .03) & (U[:, 1] < .97 * N); uv_ = LinearNDInterpolator(P[q, :2], U[q]); K = np.array([[12.5, 126.2], [24, 130.4], [38, 134.2], [50, 135.6], [57, 134], [64, 130]]) / 1e3; tk = np.array([0, .24, .52, .74, .87, 1]); im = Image.new('L', (N * 3, N * 3)); d = ImageDraw.Draw(im)
     for _ in range(900):
-        t = az.random() ** .95; c = np.array([np.interp(t, tk, K[:, k]) for k in (0, 1)]); g = .0021 * np.interp(t, [0, .12, .5, .8, 1], [.75, 1.05, 1, .62, .15]); o = az.uniform(-1, 1); a = np.radians(np.interp(t, [0, .12, .5, .8, 1], [62, 38, 18, -8, -28]) - o * 12 + az.normal(0, 5)); l = .0068 * az.uniform(.6, 1.1) * (1 - .35 * t); r = np.linspace(0, 1, 6)[:, None]; a2 = a - np.radians(10) * r
+        t = az.random() ** .95; c = np.array([np.interp(t, tk, K[:, k]) for k in (0, 1)]); g = .0028 * np.interp(t, [0, .12, .5, .8, 1], [.75, 1.05, 1, .62, .15]); o = az.uniform(-1, 1); a = np.radians(np.interp(t, [0, .12, .5, .8, 1], [62, 38, 18, -8, -28]) - o * 12 + az.normal(0, 5)); l = .0068 * az.uniform(.6, 1.1) * (1 - .35 * t); r = np.linspace(0, 1, 6)[:, None]; a2 = a - np.radians(10) * r
         L = c + [0, o * g] + r * l * np.concatenate([np.cos(a2), np.sin(a2)], 1)
         for sg in (1, -1):
             w = uv_(L * [sg, 1])

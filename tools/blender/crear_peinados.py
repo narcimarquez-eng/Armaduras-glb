@@ -367,10 +367,10 @@ LARGO = {'corto': 0.075, 'revuelto': 0.12, 'raya': 0.17, 'bob': 0.34, 'coleta': 
 RIZADOS = ('rizos', 'afro'); TAPAN = ('larga', 'ondas', 'bob')          # éstos cubren las orejas: el estudio las pliega
 
 
-def formas(P):
+def formas(P, sep=.00275, res=.115):
     """Las dos formas apretadas: mismo pelo, menos separado del cráneo."""
     P = P.copy(); o, n, y, z = CUERPO(P), CUERPO.n(P), P[:, 1], P[:, 2]; yc = .170 - .011 * suave(.05, -.09, z)
-    k = np.exp(-(np.clip(np.abs(y - yc) - .020, 0, None) / .014)**2) * suave(.055, .10, y); ap = np.where(o > .00275, .00275 + (o - .00275) * .115, o); co = P + n * ((ap - o) * k)[:, None]
+    k = np.exp(-(np.clip(np.abs(y - yc) - .020, 0, None) / .014)**2) * suave(.055, .10, y); ap = np.where(o > sep, sep + (o - sep) * res, o); co = P + n * ((ap - o) * k)[:, None]
     k2 = suave(.05, .09, y); q = P.copy()
     for _ in range(3): d = CUERPO(q); q = q + CUERPO.n(q) * ((np.minimum(d, .0020 + o * .10) - d) * k2)[:, None]
     return co, q
@@ -378,7 +378,7 @@ def formas(P):
 
 # ---------------------------------------------------------------------------- escritura (posiciones y formas en 16 bits)
 def escribir(nombre, sal):
-    A, B = Peinado(LISO if nombre in TAPAN + ('elfica',) else CUERPO, 11), Peinado(ARMADO, 11); A.ref = B.ref = LARGO[nombre]; ESTILOS[nombre](A); ESTILOS[nombre](B); P, Q = np.concatenate(A.P), np.concatenate(B.P); assert P.shape == Q.shape; F, U, O, G, N = (np.concatenate(getattr(A, k)) for k in 'FUOGN'); co, ca = formas(P)
+    A, B = Peinado(LISO if nombre in TAPAN + ('elfica',) else CUERPO, 11), Peinado(ARMADO, 11); A.ref = B.ref = LARGO[nombre]; ESTILOS[nombre](A); ESTILOS[nombre](B); P, Q = np.concatenate(A.P), np.concatenate(B.P); assert P.shape == Q.shape; F, U, O, G, N = (np.concatenate(getattr(A, k)) for k in 'FUOGN'); co, ca = formas(P, *((.0014, .03) if nombre == 'elfica' else ()))
     if nombre == 'elfica': co = co - LISO.n(co) * ((LISO(co) - .0002) * suave(.05, .075, co[:, 2]) * suave(.066, .050, np.abs(co[:, 0])) * suave(.210, .195, co[:, 1]))[:, None]          # tirante en la frente, bajo la corona
     for a_, b_ in A.firme: co[a_:b_] = P[a_:b_]          # las trenzas van por debajo del aro: no se aplastan
     E = .5; q16 = lambda v: np.clip(np.round(v / E * 32767), -32767, 32767).astype('<i2'); q8 = lambda v: np.clip(np.round(v * 127), -127, 127).astype('i1'); b, bv, ac = bytearray(), [], []; cero = ej(0, 0, 0); des = lambda v: np.c_[v, np.zeros(len(v), v.dtype)]; mez = {}

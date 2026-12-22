@@ -35658,6 +35658,8 @@
             vec3 specColor1 = mix(vec3(1.0, 0.97, 0.92), uColorHighlight, 0.35) * specPrimary * 0.15;
             vec3 specColor2 = mix(uColorTip, uColorHighlight, 0.55) * specSecondary * 0.20 * strandTexLum;
 
+            float claro = smoothstep(0.50, 0.80, dot(mix(uColorRoot, uColorTip, 0.6), vec3(0.3, 0.6, 0.1))) * (1.0 - uIsScalpCap);
+            baseColor = mix(baseColor, mix(gradColor, uColorHighlight, highlightMask) * mix(rootAO, 1.0, 0.45) * mix(strandTexLum, 1.0, 0.35), claro); wrapDiff = mix(wrapDiff, 0.42 + 0.78 * wrapDiff, claro);
             vec3 rawRGB = baseColor * wrapDiff + (specColor1 + specColor2) * specMask;
             vec3 finalRGB = rawRGB / (vec3(1.0) + max(vec3(0.0), rawRGB - vec3(0.62)) * 0.80);
 
@@ -36909,7 +36911,7 @@
         capas.push({ d, halo, tipo: m.tipo });
       });
       const visto = (h) => colorRGB(h).map(v => Math.pow(v, 2.2));            // se ven con el color elegido, como el pelo
-      const S = colorRGB(tonoPiel({ colors: { skin: CABEZA.colores[0] } })), pel = visto(CABEZA.colores[1]), H = pel.map((v, i) => v * .85 + [.016, .010, .007][i]), Ce = pel.map((v, i) => Math.min(v * .5, .09) + [.022, .014, .010][i]), R0 = rap ? (() => { const t = [hairUniforms.uColorRoot.value, hairUniforms.uColorTip.value].map(c => [c.r, c.g, c.b].map(v => Math.pow(v, 2.2))); return [0, 1, 2].map(i => (t[0][i] * .75 + t[1][i] * .25) * (hairGlbKey === 'p_elfica' ? .46 : [.24, .29, .31][i]) + .004); })() : H, L = visto(p.labios), Z = visto(p.sombra), K = visto(p.marcaColor);
+      const S = colorRGB(tonoPiel({ colors: { skin: CABEZA.colores[0] } })), pel = visto(CABEZA.colores[1]), H = pel.map((v, i) => v * .85 + [.016, .010, .007][i]), Ce = pel.map((v, i) => Math.min(v * .5, p.cejas === 'elfica' ? .17 : .09) + [.022, .014, .010][i]), R0 = rap ? (() => { const t = [hairUniforms.uColorRoot.value, hairUniforms.uColorTip.value].map(c => [c.r, c.g, c.b].map(v => Math.pow(v, 2.2))); return [0, 1, 2].map(i => (t[0][i] * .75 + t[1][i] * .25) * (hairGlbKey === 'p_elfica' ? .46 : [.24, .29, .31][i]) + .004); })() : H, L = visto(p.labios), Z = visto(p.sombra), K = visto(p.marcaColor);
       const iC = { finas: 0, normales: 1, pobladas: 2, angulo: 0, elfica: 2 }[p.cejas], fC = iC === undefined ? 0 : p.cejasF / 255, iB = { completa: 0, perilla: 1 }[p.barba], fB = iB === undefined ? 0 : p.barbaF, sB = Math.min(1, fB * 1.4) * .56;
       const A = D.piel_hombre, B = D.piel_mujer, C = D.piel_mayor, J = D.capas_pelo, Q = D.capas_barba, W = D.capas_color, X2 = D.capas_extra, JJ = p.cejas === 'angulo' || p.cejas === 'elfica' ? X2 : J, wA = (1 - fem) * (1 - edad) / 170, wB = fem * (1 - edad) / 170, wC = edad / 170;
       for (let i = 0, n = N * N; i < n; i++) {
@@ -37566,7 +37568,8 @@
       const al = Array.from(alto, (_, k) => Math.max(...[-1, 0, 1].map(d => alto[(k + d + NA) % NA])));
       const S = new Float32Array(NA * NY); for (let k = 0; k < NA; k++) for (let y = 0; y < NY; y++) { let m = 0; for (let d = -2; d <= 2; d++) for (let e = -1; e <= 1; e++) if (y + e >= 0 && y + e < NY) m = Math.max(m, R[((k + d + NA) % NA) * NY + y + e]); S[k * NY + y] = m; }
       for (let v = 0; v < 3; v++) { const B = Float32Array.from(S); for (let k = 0; k < NA; k++) for (let y = 0; y < NY; y++) { let m = 0, w = 0; for (let d = -1; d <= 1; d++) for (let e = -1; e <= 1; e++) if (y + e >= 0 && y + e < NY) { const q = B[((k + d + NA) % NA) * NY + y + e]; m += q; w++; } S[k * NY + y] = m / w; } }   // sin escalones
-      const lee = (x, y, z) => { const k = (Math.atan2(x, z) / 6.2832 + 1) * NA - .5, h = Math.min(NY - 1.001, Math.max(0, (y - Y0) / DY - .5)), i = Math.floor(k), j = Math.floor(h), a = k - i, b = h - j, g = (p, q) => S[((p % NA) + NA) % NA * NY + q]; return (g(i, j) * (1 - a) + g(i + 1, j) * a) * (1 - b) + (g(i, j + 1) * (1 - a) + g(i + 1, j + 1) * a) * b; };
+      const F = new Float32Array(NA * NY); for (let k = 0; k < NA; k++) for (let y = 0; y < NY; y++) { let m = 0, w = 0; for (let d = -1; d <= 1; d++) for (let e = -1; e <= 1; e++) { const q = y + e >= 0 && y + e < NY ? R[((k + d + NA) % NA) * NY + y + e] : 0; if (q) { m += q; w++; } } F[k * NY + y] = w ? m / w : S[k * NY + y]; }   // ceñido: el peto sin ensanchar
+      const lee = (x, y, z, fino) => { const k = (Math.atan2(x, z) / 6.2832 + 1) * NA - .5, h = Math.min(NY - 1.001, Math.max(0, (y - Y0) / DY - .5)), i = Math.floor(k), j = Math.floor(h), a = k - i, b = h - j, g = (p, q) => (fino ? F : S)[((p % NA) + NA) % NA * NY + q]; return (g(i, j) * (1 - a) + g(i + 1, j) * a) * (1 - b) + (g(i, j + 1) * (1 - a) + g(i + 1, j + 1) * a) * b; };
       return { al, lee, NA, Y0 };
     }
     function peloSobrePeto(g, C) {
@@ -37575,7 +37578,8 @@
         const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2]; if (y > .16) continue; const r = Math.hypot(x, z), k = Math.floor((Math.atan2(x, z) / 6.2832 + 1) * C.NA) % C.NA, al = C.al[k];
         if (al > .0) { if (y < al - .03) { fuera[i] = 1; hay++; } continue; }                                  // cuello alto: por dentro
         if (y > -.02 || y < C.Y0) continue; const R = C.lee(x, y, z), f = THREE.MathUtils.smoothstep(-y, .02, .13) * .92, q = R + .006 + (r / .3) * .008;
-        if (r > .02 && r < q) { const e = Math.min(1 + (q / r - 1) * f, 1 + .085 / r); P[i * 3] = x * e; P[i * 3 + 2] = z * e; }
+        if (g.userData.posa && z > .02 && r > C.lee(x, y, z, 1) + .008) { const q1 = Math.min(r, C.lee(x, y, z, 1) + .008), e = 1 + ((q1 + (r - q1) * .2) / r - 1) * THREE.MathUtils.smoothstep(-y, .02, .10); P[i * 3] = x * e; P[i * 3 + 2] = z * e; }
+        else if (r > .02 && r < q) { const e = Math.min(1 + (q / r - 1) * f, 1 + .085 / r); P[i * 3] = x * e; P[i * 3 + 2] = z * e; }
       }
       const I = g.userData.indice; if (!hay) { g.setIndex(new THREE.BufferAttribute(I, 1)); return; }
       const J = new I.constructor(I.length); let m = 0; for (let t = 0; t < I.length; t += 3) { const a = I[t], b = I[t + 1], c = I[t + 2]; if (fuera[a] && fuera[b] && fuera[c]) continue; J[m++] = a; J[m++] = b; J[m++] = c; }
@@ -37637,7 +37641,7 @@
         mat.uniforms.uAlphaMap = { value: t }; mat.uniforms.uTexContrast.value = 1.0; mat.userData.atlasFino = true; mat.userData.tramo = conTramo;
         // El borde suave de las hebras no debe dejar el lienzo semitransparente
         mat.blending = THREE.CustomBlending; mat.blendSrc = THREE.OneFactor; mat.blendDst = THREE.ZeroFactor; mat.blendSrcAlpha = THREE.ZeroFactor; mat.blendDstAlpha = THREE.OneFactor;
-        const m = new THREE.Mesh(g, mat); m.name = o.name; m.userData.formas = formas; m.userData.isHairGlb = true;
+        const m = new THREE.Mesh(g, mat); m.name = o.name; g.userData.posa = /elfica/.test(o.name); m.userData.formas = formas; m.userData.isHairGlb = true;
         m.castShadow = m.receiveShadow = true; obj.add(m);
       });
       return obj;

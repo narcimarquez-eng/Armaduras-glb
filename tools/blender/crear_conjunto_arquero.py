@@ -190,7 +190,7 @@ elif CUAL == 'tiara':                              # ---------------------------
     T.unidad = u = .00022; cab, C0 = cuerpo(N['cabeza']), N['cabeza']['centro']; T.colocar('m', 8, 8, 2.4, (10, 0, 410, 220)); MET = r4(8, 600, 1900, 120); metal(MET)
     alto = lambda th: 1.938 + .010 * (1 - np.cos(rad(th))) / 2; w = np.linspace(0, 360, 145)
     for i, (f, a) in enumerate(((0, .0034), (180, .0034), (90, .0020))):
-        y = alto(w) + .0065 * np.sin(rad(w * 7 + f)); q = cab(w, 1.935) + .0105 + .003 * np.cos(rad(w * 7 + f)); tira(f'hilo{i}', cordon(polar(w, q, y, C0), a), (145, 7), (433, 17), MET)
+        y = alto(w) + .0065 * np.sin(rad(w * 7 + f)); q = cab(w, 1.935) + .0105 + .0055 * suave(15, 60, np.minimum(w, 360 - w)) + .003 * np.cos(rad(w * 7 + f)); tira(f'hilo{i}', cordon(polar(w, q, y, C0), a), (145, 7), (433, 17), MET)
     e = .00022; fr = float(cab(0, 1.935)[0]); T.mapas['m'] = lambda c, f, h: polar(np.degrees((c - 210) * e / fr), fr + .012 + h * e * 1.4 - 1.5 * ((c - 210) * e)**2, 1.940 - (f - 112) * e, C0); cara('m', 'm', M['m'], 1600, canto=14)
     T.montar('Tiara_Arquero', igual, distancia_ao=.02, cuerpo=malla_cuerpo(cab, 1.89, 2.02, C0), px=u * 2.5); T.pintar(tinta=TINTAS); A = hueso('Head'); T.exportar({'Head': (A, False, '', np.linalg.inv(A))})
 

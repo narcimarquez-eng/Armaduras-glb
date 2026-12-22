@@ -224,7 +224,10 @@ def rostro_elfico():
     for l in (1, -1):
         for q in ((.080, .02, .015), (.082, .07, .02), (.055, -.03, .02), (.085, .13, .02), (.06, .2, .05)): A.append(np.array(q) * (l, 1, 1)); D.append((0, 0, 0))
     A, D = np.array(A), np.array(D); f = RBFInterpolator(A * 1e3, D * 1e3, kernel='thin_plate_spline', smoothing=2.)(B * 1e3) / 1e3
-    f[:, 0] = np.where(np.abs(B[:, 0]) < 1e-4, 0, f[:, 0]); w = suave(.022, .062, B[:, 2]) * suave(.172, .145, B[:, 1]); oreja = np.zeros(NV2, bool); oreja[np.unique(qv)] = True; return f * (w * ~oreja)[:, None]
+    f[:, 0] = np.where(np.abs(B[:, 0]) < 1e-4, 0, f[:, 0]); w = suave(.022, .062, B[:, 2]) * suave(.172, .145, B[:, 1]); oreja = np.zeros(NV2, bool); oreja[np.unique(qv)] = True; f = f * (w * ~oreja)[:, None]
+    # óvalo afilado: el contorno de la cara, de la sien a la barbilla, se estrecha hasta el de la hoja (factor por alturas, medido sobre el dibujo)
+    X, Y_, Z_ = np.abs(B[:, 0] + f[:, 0]), B[:, 1] + f[:, 1], B[:, 2]; k = 1 - np.interp(Y_ * 1e3, [0, 10, 20, 30, 40, 50, 60, 75, 95, 115], [.74, .77, .80, .835, .87, .90, .92, .94, .97, 1])
+    f[:, 0] -= (B[:, 0] + f[:, 0]) * k * suave(.008, .045, X) * suave(.000, .050, Z_) * suave(-.045, -.010, Y_) * ~oreja; return f
 
 
 DES['elfico'] = (rostro_elfico(), None); v_ = np.linalg.norm(DES['elfico'][0], axis=1); print('rostro élfico: mueve hasta', round(v_[np.unique(Fv)].max() * 1e3, 1), 'mm')
