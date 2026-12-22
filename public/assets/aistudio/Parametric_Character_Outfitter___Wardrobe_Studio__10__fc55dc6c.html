@@ -87,6 +87,9 @@
           </select>
         </div>
         <div id="rostro-cuerpo" class="flex flex-col gap-1.5">
+          <span class="text-[9px] text-slate-400 uppercase tracking-wider px-0.5">Personas completas</span>
+          <div id="personas" class="grid grid-cols-2 gap-1"></div>
+          <span class="text-[9px] text-slate-400 uppercase tracking-wider px-0.5">Sólo la cara</span>
           <div id="rostro-caras" class="grid grid-cols-2 gap-1"></div>
           <div class="flex gap-1">
             <button id="rostro-azar" type="button" class="glass-btn flex-1 py-1 rounded-lg text-[9px] text-amber-200">🎲 Otra cara</button>
@@ -807,6 +810,55 @@
             </button>
           </div>
           <div class="grid grid-cols-2 gap-1.5" id="hair-cut-buttons">
+            <button data-cut="melena_leon" class="hair-cut-btn p-2 rounded-xl text-left border border-white/5 bg-slate-950/70 text-slate-300 hover:text-white text-[10px] font-semibold flex flex-col gap-0.5">
+              <span>🦁 Melena del León</span>
+              <span class="text-[8px] text-slate-400 font-normal">Media Hacia Atrás · Hecha en Blender</span>
+            </button>
+            <button data-cut="p_corto" class="hair-cut-btn p-2 rounded-xl text-left border border-white/5 bg-slate-950/70 text-slate-300 hover:text-white text-[10px] font-semibold flex flex-col gap-0.5">
+              <span>✂️ Corto Degradado</span>
+              <span class="text-[8px] text-slate-400 font-normal">Lados Rapados · Arriba con Textura</span>
+            </button>
+            <button data-cut="p_revuelto" class="hair-cut-btn p-2 rounded-xl text-left border border-white/5 bg-slate-950/70 text-slate-300 hover:text-white text-[10px] font-semibold flex flex-col gap-0.5">
+              <span>🌪️ Revuelto con Flequillo</span>
+              <span class="text-[8px] text-slate-400 font-normal">Mechones en Punta</span>
+            </button>
+            <button data-cut="p_raya" class="hair-cut-btn p-2 rounded-xl text-left border border-white/5 bg-slate-950/70 text-slate-300 hover:text-white text-[10px] font-semibold flex flex-col gap-0.5">
+              <span>🎩 Raya al Lado</span>
+              <span class="text-[8px] text-slate-400 font-normal">Tupé Suave Hacia Atrás</span>
+            </button>
+            <button data-cut="p_larga" class="hair-cut-btn p-2 rounded-xl text-left border border-white/5 bg-slate-950/70 text-slate-300 hover:text-white text-[10px] font-semibold flex flex-col gap-0.5">
+              <span>✨ Larga Lisa</span>
+              <span class="text-[8px] text-slate-400 font-normal">Raya en Medio · Hasta el Pecho</span>
+            </button>
+            <button data-cut="p_ondas" class="hair-cut-btn p-2 rounded-xl text-left border border-white/5 bg-slate-950/70 text-slate-300 hover:text-white text-[10px] font-semibold flex flex-col gap-0.5">
+              <span>🌊 Larga Ondulada</span>
+              <span class="text-[8px] text-slate-400 font-normal">Ondas con Volumen</span>
+            </button>
+            <button data-cut="p_bob" class="hair-cut-btn p-2 rounded-xl text-left border border-white/5 bg-slate-950/70 text-slate-300 hover:text-white text-[10px] font-semibold flex flex-col gap-0.5">
+              <span>💇 Media con Flequillo</span>
+              <span class="text-[8px] text-slate-400 font-normal">Recta a la Barbilla</span>
+            </button>
+            <button data-cut="p_coleta" class="hair-cut-btn p-2 rounded-xl text-left border border-white/5 bg-slate-950/70 text-slate-300 hover:text-white text-[10px] font-semibold flex flex-col gap-0.5">
+              <span>🐎 Coleta Alta</span>
+              <span class="text-[8px] text-slate-400 font-normal">Cola Larga con Caída</span>
+            </button>
+            <button data-cut="p_trenza" class="hair-cut-btn p-2 rounded-xl text-left border border-white/5 bg-slate-950/70 text-slate-300 hover:text-white text-[10px] font-semibold flex flex-col gap-0.5">
+              <span>🪢 Trenza</span>
+              <span class="text-[8px] text-slate-400 font-normal">Tres Cabos por la Espalda</span>
+            </button>
+            <button data-cut="p_mono" class="hair-cut-btn p-2 rounded-xl text-left border border-white/5 bg-slate-950/70 text-slate-300 hover:text-white text-[10px] font-semibold flex flex-col gap-0.5">
+              <span>🍡 Moño Alto</span>
+              <span class="text-[8px] text-slate-400 font-normal">Enroscado con Mechones Sueltos</span>
+            </button>
+            <button data-cut="p_rizos" class="hair-cut-btn p-2 rounded-xl text-left border border-white/5 bg-slate-950/70 text-slate-300 hover:text-white text-[10px] font-semibold flex flex-col gap-0.5">
+              <span>🌀 Rizos</span>
+              <span class="text-[8px] text-slate-400 font-normal">Rizo Suelto Mediano</span>
+            </button>
+            <button data-cut="p_afro" class="hair-cut-btn p-2 rounded-xl text-left border border-white/5 bg-slate-950/70 text-slate-300 hover:text-white text-[10px] font-semibold flex flex-col gap-0.5">
+              <span>☁️ Afro</span>
+              <span class="text-[8px] text-slate-400 font-normal">Volumen Redondo</span>
+            </button>
+            <div class="col-span-2 text-[9px] text-slate-500 uppercase tracking-wider pt-1">Clásicos</div>
             <button data-cut="ondulado_volumen" class="hair-cut-btn active p-2 rounded-xl text-left border border-cyan-500/40 bg-cyan-950/60 text-cyan-200 text-[10px] font-semibold flex flex-col gap-0.5">
               <span>🌊 Melena Ondulada</span>
               <span class="text-[8px] text-cyan-300/80 font-normal">Volumen Cruzado S-Wave</span>
@@ -850,10 +902,6 @@
             <button data-cut="despeinado_heroe" class="hair-cut-btn p-2 rounded-xl text-left border border-white/5 bg-slate-950/70 text-slate-300 hover:text-white text-[10px] font-semibold flex flex-col gap-0.5">
               <span>🌪️ Despeinado con Volumen</span>
               <span class="text-[8px] text-slate-400 font-normal">Hacia Atrás + Mechones en la Frente</span>
-            </button>
-            <button data-cut="melena_leon" class="hair-cut-btn p-2 rounded-xl text-left border border-white/5 bg-slate-950/70 text-slate-300 hover:text-white text-[10px] font-semibold flex flex-col gap-0.5">
-              <span>🦁 Melena del León</span>
-              <span class="text-[8px] text-slate-400 font-normal">Media Hacia Atrás · Hecha en Blender</span>
             </button>
             <button data-cut="glb_despeinado_ficha" class="hair-cut-btn p-2 rounded-xl text-left border border-white/5 bg-slate-950/70 text-slate-300 hover:text-white text-[10px] font-semibold flex flex-col gap-0.5">
               <span>🖼️ Despeinado (Ficha Texturizada)</span>
@@ -7073,6 +7121,7 @@
       mesh.userData.isMultiZone = false;
 
       if (mesh.userData && mesh.userData.isDetailOrCloth) return 'sub_detail';
+      if (mesh.userData && mesh.userData.pielPropia) return mesh.name.startsWith('PielMano') ? 'hand_detail' : 'foot_detail';
       if (mesh.userData && mesh.userData.zone === 'items') return 'cloth_detail';
       if (mesh.userData && mesh.userData.zone === 'pelo') return 'hair';
 
@@ -29094,6 +29143,7 @@
         o.traverse(m => { if (m.isMesh) { m.geometry.dispose(); if (m.material && m.material !== _armorLeatherMat) [].concat(m.material).forEach(x => x.dispose()); } });
         return false;
       }); };
+      if (d.slot === 'gloves') setTimeout(vestirManos, 0); if (d.slot === 'torso') setTimeout(ajustarMelena, 0);
       if (enMano) {        // se conserva el grupo, que lleva la forma del puño
         const fuera = enMano.children.slice(); enMano.remove(...fuera);
         fuera.forEach(o => o.traverse(m => { if (m.isMesh) m.geometry.dispose(); }));
@@ -29110,7 +29160,7 @@
       Object.entries(d.ademas || {}).forEach(([slot, quita]) => limpia(slot, quita));
       // Guante de cuero: tapa la piel que asoma entre la placa del dorso y los dedos
       (d.forro || []).forEach(nombre => {
-        const palma = mannequinRoot.getObjectByName(nombre); if (!palma || !palma.isMesh || !palma.parent) return;
+        const palma = mannequinRoot.getObjectByName(nombre); if (!palma || palma.userData.soloMedida || !palma.isMesh || !palma.parent) return;
         const g = palma.geometry.clone(); g.computeBoundingBox(); const c = g.boundingBox.getCenter(new THREE.Vector3());
         g.translate(-c.x, -c.y, -c.z).scale(1.05, 1.05, 1.05).translate(c.x, c.y, c.z);
         const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#1a100c', roughness: 0.85, metalness: 0 }));
@@ -29560,6 +29610,7 @@
       applyUnderlayerToBody();
       buildAllFittedArmor();
       normalizeShoulderSize();
+      vestirManos();
 
       const setLbl = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
       setLbl('label-helmet', ITEMS_DB.helmet[STATE.equipment.helmet].name);
@@ -35273,6 +35324,8 @@
         vertexShader: `
           attribute vec3 aTangent;
           attribute vec2 aStrandData;
+          attribute float aTramo;   // 0 = la malla no lo trae; si no, 1 + tramo
+          varying float vTramo;
           varying vec3 vWorldNormal;
           varying vec3 vWorldTangent;
           varying vec3 vWorldPosition;
@@ -35284,7 +35337,7 @@
 
           void main() {
             vUv = uv;
-            vStrandData = aStrandData;
+            vStrandData = aStrandData; vTramo = aTramo;
             float tipFactor = pow(clamp(uv.y, 0.0, 1.0), 1.85);
             float wave = sin(uTime * 3.4 + position.x * 22.0 + position.z * 22.0 + position.y * 14.0 + aStrandData.y * 6.28);
             vec3 windDisplacement = uWindDir * wave * uWindStrength * 0.022 * tipFactor;
@@ -35303,6 +35356,7 @@
           varying vec3 vWorldTangent;
           varying vec3 vWorldPosition;
           varying vec2 vStrandData;
+          varying float vTramo;
           varying vec2 vUv;
           uniform vec3 uColorRoot;
           uniform vec3 uColorTip;
@@ -35375,7 +35429,7 @@
             // 2. Color base con degradado Raíz -> Punta + Mechas selectivas por mechón (Balayage / Highlights)
             // El tono de raíz ocupa sólo el primer tramo (~1 cm); después degradado suave hasta la punta.
             // (Antes ocupaba un buen trozo del mechón y, en la raya al medio, las raíces formaban una banda oscura)
-            float vy = clamp(vUv.y, 0.0, 1.0);
+            float vy = vTramo > 0.5 ? clamp(vTramo - 1.0, 0.0, 1.0) : clamp(vUv.y, 0.0, 1.0);
             float gradMix = uIsScalpCap > 0.5 ? 0.42 : (smoothstep(0.0, 0.045, vy) * 0.40 + 0.60 * pow(vy, 1.1));
             vec3 gradColor = mix(uColorRoot, uColorTip, gradMix);
             // Mechas suaves y continuas (antes: mechones sueltos muy claros que se veían como destellos)
@@ -36475,7 +36529,11 @@
 
     function randomizeHairStyleAndColor(silent = false) {
       const cutKeys = Object.keys(HAIR_CUT_PRESETS);
-      const randomCut = cutKeys[Math.floor(Math.random() * cutKeys.length)];
+      let randomCut = cutKeys[Math.floor(Math.random() * cutKeys.length)];
+      if (CABEZA.activa && !CABEZA.fallo) {
+        const cc = window.CreadorHumano && window.CreadorHumano.CONFIG.cara, fem = Boolean(cc && (cc.feminine || 0) > 0.5), ops = fem ? ['p_larga', 'p_ondas', 'p_bob', 'p_coleta', 'p_trenza', 'p_mono', 'p_rizos', 'p_afro', 'p_revuelto'] : ['p_corto', 'p_corto', 'p_revuelto', 'p_raya', 'p_raya', 'melena_leon', 'p_larga', 'p_trenza', 'p_mono', 'p_rizos', 'p_afro'];
+        randomCut = ops[Math.floor(Math.random() * ops.length)];
+      }
       const pal = HAIR_COLOR_PALETTES[Math.floor(Math.random() * HAIR_COLOR_PALETTES.length)];
 
       applyHairCutPreset(randomCut, true);
@@ -36491,7 +36549,7 @@
       rebuildCurrentHair();
 
       if (!silent) {
-        showToast(`Peinado: ${HAIR_CUT_PRESETS[randomCut].name} · ${pal.name}`);
+        showToast(`Peinado: ${(HAIR_GLB_STYLES[randomCut] || HAIR_CUT_PRESETS[randomCut]).name} · ${pal.name}`);
       }
     }
 
@@ -36519,7 +36577,19 @@
     const HAIR_GLB_STYLES = {
       glb_despeinado_ficha: { name: 'Despeinado (ficha, texturizado)', url: 'peinados/despeinado_ficha.glb' },
       // Tarjetas hechas en Blender (tools/blender/crear_melena_leon.py): llevan el material de pelo del estudio y su color
-      melena_leon: { name: 'Melena del León (Blender)', url: 'peinados/melena_leon.glb', tarjetas: true }
+      melena_leon: { name: 'Melena del León (Blender)', url: 'peinados/melena_leon.glb', tarjetas: true },
+      // Peinados de tools/blender/crear_peinados.py
+      p_corto: { name: 'Corto Degradado', url: 'peinados/corto.glb', tarjetas: true },
+      p_revuelto: { name: 'Revuelto con Flequillo', url: 'peinados/revuelto.glb', tarjetas: true },
+      p_raya: { name: 'Raya al Lado', url: 'peinados/raya.glb', tarjetas: true },
+      p_larga: { name: 'Larga Lisa', url: 'peinados/larga.glb', tarjetas: true },
+      p_ondas: { name: 'Larga Ondulada', url: 'peinados/ondas.glb', tarjetas: true },
+      p_bob: { name: 'Media con Flequillo', url: 'peinados/bob.glb', tarjetas: true },
+      p_coleta: { name: 'Coleta Alta', url: 'peinados/coleta.glb', tarjetas: true },
+      p_trenza: { name: 'Trenza', url: 'peinados/trenza.glb', tarjetas: true },
+      p_mono: { name: 'Moño Alto', url: 'peinados/mono.glb', tarjetas: true },
+      p_rizos: { name: 'Rizos', url: 'peinados/rizos.glb', tarjetas: true },
+      p_afro: { name: 'Afro', url: 'peinados/afro.glb', tarjetas: true }
     };
     const HAIR_GLB_FIT = 1.06;  // ajuste fino de escala respecto a la separación de las orejas (pelo por fuera del cráneo)
     /* =========================================================================
@@ -36639,8 +36709,8 @@
       const D = CABEZA.datos, G = CABEZA.grupo; if (!D || !G) return;
       const p = ROSTRO.piel, fem = ROSTRO.formas.mujer || 0, edad = Math.min(1, (ROSTRO.formas.edad || 0) * 1.15), N = D.N;
       CABEZA.colores = [piel || (CABEZA.colores || [])[0] || '#d99e82', pelo || (CABEZA.colores || [])[1] || '#2c1b12'];
-      if (CABEZA.material) CABEZA.material.userData.tono = CABEZA.colores[0];
-      const clave = JSON.stringify([CABEZA.colores, p, fem, edad]); if (clave === CABEZA.clave && CABEZA.mapa) return; CABEZA.clave = clave;
+      const rap = Boolean(HAIR_CONFIG.visible && hairGlbObj && /^HairGLB_p_/.test(hairGlbObj.name)), qA = rap ? .955 : .86;
+      const clave = JSON.stringify([CABEZA.colores, p, fem, edad, rap && [hairUniforms.uColorRoot.value.getHex(), hairUniforms.uColorTip.value.getHex()]]); if (clave === CABEZA.clave && CABEZA.mapa) return; CABEZA.clave = clave;
       if (!CABEZA.mapa) {
         const c = document.createElement('canvas'), r = document.createElement('canvas'); c.width = c.height = r.width = r.height = N; CABEZA.lienzo = c; CABEZA.lienzoR = r;
         const T = (q, cs) => { const t = new THREE.CanvasTexture(q); t.flipY = false; t.colorSpace = cs; t.anisotropy = 8; return t; };
@@ -36658,7 +36728,7 @@
         capas.push({ d, halo, tipo: m.tipo });
       });
       const visto = (h) => colorRGB(h).map(v => Math.pow(v, 2.2));            // se ven con el color elegido, como el pelo
-      const S = colorRGB(CABEZA.colores[0]), pel = visto(CABEZA.colores[1]), H = pel.map((v, i) => v * .85 + [.016, .010, .007][i]), Ce = pel.map((v, i) => Math.min(v * .5, .09) + [.022, .014, .010][i]), L = visto(p.labios), Z = visto(p.sombra), K = visto(p.marcaColor);
+      const S = colorRGB(tonoPiel({ colors: { skin: CABEZA.colores[0] } })), pel = visto(CABEZA.colores[1]), H = pel.map((v, i) => v * .85 + [.016, .010, .007][i]), Ce = pel.map((v, i) => Math.min(v * .5, .09) + [.022, .014, .010][i]), R0 = rap ? (() => { const t = [hairUniforms.uColorRoot.value, hairUniforms.uColorTip.value].map(c => [c.r, c.g, c.b].map(v => Math.pow(v, 2.2))); return [0, 1, 2].map(i => (t[0][i] * .75 + t[1][i] * .25) * [.24, .29, .31][i] + .004); })() : H, L = visto(p.labios), Z = visto(p.sombra), K = visto(p.marcaColor);
       const iC = { finas: 0, normales: 1, pobladas: 2, angulo: 0 }[p.cejas], fC = iC === undefined ? 0 : p.cejasF / 255, iB = { completa: 0, perilla: 1 }[p.barba], fB = iB === undefined ? 0 : p.barbaF, sB = Math.min(1, fB * 1.4) * .56;
       const A = D.piel_hombre, B = D.piel_mujer, C = D.piel_mayor, J = D.capas_pelo, Q = D.capas_barba, W = D.capas_color, X2 = D.capas_extra, JJ = p.cejas === 'angulo' ? X2 : J, wA = (1 - fem) * (1 - edad) / 170, wB = fem * (1 - edad) / 170, wC = edad / 170;
       for (let i = 0, n = N * N; i < n; i++) {
@@ -36670,7 +36740,7 @@
         if (p.sombraF > 0 && W[j + 1] > 3) { a = Math.min(.9, W[j + 1] / 190 * p.sombraF); r += (Z[0] - r) * a; g += (Z[1] - g) * a; b += (Z[2] - b) * a; }
         if (p.linea > 0 && X2[j + 1] > 3) { a = X2[j + 1] / 255 * p.linea * .9; r += (.05 - r) * a; g += (.035 - g) * a; b += (.035 - b) * a; }
         if (fB > 0 && Q[j + iB] > 3) { const m = Q[j + iB] / 255; a = m * (sB + (1 - sB) * Math.min(1, fB * 1.15) * D.pelitos[i] / 255) * (.82 + .3 * ru); if (a > .96) a = .96; r += (H[0] - r) * a; g += (H[1] - g) * a; b += (H[2] - b) * a; }
-        if (Q[j + 2] > 3) { a = Q[j + 2] / 255 * .86; r += (H[0] - r) * a; g += (H[1] - g) * a; b += (H[2] - b) * a; }
+        if (Q[j + 2] > 3) { a = Q[j + 2] / 255 * qA; r += (R0[0] - r) * a; g += (R0[1] - g) * a; b += (R0[2] - b) * a; }
         if (fC && JJ[j + iC] > 3) { a = Math.min(.94, JJ[j + iC] * fC * 1.45); r += (Ce[0] - r) * a; g += (Ce[1] - g) * a; b += (Ce[2] - b) * a; }
         for (const c of capas) {
           const m = c.d[j + 3] / 255;
@@ -36694,7 +36764,7 @@
     // Mismos nombres de nodos que la cabeza clásica: de ellos dependen cascos, peinados y animaciones
     function construirRostro(caraCfg, mats, CFG) {
       const D = CABEZA.datos, G = new THREE.Group(); G.name = 'headSculpt'; CABEZA.grupo = G;
-      const piel = CABEZA.material || (CABEZA.material = new THREE.MeshStandardMaterial({ name: 'Piel_Rostro', color: 0xffffff, roughness: 0.62, metalness: 0, envMapIntensity: 0.25 }));
+      const piel = CABEZA.material || (CABEZA.material = new THREE.MeshStandardMaterial({ name: 'Piel_Rostro', color: 0xffffff, roughness: 0.62, metalness: 0, envMapIntensity: 0.25, userData: { lineal: true } }));
       pintarRostro(CFG.colors.skin, CFG.colors.hair);
       piel.map = CABEZA.mapa; piel.normalMap = CABEZA.relieve; piel.normalScale.set(0.55, -0.55);
       const malla = (clave, idx, mat) => {
@@ -36745,7 +36815,7 @@
     const PANEL_ROSTRO = { controles: [], rehacer: null };
     function aplicarRostro(forma, piel) {
       const CH = window.CreadorHumano; if (!CH || !CABEZA.grupo) return;
-      if (forma) moldearRostro();
+      if (forma) { moldearRostro(); plegarOrejas(); }
       if (piel) { clearTimeout(PANEL_ROSTRO.t); PANEL_ROSTRO.t = setTimeout(() => { CH.syncMaterialColors(); pintarRostro(CH.CONFIG.colors.skin, CH.CONFIG.colors.hair); }, 60); }
     }
     function sincronizarPanelRostro() {
@@ -36759,10 +36829,36 @@
       if (CH.CONFIG.cara.faceTexture) { const s = document.getElementById('face-texture-select'); if (s) s.value = ''; PANEL_ROSTRO.ilustracion('', true); }
       aplicarRostro(true, true); sincronizarPanelRostro();
     }
+    // ---- Personas completas de un clic: cuerpo, cara, piel, ojos, peinado y color de pelo
+    // [cuerpo, cara, piel, ojos, peinado, [raíz, punta, reflejo], rasgos que cambian, piel que cambia]
+    const PERSONAS = {
+      aren:    { n: 'Aren', d: 'Caballero del norte', q: ['hombre', 'heroe', '#e0ad8c', '#4a7fae', 'p_raya', ['#6b4a26', '#c99a55', '#f3d79a'], {}, { barba: 'completa', barbaF: .30 }] },
+      zuri:    { n: 'Zuri', d: 'Guardiana del sol', q: ['mujer', 'guerrera', '#6b412c', '#5a3214', 'p_afro', ['#0d0806', '#2b1a12', '#5a3a28'], { africa: .75, nariz_ancha: .25, labio_sup: .45, labio_inf: .45 }, { labios: '#6b2f2c', labiosF: .35 }] },
+      kenji:   { n: 'Kenji', d: 'Espadachín errante', q: ['hombre', 'asesino', '#dcae8a', '#2c1a10', 'p_mono', ['#07070a', '#17171d', '#4a5164'], { asia: .95 }, { marca: '', barba: 'perilla', barbaF: .4 }] },
+      lyra:    { n: 'Lyra', d: 'Elfa del bosque', q: ['mujer', 'elfa', '#ecc0a2', '#3f9a63', 'p_larga', ['#c98d48', '#ffdc96', '#fff2cf'], {}, {}] },
+      brann:   { n: 'Brann', d: 'Bárbaro pelirrojo', q: ['culturista', 'barbaro', '#dfa283', '#6f8f86', 'p_trenza', ['#4a1508', '#a83c16', '#ee8a45'], {}, { pecas: .55 }] },
+      nadia:   { n: 'Nadia', d: 'Hechicera del desierto', q: ['mujer', 'hechicera', '#bd8560', '#b5761f', 'p_ondas', ['#0f0906', '#38200f', '#8a5a2e'], { nariz_caballete: .15 }, { linea: .8, labios: '#7a2a32', labiosF: .4 }] },
+      mei:     { n: 'Mei', d: 'Exploradora', q: ['mujer', 'dama', '#e8b79c', '#3a2214', 'p_bob', ['#08080c', '#1b1c26', '#5b6480'], { asia: .8, oreja_elfo: 0 }, { linea: .5, labiosF: .28 }] },
+      kofi:    { n: 'Kofi', d: 'Capitán de la guardia', q: ['hombre', 'veterano', '#4d2e20', '#3a1f10', 'p_corto', ['#0a0706', '#1a1210', '#43302a'], { africa: 1, edad: .3, nariz_ancha: .35, labio_sup: .4, labio_inf: .4, arco: .3, ceja_alta: -.15 }, { barbaF: .55, marca: '' }] },
+      ivet:    { n: 'Ívet', d: 'Cazadora', q: ['mujer', 'barbara', '#d79f7c', '#7a8a3a', 'p_coleta', ['#3a1a0c', '#8a4420', '#d98a4a'], { africa: 0 }, { marca: '', pecas: .6 }] },
+      mateo:   { n: 'Mateo', d: 'Juglar', q: ['esbelto', 'joven', '#c4926c', '#54351c', 'p_rizos', ['#1c0f08', '#4c2a14', '#9a6334'], {}, { barba: 'completa', barbaF: .15 }] },
+      riven:   { n: 'Riven', d: 'Príncipe de plata', q: ['esbelto', 'elfo', '#e4bfae', '#7f9fd6', 'p_revuelto', ['#6f7688', '#dfe6f2', '#ffffff'], {}, {}] },
+      aldara:  { n: 'Aldara', d: 'Anciana sabia', q: ['anciana', 'dama', '#dcae94', '#6f93a8', 'p_mono', ['#8d8f96', '#e4e6ea', '#ffffff'], { edad: .95, mejillas: -.2, ojo_grande: 0 }, { cejas: 'finas', labiosF: .15 }] }
+    };
+    function ponerPersona(k) {
+      const p = PERSONAS[k], CH = window.CreadorHumano; if (!p || !CH || CABEZA.fallo) return; const [cuerpo, cara, piel, ojos, corte, pelo, rasgos, extra] = p.q, c = CARAS[cara];
+      if (!CABEZA.activa) CABEZA.activa = true;
+      const sel = document.getElementById('face-texture-select'); if (sel) sel.value = ''; CH.CONFIG.cara.faceTexture = null;
+      CH.applyArchetype(cuerpo, { randomize: false }); CH.CONFIG.cara.beardStyle = 'ninguna'; CH.CONFIG.cara.feminine = c.g === 'm' ? 1 : 0;
+      ROSTRO.formas = { ...c.f, ...rasgos }; ROSTRO.piel = { ...PIEL_NEUTRA, ...c.p, ...extra }; ROSTRO.estrenado = true;
+      CH.CONFIG.colors.skin = piel; CH.CONFIG.colors.eyes = ojos; hairStripKey = null; hairGlbKey = corte; HAIR_CONFIG.cutStyle = corte; setHairPresetColor(pelo[0], pelo[1], pelo[2], true);
+      PANEL_ROSTRO.rehacer(); syncHairUISliders(); sincronizarPanelRostro();
+    }
     function iniciarPanelRostro(rehacer, ilustracion) {
       Object.assign(PANEL_ROSTRO, { rehacer, ilustracion });
       const $ = (id) => document.getElementById(id), grupos = $('rostro-grupos'), CH = () => window.CreadorHumano; if (!grupos) return;
       const nodo = (html) => { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstChild; };
+      Object.entries(PERSONAS).forEach(([k, p]) => { const b = nodo(`<button type="button" data-persona="${k}" class="glass-btn py-1 px-1.5 rounded-lg text-left text-[9px] text-slate-200"><span class="flex items-center gap-1 font-semibold"><span style="width:9px;height:9px;border-radius:50%;background:${p.q[2]}"></span><span style="width:9px;height:9px;border-radius:50%;background:${p.q[5][1]}"></span>${p.n}</span><span class="text-[8px] text-slate-400">${p.d}</span></button>`); b.addEventListener('click', () => ponerPersona(k)); $('personas').appendChild(b); });
       Object.entries(CARAS).forEach(([k, c]) => { const b = nodo(`<button type="button" data-cara="${k}" class="glass-btn py-1 rounded-lg text-[9px] text-slate-200">${c.n}</button>`); b.addEventListener('click', () => ponerCara(k)); $('rostro-caras').appendChild(b); });
       const grupo = (n) => { const d = nodo(`<details class="rounded-xl border border-slate-700/50 bg-slate-950/50 px-1.5 py-1"><summary class="text-[9px] text-slate-300 hover:text-amber-300 cursor-pointer select-none">${n}</summary><div class="pt-1.5 space-y-1"></div></details>`); grupos.appendChild(d); return d.lastChild; };
       const desliza = (caja, nombre, min, lee, pone, id) => {
@@ -36787,25 +36883,208 @@
       $('rostro-fijo').addEventListener('change', (e) => { ROSTRO.fijo = e.target.checked; });
       $('rostro-tipo').addEventListener('change', (e) => { CABEZA.activa = e.target.value === 'nuevo'; sincronizarPanelRostro(); rehacer(); });
       sincronizarPanelRostro();
-      cargarCabeza().then(() => { ponMarcas(); sincronizarPanelRostro(); if (mannequinRoot && mannequinRoot.userData.isCreadorNative && CABEZA.activa && !CH().CONFIG.cara.faceTexture) rehacer(); })
+      Promise.all([cargarCabeza(), cargarExtremos().catch(e => console.warn('Manos y pies clásicos:', e))]).then(() => { ponMarcas(); sincronizarPanelRostro(); if (mannequinRoot && mannequinRoot.userData.isCreadorNative && CABEZA.activa && !CH().CONFIG.cara.faceTexture) rehacer(); })
         .catch(e => { CABEZA.fallo = true; CABEZA.activa = false; sincronizarPanelRostro(); console.warn('Rostro esculpido no disponible: se usa el clásico', e); });
     }
+
+    /* =========================================================================
+       PIEL DEL CUERPO, MANOS Y PIES
+       Manos y pies de tools/blender/crear_extremos.py (MakeHuman, CC0). La mano es una sola malla que se dobla
+       con las falanges de siempre; el resto del cuerpo conserva su forma y recibe poros, tono por zonas y uniones cosidas.
+       ========================================================================= */
+    const EXTREMOS = { datos: null, manos: new WeakMap() };
+    // El tono elegido se ve en pantalla tal cual (el visor aclara los colores sin convertir)
+// Las luces del estudio son fuertes: esta curva (medida con caras grises) da el color que hay que poner para que la piel SE VEA como la elegida
+    const PIEL_CURVA = [[0, 0], [.141, .03], [.227, .06], [.392, .12], [.525, .2], [.627, .285], [.718, .355], [.804, .41], [1, .50]];
+    const tonoPiel = (cfg) => {
+      const h = cfg.colors.skin; if (!usaRostro(cfg.cara)) return h; const c = new THREE.Color(h), l = c.r * .3 + c.g * .59 + c.b * .11;
+      ['r', 'g', 'b'].forEach(k => { const v = Math.min(1, (l + (c[k] - l) * (.74 + 1.25 * l * l)) * PIEL_BRILLO); let i = 1; while (i < PIEL_CURVA.length - 1 && PIEL_CURVA[i][0] < v) i++; const [a, p] = PIEL_CURVA[i - 1], [b, q] = PIEL_CURVA[i]; c[k] = p + (q - p) * (v - a) / (b - a); });
+      return '#' + c.getHexString();
+    };
+    const PIEL_BRILLO = 1.06;
+    async function cargarExtremos() {
+      const U = CABEZA.url, [g, piel, rel] = await Promise.all([new GLTFLoader().loadAsync(U + 'extremos.glb'), cargaImagen(U + 'piel_extremos.webp'), cargaImagen(U + 'relieve_extremos.webp')]), D = { N: 1024 };
+      const unir = (P) => { const m = new Map(), w = new Uint32Array(P.count); for (let i = 0; i < P.count; i++) { const k = [P.getX(i), P.getY(i), P.getZ(i)].map(v => Math.round(v * 2e5)).join(); if (!m.has(k)) m.set(k, m.size); w[i] = m.get(k); } return { w, n: m.size }; };
+      g.scene.traverse(o => { if (o.isMesh) { const a = o.geometry.attributes; D[o.name] = { pos: a.position, uv: a.uv, idx: o.geometry.index.array, dos: a._segundo, hue: a._huesos, ...unir(a.position), pulgar: o.userData.pulgar }; } });
+      // Los vértices de una costura comparten posición sólo si comparten huesos: basta la posición de reposo para soldarlos
+      D.piel = pixeles(piel, D.N); D.rel = new THREE.CanvasTexture(rel); D.rel.flipY = false; D.rel.colorSpace = THREE.NoColorSpace; D.rel.anisotropy = 4;
+      const c = D.lienzo = document.createElement('canvas'); c.width = c.height = D.N; D.mapa = new THREE.CanvasTexture(c); D.mapa.flipY = false; D.mapa.colorSpace = THREE.SRGBColorSpace; D.mapa.anisotropy = 8;
+      D.mat = new THREE.MeshStandardMaterial({ name: 'Piel_Manos_Pies', color: 0xffffff, map: D.mapa, normalMap: D.rel, normalScale: new THREE.Vector2(.32, -.32), roughness: .62, metalness: 0, envMapIntensity: .25, userData: { lineal: true } });
+      EXTREMOS.datos = D;
+    }
+    // Con guantelete, la mano de dentro lleva guante de cuero
+    function vestirManos() {
+      if (!EXTREMOS.datos || !mannequinRoot) return; ['L', 'R'].forEach(l => {
+        const m = mannequinRoot.getObjectByName('PielMano_' + l); if (!m) return; let cubre = false; m.parent.traverse(o => { if (/^(Gauntlet_|GauntletFingerLame|Guantelete)/.test(o.name)) cubre = true; });
+        if (cubre) m.material = EXTREMOS.guante || (EXTREMOS.guante = new THREE.MeshStandardMaterial({ name: 'Guante_Cuero', color: '#1d1410', roughness: .8, metalness: 0, normalMap: EXTREMOS.datos.rel, normalScale: new THREE.Vector2(.5, -.5), envMapIntensity: .4 }));
+        else if (m.material === EXTREMOS.guante) m.material = EXTREMOS.datos.mat;
+      });
+    }
+    const EXT_K = [.955, .935, .925];           // tono medio de la piel del cuerpo
+    function pintarExtremos(hex) {
+      const D = EXTREMOS.datos; if (!D || D.tono === hex) return; D.tono = hex;
+      const S = colorRGB(hex), x = D.lienzo.getContext('2d'), im = x.createImageData(D.N, D.N), o = im.data, p = D.piel;
+      for (let i = 0; i < o.length; i += 4) { for (let c = 0; c < 3; c++) { const v = p[i + c] / 170 * S[c] * EXT_K[c]; o[i + c] = A_SRGB[v >= 1 ? 1024 : v * 1024 | 0]; } o[i + 3] = 255; }
+      x.putImageData(im, 0, 0); D.mapa.needsUpdate = true;
+    }
+    // Las piezas antiguas siguen sirviendo de medida para las armaduras, pero no se dibujan
+    const soloMedida = (m) => { m.userData.soloMedida = true; m.layers.disableAll(); m.castShadow = false; };
+    function normalesSoldadas(P, N, I, W, n) {
+      const a = new Float32Array(n * 3);
+      for (let t = 0; t < I.length; t += 3) {
+        const i = I[t] * 3, j = I[t + 1] * 3, k = I[t + 2] * 3, ux = P[j] - P[i], uy = P[j + 1] - P[i + 1], uz = P[j + 2] - P[i + 2], vx = P[k] - P[i], vy = P[k + 1] - P[i + 1], vz = P[k + 2] - P[i + 2], x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
+        for (const q of [I[t], I[t + 1], I[t + 2]]) { const w = W[q] * 3; a[w] += x; a[w + 1] += y; a[w + 2] += z; }
+      }
+      for (let i = 0; i < W.length; i++) { const w = W[i] * 3, l = Math.hypot(a[w], a[w + 1], a[w + 2]) || 1; N[i * 3] = a[w] / l; N[i * 3 + 1] = a[w + 1] / l; N[i * 3 + 2] = a[w + 2] / l; }
+    }
+    function mallaExtremo(clave, dir) {
+      const M = EXTREMOS.datos[clave], g = new THREE.BufferGeometry(), n = M.pos.count; g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(M.pos.array), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('uv', M.uv.clone());
+      const I = M.idx.slice(); if (dir < 0) for (let t = 0; t < I.length; t += 3) { const q = I[t + 1]; I[t + 1] = I[t + 2]; I[t + 2] = q; }
+      g.setIndex(new THREE.BufferAttribute(I, 1)); const m = new THREE.Mesh(g, EXTREMOS.datos.mat); m.castShadow = m.receiveShadow = true; m.userData.pielPropia = true; return m;
+    }
+    // Radio (x, z) de una malla de torno a una altura dada
+    function radioEn(geo, y, e, tol = .012) { const P = geo.attributes.position; let x = 0, a = 1, b = -1; for (let i = 0; i < P.count; i++) if (Math.abs(P.getY(i) - y) < tol) { x = Math.max(x, Math.abs(P.getX(i))); a = Math.min(a, P.getZ(i)); b = Math.max(b, P.getZ(i)); } return { x: x / e, z0: a / e, z1: b / e }; }
+    function montarMano(mano, lado, antebrazo, largo, escala) {
+      const D = EXTREMOS.datos; if (!D) return; const dir = lado === 'L' ? 1 : -1;
+      mano.traverse(o => { if (o.isMesh) soloMedida(o); });
+      const m = mallaExtremo('Mano', dir); const u = mano.userData;
+      
+      // El pulgar esculpido nace en su sitio natural: se recolocan sus dos articulaciones (y con ellas las láminas del guantelete)
+      const g = D.Mano.pulgar, th = u.thumb, pon = (h, p, e) => { h.position.set(p[0] * dir, p[1], p[2]); h.rotation.set(e[0], e[1] * dir, e[2] * dir); h.userData.curlGain *= 1.1; h.userData.curlBase = e[2] * dir - h.userData.curlGain * .12; h.rotation.z = h.userData.curlBase + h.userData.curlGain * (u.restCurl ?? .12); }; pon(th.pivot, g.p, g.e); pon(th.distal, g.p2, g.e2);
+      const F = u.fingers.flatMap(f => f.joints); m.name = 'PielMano_' + lado; mano.add(m); EXTREMOS.manos.set(mano, { m, H: [null, ...F, u.thumb.pivot, u.thumb.distal], dir, r: radioEn(antebrazo, -largo, escala) }); doblarMano(mano); return m;
+    }
+    function doblarMano(mano) {
+      const d = mano && EXTREMOS.manos.get(mano); if (!d) return; const { m, H, dir, r } = d, M = EXTREMOS.datos.Mano;
+      const firma = H.reduce((a, h) => a + (h ? h.rotation.x.toFixed(3) + h.rotation.z.toFixed(3) : ''), ''); if (firma === d.firma) return; d.firma = firma;
+      const T = H.map(h => { const q = new THREE.Matrix4(); if (!h) return q; for (let k = h; k && k !== mano; k = k.parent) { k.updateMatrix(); q.premultiply(k.matrix); } return q; });
+      const E = T.map(t => t.elements), P = m.geometry.attributes.position.array, A = M.pos.array, B = M.dos.array, U = M.hue.array;
+      for (let i = 0; i < M.pos.count; i++) {
+        const a = E[U[i * 4]], b = E[U[i * 4 + 1]], wa = U[i * 4 + 2], wb = U[i * 4 + 3], x = A[i * 3] * dir, y = A[i * 3 + 1], z = A[i * 3 + 2], X = B[i * 3] * dir, Y = B[i * 3 + 1], Z = B[i * 3 + 2];
+        for (let c = 0; c < 3; c++) P[i * 3 + c] = (a[c] * x + a[4 + c] * y + a[8 + c] * z + a[12 + c]) * wa + (b[c] * X + b[4 + c] * Y + b[8 + c] * Z + b[12 + c]) * wb;
+      }
+      if (!d.puno) { let x0 = 1, x1 = -1, z0 = 1, z1 = -1; for (let i = 0; i < M.pos.count; i++) if (Math.abs(P[i * 3 + 1]) < .006) { x0 = Math.min(x0, P[i * 3]); x1 = Math.max(x1, P[i * 3]); z0 = Math.min(z0, P[i * 3 + 2]); z1 = Math.max(z1, P[i * 3 + 2]); } d.puno = [x0, x1, z0, z1]; }
+      ajustarPuno(P, d.puno, r, -.040, .004);
+      normalesSoldadas(P, m.geometry.attributes.normal.array, m.geometry.index.array, M.w, M.n); m.geometry.attributes.position.needsUpdate = m.geometry.attributes.normal.needsUpdate = true; m.geometry.computeBoundingSphere(); m.geometry.computeBoundingBox();
+    }
+    // El arranque de la mano (o del pie) toma el ancho de la muñeca (o del tobillo) y se mete por dentro
+    function ajustarPuno(P, q, r, y0, y1) {
+      const cx = (q[0] + q[1]) / 2, cz = (q[2] + q[3]) / 2, ax = (q[1] - q[0]) / 2, az = (q[3] - q[2]) / 2, bz = (r.z0 + r.z1) / 2, fz = (r.z1 - r.z0) / 2, st = THREE.MathUtils.smoothstep;
+      for (let i = 0; i < P.length; i += 3) { const y = P[i + 1], w = st(y, y0, y1); if (w <= 0) continue; const k = 1 - .16 * st(y, y1, y1 + .022); P[i] += ((P[i] - cx) / ax * r.x * k - P[i]) * w; P[i + 2] += (bz + (P[i + 2] - cz) / az * fz * k - P[i + 2]) * w; }
+    }
+    function montarPie(pie, lado, espinilla, largo, escala) {
+      const D = EXTREMOS.datos; if (!D) return; const dir = lado === 'L' ? 1 : -1, M = D.Pie;
+      pie.traverse(o => { if (o.isMesh) soloMedida(o); });
+      const m = mallaExtremo('Pie', dir), P = m.geometry.attributes.position.array; m.name = 'PielPie_' + lado; m.userData.isAnkleBridge = true; if (dir < 0) for (let i = 0; i < P.length; i += 3) P[i] *= -1;
+      let q = [1, -1, 1, -1]; for (let i = 0; i < P.length; i += 3) if (Math.abs(P[i + 1] - .035) < .008) q = [Math.min(q[0], P[i]), Math.max(q[1], P[i]), Math.min(q[2], P[i + 2]), Math.max(q[3], P[i + 2])];
+      ajustarPuno(P, q, radioEn(espinilla, -largo + .035 * escala, escala), -.012, .036);
+      normalesSoldadas(P, m.geometry.attributes.normal.array, m.geometry.index.array, M.w, M.n); m.geometry.computeBoundingSphere(); pie.add(m); return m;
+    }
+
+    // ---- Piel del resto del cuerpo
+    const PIEL_CUERPO = { mats: {} };
+    function texturasPiel() {
+      if (PIEL_CUERPO.tex) return PIEL_CUERPO.tex; const N = 512; let sem = 21; const az = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
+      const capa = (n) => { const r = Float32Array.from({ length: n * n }, az), o = new Float32Array(N * N); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const a = x / N * n, b = y / N * n, i = a | 0, j = b | 0, s = (t) => t * t * (3 - 2 * t), f = s(a - i), h = s(b - j), q = (u, v) => r[(v % n) * n + u % n]; o[y * N + x] = (q(i, j) * (1 - f) + q(i + 1, j) * f) * (1 - h) + (q(i, j + 1) * (1 - f) + q(i + 1, j + 1) * f) * h; } return o; };
+      const g = capa(5), m = capa(17), f = capa(60), v = capa(128), H = new Float32Array(N * N), c = document.createElement('canvas'), d = document.createElement('canvas'); c.width = c.height = d.width = d.height = N;
+      // red fina de la piel: celdas entre poros
+      const K = 74, px = Float32Array.from({ length: K * K * 2 }, az); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const a = x / N * K, b = y / N * K, i = a | 0, j = b | 0; let d1 = 9, d2 = 9; for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) { const u = (i + p + K) % K, w = (j + q + K) % K, e = Math.hypot(i + p + px[(w * K + u) * 2] - a, j + q + px[(w * K + u) * 2 + 1] - b); if (e < d1) { d2 = d1; d1 = e; } else if (e < d2) d2 = e; } H[y * N + x] = Math.min(1, (d2 - d1) * 2.2) * .8 + v[y * N + x] * .35 + f[y * N + x] * .3; }
+      const X = c.getContext('2d'), Y = d.getContext('2d'), A = X.createImageData(N, N), B = Y.createImageData(N, N);
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x, j = i * 4, r = (g[i] - .5) * .06 + (m[i] - .5) * .06, l = .955 + (f[i] - .5) * .05 + (H[i] - .8) * .035, dx = H[y * N + (x + 1) % N] - H[y * N + (x + N - 1) % N], dy = H[((y + 1) % N) * N + x] - H[((y + N - 1) % N) * N + x], n = Math.hypot(dx * .8, dy * .8, 1); A.data[j] = A_SRGB[Math.min(1024, (l + r * .15) * 1024 | 0)]; A.data[j + 1] = A_SRGB[Math.min(1024, (l - r) * 1024 | 0)]; A.data[j + 2] = A_SRGB[Math.min(1024, (l - r * 1.15) * 1024 | 0)]; A.data[j + 3] = 255; B.data[j] = 127.5 - dx * .8 / n * 127.5; B.data[j + 1] = 127.5 + dy * .8 / n * 127.5; B.data[j + 2] = 127.5 + 127.5 / n; B.data[j + 3] = 255; }
+      X.putImageData(A, 0, 0); for (let i = 0; i < 9; i++) { X.fillStyle = `rgba(95,55,40,${.25 + az() * .35})`; X.beginPath(); X.arc(az() * N, az() * N, .8 + az() * 1.3, 0, 7); X.fill(); } Y.putImageData(B, 0, 0); return (PIEL_CUERPO.tex = [c, d]);
+    }
+    function materialPiel(parte) {
+      if (PIEL_CUERPO.mats[parte]) return PIEL_CUERPO.mats[parte]; const [c, d] = texturasPiel(), [u, v] = { torso: [8, 6], cuello: [3, 2], brazo: [3, 3], antebrazo: [2, 3], muslo: [4, 5], espinilla: [3, 4] }[parte];
+      const T = (q, cs) => { const t = new THREE.CanvasTexture(q); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(u, v); t.colorSpace = cs; t.anisotropy = 4; return t; };
+      return (PIEL_CUERPO.mats[parte] = new THREE.MeshStandardMaterial({ name: 'Piel_' + parte, map: T(c, THREE.SRGBColorSpace), normalMap: T(d, THREE.NoColorSpace), normalScale: new THREE.Vector2(.35, .35), roughness: .62, metalness: 0, envMapIntensity: .25, vertexColors: true, userData: { lineal: true } }));
+    }
+    function sincronizarPielCuerpo(cfg) {
+      const h = tonoPiel(cfg); Object.values(PIEL_CUERPO.mats).forEach(m => { m.color.set(h); m.userData.lineal = usaRostro(cfg.cara); }); pintarExtremos(h); if (EXTREMOS.datos) EXTREMOS.datos.mat.userData.lineal = usaRostro(cfg.cara);
+    }
+    // Tono por zonas (codos, rodillas, pliegues) en color de vértice y uniones entre piezas con la misma normal a ambos lados
+    function vestirPiel(raiz, cfg) {
+      if (!CABEZA.activa || !EXTREMOS.datos) return; const M = {}; raiz.traverse(o => { if (o.isMesh && o.name) M[o.name] = o; });
+      const partes = [['Torso_Chest_Mesh', 'torso'], ['Neck_Mesh', 'cuello'], ...['L', 'R'].flatMap(s => [[`UpperArm_${s}_Mesh`, 'brazo'], [`Forearm_${s}_Mesh`, 'antebrazo'], [`Thigh_${s}_Mesh`, 'muslo'], [`Shin_${s}_Mesh`, 'espinilla']])], st = THREE.MathUtils.smoothstep;
+      partes.forEach(([n, parte]) => {
+        const o = M[n]; if (!o) return; o.material = materialPiel(parte); const g = o.geometry, P = g.attributes.position, N = g.attributes.normal, I = g.index.array, k = P.count, cav = new Float32Array(k), num = new Float32Array(k), C = new Float32Array(k * 3);
+        for (let t = 0; t < I.length; t += 3) for (let e = 0; e < 3; e++) { const a = I[t + e], b = I[t + (e + 1) % 3], dx = P.getX(b) - P.getX(a), dy = P.getY(b) - P.getY(a), dz = P.getZ(b) - P.getZ(a), l = dx * dx + dy * dy + dz * dz + 1e-9; cav[a] += (dx * N.getX(a) + dy * N.getY(a) + dz * N.getZ(a)) / l; num[a]++; cav[b] -= (dx * N.getX(b) + dy * N.getY(b) + dz * N.getZ(b)) / l; num[b]++; }
+        g.computeBoundingBox(); const y0 = g.boundingBox.min.y, y1 = g.boundingBox.max.y;
+        for (let i = 0; i < k; i++) {
+          const h = Math.max(-1, Math.min(1, (cav[i] / Math.max(1, num[i]) + 6) / 26)), y = (P.getY(i) - y0) / (y1 - y0), z = P.getZ(i); let rojo = 0, osc = Math.max(0, h) * .20;
+          if (parte === 'brazo') rojo = st(y, .24, .06) * st(-z, -.01, .03) * .9 + st(y, .8, .95) * .25; else if (parte === 'antebrazo') rojo = st(y, .80, .95) * st(-z, -.01, .02) * .9 + st(y, .14, .02) * .2; else if (parte === 'muslo') rojo = st(y, .20, .07) * st(z, -.01, .03) * .8; else if (parte === 'espinilla') rojo = st(y, .82, .95) * st(z, -.01, .03) * .8 + st(y, .16, .04) * .3; else if (parte === 'torso') rojo = st(y, .75, .98) * .25; else rojo = .15;
+          rojo += Math.max(0, h) * .4; C[i * 3] = (1 - osc) * (1 - .02 * rojo); C[i * 3 + 1] = (1 - osc * 1.15) * (1 - .13 * rojo); C[i * 3 + 2] = (1 - osc * 1.15) * (1 - .15 * rojo);
+        }
+        g.setAttribute('color', new THREE.BufferAttribute(C, 3));
+      });
+      raiz.updateMatrixWorld(true); const pares = [['Neck_Mesh', 'Torso_Chest_Mesh', .035, .03]]; ['L', 'R'].forEach(s => pares.push([`UpperArm_${s}_Mesh`, 'Torso_Chest_Mesh', .08, .07], [`Forearm_${s}_Mesh`, `UpperArm_${s}_Mesh`, .03, .007], [`Shin_${s}_Mesh`, `Thigh_${s}_Mesh`, .035, .007], [`PielPie_${s}`, `Shin_${s}_Mesh`, .025, .006], [`PielMano_${s}`, `Forearm_${s}_Mesh`, .022, 0], [`Thigh_${s}_Mesh`, 'Torso_Chest_Mesh', .04, 0]));
+      const fin = pares.filter(([a, b]) => M[a] && M[b]).map(([a, b, r, k]) => coserPiezas(M[a], M[b], r, k)); fin.forEach(f => f()); if (M.Neck_Mesh && M.Head_Cranium_Mesh) coserPiezas(M.Neck_Mesh, M.Head_Cranium_Mesh, .02, 0, true)();
+      sincronizarPielCuerpo(cfg);
+    }
+    // Funde dos piezas que se cruzan: rellena el pliegue (unión suave de radio k) y reparte normal y color a ambos lados
+    function coserPiezas(A, B, r, k, soloA) {
+      const lee = (o) => { const p = o.geometry.attributes.position, n = o.geometry.attributes.normal, m = o.matrixWorld, nm = new THREE.Matrix3().getNormalMatrix(m), v = new THREE.Vector3(), P = new Float32Array(p.count * 3), N = new Float32Array(p.count * 3), M = new Map(); for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m).toArray(P, i * 3); v.fromBufferAttribute(n, i).applyMatrix3(nm).normalize().toArray(N, i * 3); const c = clave(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); (M.get(c) || M.set(c, []).get(c)).push(i); } return { o, P, N, M, n: p.count, C: o.geometry.attributes.color }; };
+      const clave = (x, y, z) => (Math.floor(x / r) + 512) * 1048576 + (Math.floor(y / r) + 512) * 1024 + Math.floor(z / r) + 512;
+      // para cada vértice de q: distancia al plano de la otra piezas, su normal y su color
+      const mide = (q, w) => { const R = []; for (let i = 0; i < q.n; i++) { const x = q.P[i * 3], y = q.P[i * 3 + 1], z = q.P[i * 3 + 2]; let sx = 0, sy = 0, sz = 0, sw = 0, dn = 0, c0 = 0, c1 = 0, c2 = 0; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let c = -1; c < 2; c++) { const L = w.M.get(clave(x + a * r, y + b * r, z + c * r)); if (L) for (const j of L) { const dx = x - w.P[j * 3], dy = y - w.P[j * 3 + 1], dz = z - w.P[j * 3 + 2], d = Math.sqrt(dx * dx + dy * dy + dz * dz); if (d < r) { const e = (1 - d / r) ** 4; sx += w.N[j * 3] * e; sy += w.N[j * 3 + 1] * e; sz += w.N[j * 3 + 2] * e; dn += (dx * w.N[j * 3] + dy * w.N[j * 3 + 1] + dz * w.N[j * 3 + 2]) * e; if (w.C) { c0 += w.C.getX(j) * e; c1 += w.C.getY(j) * e; c2 += w.C.getZ(j) * e; } sw += e; } } } if (sw > 1e-4) { const l = Math.hypot(sx, sy, sz) || 1; R.push([i, dn / sw, sx / l, sy / l, sz / l, c0 / sw, c1 / sw, c2 / sw]); } } return R; };
+      const a = lee(A), b = lee(B), v = new THREE.Vector3(), mv = (q, R) => { if (!k || !R.length) return; const p = q.o.geometry.attributes.position, inv = new THREE.Matrix4().copy(q.o.matrixWorld).invert(); R.forEach(t => { const h = Math.max(0, 1 - Math.abs(t[1]) / k), s = h * h * k * .25, i = t[0] * 3; if (s < 1e-5) return; v.set(q.N[i] + t[2] * .5, q.N[i + 1] + t[3] * .5, q.N[i + 2] + t[4] * .5).normalize().multiplyScalar(s); v.x += q.P[i]; v.y += q.P[i + 1]; v.z += q.P[i + 2]; v.applyMatrix4(inv); p.setXYZ(t[0], v.x, v.y, v.z); }); p.needsUpdate = true; soldarNormales(q.o.geometry); };
+      // La bola del hombro que asoma hacia el cuello se aplana sobre el tronco
+      if (A.name.startsWith('UpperArm')) { const c = new THREE.Vector3().setFromMatrixPosition(A.matrixWorld), sg = Math.sign(c.x), p = A.geometry.attributes.position, inv = new THREE.Matrix4().copy(A.matrixWorld).invert(); mide(a, b).forEach(t => { const i = t[0] * 3, m = THREE.MathUtils.smoothstep((c.x - a.P[i]) * sg, -.012, .038); if (t[1] <= 0 || m <= 0) return; const e = (t[1] + .0015) * m; for (let q = 0; q < 3; q++) a.P[i + q] -= t[2 + q] * e; v.set(a.P[i], a.P[i + 1], a.P[i + 2]).applyMatrix4(inv); p.setXYZ(t[0], v.x, v.y, v.z); }); }
+      const Ra = mide(a, b), Rb = soloA ? [] : mide(b, a); mv(a, Ra); mv(b, Rb);
+      return () => { const mez = (q, w, R) => { if (!R.length) return; const N = q.o.geometry.attributes.normal, nm = new THREE.Matrix3().getNormalMatrix(q.o.matrixWorld), inv = nm.clone().invert(); R.forEach(t => { const f = .5 * (1 - THREE.MathUtils.smoothstep(Math.abs(t[1]), .001, Math.max(k || 0, r * .6))); if (f < .01) return; v.fromBufferAttribute(N, t[0]).applyMatrix3(nm).normalize().multiplyScalar(1 - f); v.x += t[2] * f; v.y += t[3] * f; v.z += t[4] * f; v.applyMatrix3(inv).normalize(); N.setXYZ(t[0], v.x, v.y, v.z); if (q.C && w.C) q.C.setXYZ(t[0], q.C.getX(t[0]) * (1 - f) + t[5] * f, q.C.getY(t[0]) * (1 - f) + t[6] * f, q.C.getZ(t[0]) * (1 - f) + t[7] * f); }); N.needsUpdate = true; }; const x = lee(A), y = lee(B); mez(x, y, mide(x, y)); if (!soloA) mez(y, x, mide(y, x)); };
+    }
+    function soldarNormales(g) {
+      if (!g.userData.sol) { const P = g.attributes.position, m = new Map(), w = new Uint32Array(P.count); for (let i = 0; i < P.count; i++) { const c = Math.round(P.getX(i) * 2e4) + ',' + Math.round(P.getY(i) * 2e4) + ',' + Math.round(P.getZ(i) * 2e4); if (!m.has(c)) m.set(c, m.size); w[i] = m.get(c); } SOLD.set(g, { w, n: m.size }); g.userData.sol = 1; }
+      const S = SOLD.get(g); if (S) { normalesSoldadas(g.attributes.position.array, g.attributes.normal.array, g.index.array, S.w, S.n); g.attributes.normal.needsUpdate = true; }
+    }
+    const SOLD = new WeakMap();
 
     let hairGlbKey = null, hairGlbObj = null;
     // Bajo una corona de Blender el pelo se hunde en el aro; con los demás cascos va pegado al cráneo
     function formaMelena() {
       if (STATE.equipment.helmet > 0) return 'casco';
+      const vo = STATE.fit && STATE.fit.villagerOutfit; if (vo && /cap|beanie|hat|beret|kerchief/.test(vo.head || '')) return 'casco';
       const d = PIEZAS_BLENDER.find(q => q.slot === 'helmet'), c = pideBlender(d);
       return c && PETO_BLENDER.cache[d.letra + c.idx] ? 'corona' : '';
     }
+    const mallasPeto = () => { const s = new Set(); (slotArmorMeshes.torso || []).concat(armorSockets.torso || []).forEach(g => g && g.traverse(o => { if (o.isMesh && o.visible && o.geometry.attributes.position) s.add(o); })); return [...s]; };
+    // Contorno del peto visto desde la cabeza: por cada dirección, hasta dónde sube y cuánto sobresale a cada altura
+    function contornoPeto() {
+      const H = armorSockets.hair; if (!H) return null;
+      const NA = 48, NY = 33, Y0 = -.48, DY = .02, R = new Float32Array(NA * NY), alto = new Float32Array(NA).fill(-9), v = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), M = new THREE.Matrix4();
+      H.updateWorldMatrix(true, false); const inv = H.matrixWorld.clone().invert(), mete = (p) => {
+        const r = Math.hypot(p.x, p.z); if (r > .40 || p.y < Y0 || p.y > .16) return; const k = Math.floor((Math.atan2(p.x, p.z) / 6.2832 + 1) * NA) % NA, y = Math.min(NY - 1, Math.floor((p.y - Y0) / DY)), i = k * NY + y;
+        if (r < .27 && r > R[i]) R[i] = r; if (r < .36 && p.y > alto[k]) alto[k] = p.y;
+      };
+      mallasPeto().forEach(o => {
+        o.updateWorldMatrix(true, false); if (o.userData.soloMedida || !o.geometry.attributes.position) return; const g = o.geometry, P = g.attributes.position, I = g.index, n = I ? I.count : P.count; M.multiplyMatrices(inv, o.matrixWorld);
+        for (let t = 0; t < n; t += 3) { v.set(0, 0, 0); for (let q = 0; q < 3; q++) { a.fromBufferAttribute(P, I ? I.getX(t + q) : t + q).applyMatrix4(M); mete(a); v.add(a); if (q) { b.lerp(a, .5); mete(b); } b.copy(a); } mete(v.multiplyScalar(1 / 3)); }
+      });
+      const al = Array.from(alto, (_, k) => Math.max(...[-1, 0, 1].map(d => alto[(k + d + NA) % NA])));
+      const S = new Float32Array(NA * NY); for (let k = 0; k < NA; k++) for (let y = 0; y < NY; y++) { let m = 0; for (let d = -2; d <= 2; d++) for (let e = -1; e <= 1; e++) if (y + e >= 0 && y + e < NY) m = Math.max(m, R[((k + d + NA) % NA) * NY + y + e]); S[k * NY + y] = m; }
+      for (let v = 0; v < 3; v++) { const B = Float32Array.from(S); for (let k = 0; k < NA; k++) for (let y = 0; y < NY; y++) { let m = 0, w = 0; for (let d = -1; d <= 1; d++) for (let e = -1; e <= 1; e++) if (y + e >= 0 && y + e < NY) { const q = B[((k + d + NA) % NA) * NY + y + e]; m += q; w++; } S[k * NY + y] = m / w; } }   // sin escalones
+      const lee = (x, y, z) => { const k = (Math.atan2(x, z) / 6.2832 + 1) * NA - .5, h = Math.min(NY - 1.001, Math.max(0, (y - Y0) / DY - .5)), i = Math.floor(k), j = Math.floor(h), a = k - i, b = h - j, g = (p, q) => S[((p % NA) + NA) % NA * NY + q]; return (g(i, j) * (1 - a) + g(i + 1, j) * a) * (1 - b) + (g(i, j + 1) * (1 - a) + g(i + 1, j + 1) * a) * b; };
+      return { al, lee, NA, Y0 };
+    }
+    function peloSobrePeto(g, C) {
+      const P = g.attributes.position.array, n = P.length / 3, fuera = new Uint8Array(n); let hay = 0;
+      for (let i = 0; i < n; i++) {
+        const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2]; if (y > .16) continue; const r = Math.hypot(x, z), k = Math.floor((Math.atan2(x, z) / 6.2832 + 1) * C.NA) % C.NA, al = C.al[k];
+        if (al > .0) { if (y < al - .03) { fuera[i] = 1; hay++; } continue; }                                  // cuello alto: por dentro
+        if (y > -.02 || y < C.Y0) continue; const R = C.lee(x, y, z), f = THREE.MathUtils.smoothstep(-y, .02, .13) * .92, q = R + .006 + (r / .3) * .008;
+        if (r > .02 && r < q) { const e = Math.min(1 + (q / r - 1) * f, 1 + .085 / r); P[i * 3] = x * e; P[i * 3 + 2] = z * e; }
+      }
+      const I = g.userData.indice; if (!hay) { g.setIndex(new THREE.BufferAttribute(I, 1)); return; }
+      const J = new I.constructor(I.length); let m = 0; for (let t = 0; t < I.length; t += 3) { const a = I[t], b = I[t + 1], c = I[t + 2]; if (fuera[a] && fuera[b] && fuera[c]) continue; J[m++] = a; J[m++] = b; J[m++] = c; }
+      g.setIndex(new THREE.BufferAttribute(J.slice(0, m), 1));
+    }
     function ajustarMelena(forzar) {
       if (!hairGlbObj || !hairGlbObj.userData.tarjetas) return;
-      const forma = formaMelena(); if (!forzar && hairGlbObj.userData.forma === forma) return;
-      hairGlbObj.userData.forma = forma;
+      const forma = formaMelena(), arm = peloArmado(), ropa = !arm && Boolean(STATE.fit && STATE.fit.villagerOutfit); let peso = 0; if (arm || ropa) mallasPeto().forEach(o => { peso += o.geometry.attributes.position.count + o.geometry.id * .001; }); const firma = forma + arm + ropa + peso.toFixed(3); if (!forzar && hairGlbObj.userData.forma === firma) return;
+      hairGlbObj.userData.forma = firma; let C = null;
       hairGlbObj.traverse(o => {
         const q = o.userData.formas; if (!q) return;
-        const P = o.geometry.attributes.position, d = q[forma];
-        for (let i = 0; i < P.array.length; i++) P.array[i] = q.base[i] + (d ? d[i] : 0);
+        const P = o.geometry.attributes.position, d = q[forma], a = arm ? q.armado : null;
+        for (let i = 0; i < P.array.length; i++) P.array[i] = q.base[i] + (d ? d[i] : 0) + (a ? a[i] : 0);
+        if (q.armado) { const g = o.geometry; if (!g.userData.indice) g.userData.indice = g.index.array; if ((arm || ropa) && (C = C || contornoPeto())) peloSobrePeto(g, C); else if (g.index.array !== g.userData.indice) g.setIndex(new THREE.BufferAttribute(g.userData.indice, 1)); }
         P.needsUpdate = true; o.geometry.computeBoundingSphere(); o.geometry.computeBoundingBox();
       });
     }
@@ -36824,17 +37103,28 @@
         setHairPresetColor(HAIR_CONFIG.colorRoot, HAIR_CONFIG.colorTip, HAIR_CONFIG.colorHighlight, true); syncHairUISliders(); rebuildCurrentHair();
       }
     }
+    const TEX_MECHONES = {};
+    function texturaMechones(n) {
+      if (!TEX_MECHONES[n]) { const t = TEX_MECHONES[n] = new THREE.TextureLoader().load('peinados/' + n + '.webp', () => { t.listo = true; }); t.flipY = false; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; }
+      return TEX_MECHONES[n];
+    }
+    // La melena se aparta por fuera de las hombreras y del espaldar
+    const peloArmado = () => (STATE.equipment.torso > 0 || STATE.equipment.shoulders > 0) && !(STATE.fit && STATE.fit.villagerOutfit);
     function montarMelena(scene) {
       const obj = new THREE.Group(); obj.userData.tarjetas = true;
       scene.traverse(o => {
         if (!o.isMesh) return;
-        const g = o.geometry.clone(), mo = g.morphAttributes.position || [], P = g.attributes.position, formas = { base: Float32Array.from(P.array) };
-        Object.entries(o.morphTargetDictionary || {}).forEach(([n, i]) => { if (mo[i]) formas[n] = mo[i].array; });
-        g.morphAttributes = {}; g.setAttribute('aTangent', g.attributes._fibra); g.setAttribute('aStrandData', g.attributes._capa);
-        g.deleteAttribute('_fibra'); g.deleteAttribute('_capa');
-        const mat = createAnisotropicHairShader(true, 0.30), t = o.material.map;
+        const g = o.geometry.clone(), mo = g.morphAttributes.position || [], E = o.scale.x, formas = {};
+        // Las mallas nuevas guardan posiciones y formas en 16 bits: se pasan a decimales con su escala
+        const lee = (a, n, e) => { const r = new Float32Array(a.count * n); for (let i = 0; i < a.count; i++) { r[i * n] = a.getX(i) * e; r[i * n + 1] = a.getY(i) * e; if (n > 2) r[i * n + 2] = a.getZ(i) * e; } return new THREE.BufferAttribute(r, n); };
+        g.setAttribute('position', lee(g.attributes.position, 3, E)); g.setAttribute('normal', lee(g.attributes.normal, 3, 1)); g.setAttribute('uv', lee(g.attributes.uv, 2, 1)); formas.base = Float32Array.from(g.attributes.position.array);
+        Object.entries(o.morphTargetDictionary || {}).forEach(([n, i]) => { if (mo[i]) formas[n] = lee(mo[i], 3, E).array; });
+        g.morphAttributes = {}; g.setAttribute('aTangent', lee(g.attributes._fibra, 3, 1)); g.setAttribute('aStrandData', lee(g.attributes._capa, 2, g.attributes._capa.normalized ? 1.25 : 1));
+        if (o.userData.tramo) { const f = g.attributes.aTangent, q = new Float32Array(f.count); for (let i = 0; i < f.count; i++) q[i] = 1 + Math.min(1, Math.max(0, Math.hypot(f.getX(i), f.getY(i), f.getZ(i)) * 2 - 1)); g.setAttribute('aTramo', new THREE.BufferAttribute(q, 1)); }
+        const conTramo = Boolean(g.attributes.aTramo); g.deleteAttribute('_fibra'); g.deleteAttribute('_capa');
+        const mat = createAnisotropicHairShader(true, 0.30), t = o.material.map || texturaMechones(o.userData.textura || 'mechones');
         t.colorSpace = THREE.NoColorSpace; t.anisotropy = 4; t.needsUpdate = true;
-        mat.uniforms.uAlphaMap = { value: t }; mat.uniforms.uTexContrast.value = 1.0; mat.userData.atlasFino = true;
+        mat.uniforms.uAlphaMap = { value: t }; mat.uniforms.uTexContrast.value = 1.0; mat.userData.atlasFino = true; mat.userData.tramo = conTramo;
         // El borde suave de las hebras no debe dejar el lienzo semitransparente
         mat.blending = THREE.CustomBlending; mat.blendSrc = THREE.OneFactor; mat.blendDst = THREE.ZeroFactor; mat.blendSrcAlpha = THREE.ZeroFactor; mat.blendDstAlpha = THREE.OneFactor;
         const m = new THREE.Mesh(g, mat); m.name = o.name; m.userData.formas = formas; m.userData.isHairGlb = true;
@@ -36843,16 +37133,20 @@
       return obj;
     }
     const _hairGlbCache = {};
+    function plegarOrejas() {
+      const G = CABEZA.grupo; if (!G) return; const k = hairGlbObj && hairGlbObj.userData.tapaOrejas && HAIR_CONFIG.visible && (ROSTRO.formas.oreja_elfo || 0) < .3 ? .42 : 1;
+      G.children.forEach(o => { if (/^ear_[01]$/.test(o.name)) o.scale.x = k; });
+    }
     function attachHairGlb() {
       if (hairGlbObj && hairGlbObj.parent) hairGlbObj.parent.remove(hairGlbObj);
-      hairGlbObj = null;
+      hairGlbObj = null; plegarOrejas(); if (CABEZA.mapa && CABEZA.colores && (!hairGlbKey || !/^p_/.test(hairGlbKey))) pintarRostro();
       if (!hairGlbKey || !armorSockets.hair) return;
       const def = HAIR_GLB_STYLES[hairGlbKey];
       const place = (scene) => {
         if (def.tarjetas) {
           if (hairGlbObj && hairGlbObj.parent) hairGlbObj.parent.remove(hairGlbObj);
-          hairGlbObj = montarMelena(scene); hairGlbObj.name = 'HairGLB_' + hairGlbKey;
-          armorSockets.hair.add(hairGlbObj); ajustarMelena(true); hairGlbObj.visible = HAIR_CONFIG.visible; return;
+          hairGlbObj = montarMelena(scene); hairGlbObj.userData.tapaOrejas = Boolean(scene.children[0] && scene.children[0].userData.tapa_orejas) || scene.userData.tapa_orejas; hairGlbObj.name = 'HairGLB_' + hairGlbKey;
+          armorSockets.hair.add(hairGlbObj); ajustarMelena(true); hairGlbObj.visible = HAIR_CONFIG.visible; plegarOrejas(); if (CABEZA.mapa && CABEZA.colores) pintarRostro(); return;
         }
         const obj = scene.clone(true);
         let sep = 0.15, eyeDy = 0.02;
@@ -39796,9 +40090,29 @@
     // En r186 el exportador lee la escena de forma asíncrona, DESPUÉS de que fn() devuelva: los
     // metadatos sólo se pueden devolver cuando acaba (fn recibe 'done' para llamarlo en onDone/onError).
     // Restaurarlos antes dejaba ~200 MB de metadatos internos dentro del .GLB.
+    function peloExportable(mesh, cache) {
+      const m = mesh.material, u = m.uniforms || {}, A = (u.uColorRoot || hairUniforms.uColorRoot).value, B = (u.uColorTip || hairUniforms.uColorTip).value, lin = (v) => Math.pow(v, 2.2);
+      const am = u.uUseAlpha && u.uUseAlpha.value > .5 && u.uAlphaMap && u.uAlphaMap.value, img = am && am.image, tramo = mesh.geometry.attributes.aTramo, capa = mesh.geometry.attributes.aStrandData; let mapa = null;
+      if (img && img.width) {
+        if (!cache.has(am.uuid)) {
+          const c = document.createElement('canvas'); c.width = Math.min(1024, img.width); c.height = Math.min(1024, img.height); const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height);
+          const d = x.getImageData(0, 0, c.width, c.height); for (let i = 0; i < d.data.length; i += 4) d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.round(115 + .55 * d.data[i]); x.putImageData(d, 0, 0);
+          const t = new THREE.CanvasTexture(c); t.flipY = am.flipY; t.wrapS = am.wrapS; t.wrapT = am.wrapT; t.colorSpace = THREE.SRGBColorSpace; cache.set(am.uuid, t);
+        }
+        mapa = cache.get(am.uuid);
+      }
+      const P = mesh.geometry.attributes.position, UV = mesh.geometry.attributes.uv, q = new Float32Array(P.count * 3);
+      for (let i = 0; i < P.count; i++) { const g = tramo ? Math.max(0, tramo.getX(i) - 1) : (UV ? Math.min(1, Math.max(0, UV.getY(i))) : .5), t = .15 + .85 * g, o = capa ? .55 + .45 * Math.min(1, capa.getX(i)) : 1; ['r', 'g', 'b'].forEach((k, n) => { q[i * 3 + n] = lin((A[k] + (B[k] - A[k]) * t) * o); }); }
+      const viejo = mesh.geometry, g = new THREE.BufferGeometry(); ['position', 'normal', 'uv'].forEach(k => { if (viejo.attributes[k]) g.setAttribute(k, viejo.attributes[k]); }); g.setIndex(viejo.index); g.setAttribute('color', new THREE.BufferAttribute(q, 3));
+      mesh.geometry = g; mesh.material = new THREE.MeshStandardMaterial({ name: 'Cabello', color: 0xffffff, map: mapa, vertexColors: true, roughness: .55, metalness: 0, side: THREE.DoubleSide, alphaTest: mapa ? .3 : 0 });
+      return () => { mesh.geometry = viejo; mesh.material = m; g.dispose(); };
+    }
     function runWithCleanUserData(root, fn) {
       const saved = [];
       const clean = (obj) => { if (obj && obj.userData && Object.keys(obj.userData).length) { saved.push([obj, obj.userData]); obj.userData = {}; } };
+      const medidas = []; root.traverse(n => { if (n.userData.soloMedida) { medidas.push(n); n.isMesh = false; } });   // se exportan como nodos sin malla
+      const pelos = [], cachePelo = new Map(); root.traverse(n => { if (n.isMesh && !n.isInstancedMesh && n.material && n.material.isShaderMaterial && n.visible && n.geometry.attributes.position) pelos.push(n); });
+      const vuelta = pelos.map(n => peloExportable(n, cachePelo));
       root.traverse(n => {
         clean(n);
         if (n.geometry) clean(n.geometry);
@@ -39806,12 +40120,12 @@
       });
       exportBusy = true;
       let finished = false;
-      const done = () => { if (finished) return; finished = true; saved.forEach(([o, u]) => { o.userData = u; }); exportBusy = false; };
+      const done = () => { if (finished) return; finished = true; medidas.forEach(m => { delete m.isMesh; }); vuelta.forEach(f => f()); saved.forEach(([o, u]) => { o.userData = u; }); exportBusy = false; };
       try { return fn(done); } catch (err) { done(); throw err; }
     }
 
     function isNodeVisibleChain(n, stopAt) {
-      let p = n;
+      let p = n; if (n.userData.soloMedida) return false;
       while (p && p !== stopAt.parent) { if (!p.visible) return false; p = p.parent; }
       return true;
     }
@@ -40065,7 +40379,7 @@
         if (!am || !am.image || !(u.uUseAlpha && u.uUseAlpha.value > 0.5)) return null;
         const root = (u.uColorRoot && u.uColorRoot.value) || new THREE.Color(0x180d07);
         const tip = (u.uColorTip && u.uColorTip.value) || new THREE.Color(0x6b3e23);
-        const key = imgId(am.image) + root.getHexString() + tip.getHexString();
+        const key = imgId(am.image) + (m.userData.tramo ? 'tramo' : root.getHexString() + tip.getHexString());
         if (hairTexCache.has(key)) return hairTexCache.get(key);
         let out = null;
         try {
@@ -40083,6 +40397,7 @@
             const ao = (THREE.MathUtils.smoothstep(v, 0.0, 0.22) * 0.68 + 0.32);
             for (let x = 0; x < W; x++) {
               const i = (y * W + x) * 4;
+              if (m.userData.tramo) { id.data[i] = id.data[i + 1] = id.data[i + 2] = toS(0.45 + 0.55 * id.data[i] / 255); continue; }
               const lum = (0.72 + 0.38 * id.data[i] / 255) * ao;
               id.data[i] = toS((root.r + (tip.r - root.r) * t) * lum);
               id.data[i + 1] = toS((root.g + (tip.g - root.g) * t) * lum);
@@ -40105,12 +40420,12 @@
           const hTex = bakeHairTexture(m);
           const root = (u.uColorRoot && u.uColorRoot.value) || hairColor();
           const tip = (u.uColorTip && u.uColorTip.value) || root;
-          const key = 'hair|' + (hTex ? hTex.uuid : root.getHexString() + tip.getHexString());
+          const key = 'hair|' + (m.userData.tramo ? 'tramo' : '') + (hTex ? hTex.uuid : root.getHexString() + tip.getHexString());
           if (matCache.has(key)) return matCache.get(key);
           const hm = new THREE.MeshStandardMaterial({
             name: 'Cabello_' + matCache.size,
             color: hTex ? 0xffffff : root.clone().lerp(tip, 0.5).convertSRGBToLinear(),
-            map: hTex, roughness: 0.55, metalness: 0.0, side: THREE.DoubleSide,
+            map: hTex, roughness: 0.55, metalness: 0.0, side: THREE.DoubleSide, vertexColors: Boolean(m.userData.tramo),
             alphaTest: hTex ? Math.max(0.2, (u.uAlphaCutoff && u.uAlphaCutoff.value) || 0.2) : 0
           });
           matCache.set(key, hm);
@@ -40138,8 +40453,7 @@
         });
         if (m.normalMap && m.normalScale) nm.normalScale.copy(m.normalScale);
         if (m.userData.conAlfa) { nm.alphaTest = 0.3; nm.transparent = false; }
-        // El tono ya va pintado en la textura: el factor lleva sólo la corrección que recibe el color del cuerpo
-        if (m.userData.tono) { const t = new THREE.Color(m.userData.tono), l = t.clone().convertSRGBToLinear(); nm.color.setRGB(l.r / Math.max(t.r, .01), l.g / Math.max(t.g, .01), l.b / Math.max(t.b, .01)); }
+        if (m.userData.lineal) nm.color.copy(m.color);   // la piel ya guarda el color real
         if (m.emissive) { nm.emissive.copy(m.emissive).convertSRGBToLinear(); nm.emissiveIntensity = Math.min(1, m.emissiveIntensity ?? 1); }
         // Sin su mapa, el brillo de las gemas encendería la pieza entera (salía blanca)
         if (m.emissiveMap) { nm.emissiveMap = lightTex(m.emissiveMap, true); if (!nm.emissiveMap) nm.emissive.set(0x000000); }
@@ -40171,7 +40485,7 @@
           const id = b.pos.length / 3;
           b.pos.push(v.x, v.y, v.z); b.nor.push(nv.x, nv.y, nv.z);
           if (uv) b.uv.push(uv.getX(i), uv.getY(i)); else b.uv.push(0, 0);
-          if (mat.vertexColors) { if (colA) b.col.push(s2l(colA.getX(i)), s2l(colA.getY(i)), s2l(colA.getZ(i))); else b.col.push(1, 1, 1); }
+          if (mat.vertexColors) { if (!colA && geo.attributes.aTramo) { const g = Math.max(0, geo.attributes.aTramo.getX(i) - 1), t = 0.15 + 0.85 * g, o = 0.55 + 0.45 * Math.min(1, geo.attributes.aStrandData.getX(i)), A = hairUniforms.uColorRoot.value, B = hairUniforms.uColorTip.value; b.col.push(...['r', 'g', 'b'].map(k => s2l((A[k] + (B[k] - A[k]) * t) * o))); } else if (colA) b.col.push(s2l(colA.getX(i)), s2l(colA.getY(i)), s2l(colA.getZ(i))); else b.col.push(1, 1, 1); }
           remap.set(i, id);
           return id;
         };
@@ -44389,10 +44703,11 @@ function setHandWrap(side, r) {
   const th = hand.userData.thumb;
   if (th) {
     const k = THREE.MathUtils.clamp(1 - (rad - 0.006) / 0.030, 0.2, 1);
-    th.pivot.rotation.z = -a.dir * (0.28 + 0.55 * k);
-    th.distal.rotation.z = -a.dir * (0.18 + 0.62 * k);
+    const cierra = (h, v, b, g) => { h.rotation.z = h.userData.curlBase + h.userData.curlGain * (v - b) / g; };
+    cierra(th.pivot, 0.28 + 0.55 * k, 0.20, 0.78); cierra(th.distal, 0.18 + 0.62 * k, 0.14, 0.62);
   }
   hand.userData.currentCurl = null;
+  doblarMano(hand);
   return true;
 }
 
@@ -44408,6 +44723,7 @@ function setHandCurl(side, amount) {
     j.rotation.z = j.userData.curlBase + j.userData.curlGain * a;
   });
   hand.userData.currentCurl = a;
+  doblarMano(hand);
   return true;
 }
 
@@ -48857,7 +49173,8 @@ function clearGroup(group) {
  * Sincroniza colores de materiales con CONFIG.colors (cuero cabelludo y barba del mismo color del pelo)
  */
 function syncMaterialColors() {
-  const skinCol = new THREE.Color(CONFIG.colors.skin);
+  const skinCol = new THREE.Color(tonoPiel(CONFIG));
+  sincronizarPielCuerpo(CONFIG);
   MAT.skin.color.copy(skinCol);
   MAT.muscle.color.copy(skinCol);
   if (MAT.faceSkin) {
@@ -49161,6 +49478,7 @@ function rebuildCharacter() {
     const hScale = (c.brazos.handSize ?? 1.0) * HAND_PROPORTION_SCALE;
     hand.scale.setScalar(hScale);
     wristGroup.add(hand);
+    if (usaRostro(c.cara)) montarMano(hand, side, forearmGeo, forearmLen, hScale);
 
     assignZone(uArmGroup, 'brazos');
     assignZone(fArmGroup, 'brazos');
@@ -49275,6 +49593,7 @@ function rebuildCharacter() {
     const fScale = c.piernas.footSize ?? 1.0;
     foot.scale.setScalar(fScale);
     ankleGroup.add(foot);
+    if (usaRostro(c.cara)) montarPie(foot, side, shinGeo, shinLen, fScale);
 
     assignZone(thighGroup, 'piernas');
     assignZone(shinGroup, 'piernas');
@@ -49289,6 +49608,7 @@ function rebuildCharacter() {
   // ==========================================================================
   // 7. APLICAR BIND POSE Y CALCULAR ALTURA BASE AL SUELO
   // ==========================================================================
+  if (usaRostro(c.cara)) { applyPoseTransformations(POSES.apose); vestirPiel(characterGroup, c); }
   applyPoseTransformations(pose);
   alignCharacterToGround();
 }
