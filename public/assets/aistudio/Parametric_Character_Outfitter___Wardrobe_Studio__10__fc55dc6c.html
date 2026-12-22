@@ -2326,6 +2326,18 @@
         colors: { secondaryColor: '#c79a45', clothColor: '#101a3c', surfaceTexture: 'lion_painted' }
       },
       {
+        name: '★ Campeón de Hierro (Blender)',
+        desc: 'Armadura completa de campeón orco hecha en Blender: coraza de acero gastado con emblema alado de oro y zafiro, hombreras con guarda de cuello, brazales con guantelete, cinto con hebilla de león, tabardo de lino que se mueve al andar, faldar de malla con escarcelas, quijotes, grebas con rodillera alada y mandoble de guarda alada',
+        gear: { underlayer: 1, helmet: 0, shoulders: 0, torso: 5, gloves: 4, belt: 0, tassets: 0, cuisses: 0, knees: 0, boots: 0, weapon: 2, shield: 0 },
+        texturePreset: 'dynasty_celestial_rose',
+        glow: '#e8c06a',
+        fit: { paintedLook: true, paintedDye: true,
+               blenderTorso: { idx: 30, torso: 5 }, blenderShoulders: { idx: 21, torso: 5 }, blenderGloves: { idx: 15, gloves: 4 }, blenderCuisses: { idx: 16, cuisses: 0 },
+               blenderBelt: { idx: 18, belt: 0 }, blenderTassets: { idx: 20, tassets: 0 }, blenderBoots: { idx: 22, boots: 0 },
+               blenderWeapon: { idx: 90, weapon: 2 }, gemColor: '#1f5fd0' },
+        colors: { secondaryColor: '#b98a3c', clothColor: '#8a7857', surfaceTexture: 'lion_painted' }
+      },
+      {
         name: '2. Paladín Solar Sagrado (Blanco & Oro)',
         desc: 'De la 1ª imagen de referencia: Placas blanco marfil con relieves solares en oro, tabardo blanco/dorado y escudo del Sol',
         gear: { underlayer: 1, helmet: 0, shoulders: 1, torso: 1, gloves: 3, belt: 1, tassets: 1, cuisses: 1, knees: 2, boots: 1, weapon: 1 },
@@ -29220,6 +29232,13 @@
       return Boolean(c && PETO_BLENDER.cache[c.idx]);
     }
     // Devuelve true mientras falte alguna por llegar: así se hornea una sola vez, con todo puesto
+    // Trozo de una malla que queda delante (s = 1) o detrás (s = -1) del eje del cuerpo
+    function mediaMalla(g, s) {
+      const P = g.attributes.position, I = g.index, n = I ? I.count : P.count, nuevo = new Int32Array(P.count).fill(-1), viejos = [], J = [];
+      for (let t = 0; t < n; t += 3) { const q = [0, 1, 2].map(k => I ? I.getX(t + k) : t + k); if ((P.getZ(q[0]) + P.getZ(q[1]) + P.getZ(q[2])) * s <= 0) continue; q.forEach(v => { if (nuevo[v] < 0) { nuevo[v] = viejos.length; viejos.push(v); } J.push(nuevo[v]); }); }
+      const R = new THREE.BufferGeometry(); Object.entries(g.attributes).forEach(([k, a]) => { const A = new Float32Array(viejos.length * a.itemSize); viejos.forEach((v, i) => { for (let c = 0; c < a.itemSize; c++) A[i * a.itemSize + c] = a.getComponent ? a.getComponent(v, c) : a.array[v * a.itemSize + c]; }); R.setAttribute(k, new THREE.BufferAttribute(A, a.itemSize)); });
+      R.setIndex(J); return R;
+    }
     function applyBlenderPieces() {
       let esperando = false;
       PIEZAS_BLENDER.forEach(d => {
@@ -29355,10 +29374,18 @@
           m.scale.copy(esc); m.castShadow = m.receiveShadow = true;
           m.userData.isArmorShell = true; m.userData.slot = d.slot; m.userData.horneadoBlender = true;
           if (cintura) cenirCintura(m, bone, d.slot, cintura);
+          if (/^Falda_Orco/.test(m.name)) {
+            [1, -1].forEach(s => {
+              const q = new THREE.Mesh(mediaMalla(m.geometry, s), m.material), g = new THREE.Group(); q.name = m.name + (s > 0 ? '' : '_Detras'); q.scale.copy(m.scale); q.position.copy(m.position); q.castShadow = q.receiveShadow = true; Object.assign(q.userData, m.userData);
+              g.name = 'Tela_' + q.name; g.userData = { isArmorShell: true, slot: d.slot, horneadoBlender: true }; g.add(q); bone.add(g); generatedArmorShells.push(g); slotArmorMeshes[d.slot].push(g);
+              const n = CLOTH_SIM_ENTRIES.length; registerFlexibleClothGroup(g, [q], { kind: s > 0 ? 'front_banner' : 'mantle', uMode: 'x', nu: 7, nv: 14, pinFraction: 0.14, pinPow: 0.30, restReturn: 24, damping: 0.92, windAmp: 0.14, footKickBoost: 0.55, extraMargin: 0.012 }); if (CLOTH_SIM_ENTRIES.length > n) CLOTH_SIM_ENTRIES[n].porDelante = true;
+            });
+            return;
+          }
           if (/^Falda/.test(m.name)) {      // tela: la mueve la simulación del estudio, con las piernas dentro
             const g = new THREE.Group(); g.name = 'Tela_' + m.name; g.userData = { isArmorShell: true, slot: d.slot, horneadoBlender: true }; g.add(m); bone.add(g);
             generatedArmorShells.push(g); slotArmorMeshes[d.slot].push(g);
-            registerFlexibleClothGroup(g, [m], { kind: 'full_skirt', uMode: 'polar', wrapU: true, nu: 18, nv: 14, pinFraction: /Asesino|Arquero/.test(m.name) ? 0.16 : 0.06, pinPow: 0.18, restReturn: 13, damping: 0.945, windAmp: 0.42, footKickBoost: 1.35, extraMargin: 0.010 }); CLOTH_SIM_ENTRIES[CLOTH_SIM_ENTRIES.length - 1].porDelante = true;
+            registerFlexibleClothGroup(g, [m], { kind: 'full_skirt', uMode: 'polar', wrapU: true, nu: 18, nv: 14, pinFraction: /Asesino|Arquero|Orco/.test(m.name) ? 0.16 : 0.06, pinPow: 0.18, restReturn: 13, damping: 0.945, windAmp: 0.42, footKickBoost: 1.35, extraMargin: 0.010 }); CLOTH_SIM_ENTRIES[CLOTH_SIM_ENTRIES.length - 1].porDelante = true;
             return;
           }
           bone.add(m); if (enMano) return;
@@ -36861,7 +36888,7 @@
     function pesosRostro() {
       const w = {};
       CABEZA.orejasBajo = orejasTapadas();
-      RASGOS.forEach(([k]) => { const v = (ROSTRO.formas[k] || 0) * (k === 'oreja_elfo' && CABEZA.orejasBajo ? .15 : 1); if (v > 0.001) w[k + '+'] = v; else if (v < -0.001) w[k + '-'] = -v; });
+      RASGOS.forEach(([k]) => { const v = (ROSTRO.formas[k] || 0) * (k === 'oreja_elfo' && CABEZA.orejasBajo ? (ROSTRO.formas.orco > .04 ? 0 : .15) : 1); if (v > 0.001) w[k + '+'] = v; else if (v < -0.001) w[k + '-'] = -v; });
       return w;
     }
     function moldearRostro() {
@@ -36871,7 +36898,7 @@
       mallas.forEach(o => {
         const M = D.mallas[o.userData.rostro], P = o.geometry.attributes.position.array; P.set(M.base);
         for (const k in w) { const f = M.formas[k], s = w[k]; if (f) for (let q = 0; q < f.id.length; q++) { const i = f.id[q] * 3; P[i] += f.v[q * 3] * s; P[i + 1] += f.v[q * 3 + 1] * s; P[i + 2] += f.v[q * 3 + 2] * s; } }
-        if (o.userData.rostro === 'Colmillos') o.visible = (ROSTRO.formas.orco || 0) > .04; else if (o.userData.rostro === 'Aros') o.visible = Boolean(ROSTRO.piel.aros) && !CABEZA.orejasBajo;
+        if (o.userData.rostro === 'Colmillos') o.visible = (ROSTRO.formas.orco || 0) > .04 && !CABEZA.orejasBajo; else if (o.userData.rostro === 'Aros') o.visible = Boolean(ROSTRO.piel.aros) && !CABEZA.orejasBajo;
         if (o.userData.lado) for (let i = 0; i < P.length; i += 3) { P[i] -= o.parent.position.x; P[i + 1] -= o.parent.position.y; P[i + 2] -= o.parent.position.z; }
         if (o.userData.rostro === 'Pestanas') return;
         const I = o.geometry.index.array, W = M.w;
@@ -37495,7 +37522,7 @@
         // bajo la falda larga el muslo se afina hasta la rodilla, para dejar sitio a la tela
         if (bajoFalda) for (let i = 0; i < P.length; i += 3) { const k = .80 + .20 * svz(-P[i + 1], .26, .42); P[i] *= k; P[i + 2] *= k; toca++; }
         // bajo una túnica con mangas el cuerpo no se ve: se recoge entero para que no asome al mover los brazos
-        if (cu.parent.children.some(o => o.isMesh && /^(Tunica|Hombrera)_Mago|^Hombrera_(Asesino|Arquero)/.test(o.name))) for (let i = 0; i < P.length; i += 3) { const k = tr ? 1 - .10 * (1 - svz(P[i + 1], .06, .14)) : .70; P[i] *= k; P[i + 2] *= k; toca++; }
+        if (cu.parent.children.some(o => o.isMesh && /^(Tunica|Hombrera)_Mago|^Hombrera_(Asesino|Arquero|Orco)/.test(o.name))) for (let i = 0; i < P.length; i += 3) { const k = tr ? 1 - .10 * (1 - svz(P[i + 1], .06, .14)) : .70; P[i] *= k; P[i + 2] *= k; toca++; }
         if (toca) { HUNDIDO.set(cu, O); at.needsUpdate = true; }
       });
     }
@@ -37578,12 +37605,12 @@
     function contornoPeto() {
       const H = armorSockets.hair; if (!H) return null;
       const NA = 48, NY = 33, Y0 = -.48, DY = .02, R = new Float32Array(NA * NY), alto = new Float32Array(NA).fill(-9), v = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), M = new THREE.Matrix4();
-      H.updateWorldMatrix(true, false); const inv = H.matrixWorld.clone().invert(), mete = (p) => {
-        const r = Math.hypot(p.x, p.z); if (r > .40 || p.y < Y0 || p.y > .16) return; const k = Math.floor((Math.atan2(p.x, p.z) / 6.2832 + 1) * NA) % NA, y = Math.min(NY - 1, Math.floor((p.y - Y0) / DY)), i = k * NY + y;
+      let guarda = false; H.updateWorldMatrix(true, false); const inv = H.matrixWorld.clone().invert(), mete = (p) => {
+        const r = Math.hypot(p.x, p.z); if (guarda || r > .40 || p.y < Y0 || p.y > .16) return; const k = Math.floor((Math.atan2(p.x, p.z) / 6.2832 + 1) * NA) % NA, y = Math.min(NY - 1, Math.floor((p.y - Y0) / DY)), i = k * NY + y;
         if (r < .27 && r > R[i]) R[i] = r; if (r < .36 && p.y > alto[k]) alto[k] = p.y;
       };
       mallasPeto().forEach(o => {
-        o.updateWorldMatrix(true, false); if (o.userData.soloMedida || !o.geometry.attributes.position) return; const g = o.geometry, P = g.attributes.position, I = g.index, n = I ? I.count : P.count; M.multiplyMatrices(inv, o.matrixWorld);
+        guarda = /^Hombrera_Orco/.test(o.name); o.updateWorldMatrix(true, false); if (o.userData.soloMedida || !o.geometry.attributes.position) return; const g = o.geometry, P = g.attributes.position, I = g.index, n = I ? I.count : P.count; M.multiplyMatrices(inv, o.matrixWorld);
         for (let t = 0; t < n; t += 3) { v.set(0, 0, 0); for (let q = 0; q < 3; q++) { a.fromBufferAttribute(P, I ? I.getX(t + q) : t + q).applyMatrix4(M); mete(a); v.add(a); if (q) { b.lerp(a, .5); mete(b); } b.copy(a); } mete(v.multiplyScalar(1 / 3)); }
       });
       const al = Array.from(alto, (_, k) => Math.max(...[-1, 0, 1].map(d => alto[(k + d + NA) % NA])));
@@ -37594,10 +37621,20 @@
       return { al, lee, NA, Y0 };
     }
     function peloSobrePeto(g, C) {
-      const P = g.attributes.position.array, n = P.length / 3, fuera = new Uint8Array(n); let hay = 0;
+      const P = g.attributes.position.array, n = P.length / 3, fuera = new Uint8Array(n); let hay = 0, T = null;
+      const adelanta = (y) => {              // cuánto sale la trenza a cada altura: el escalón de la gola se reparte para que las anillas no se estiren
+        if (!T) { const q = []; for (let i = 0; i < 40; i++) { const h = .04 - i * .004; let z = .014; for (let v = 0; v < 40 && Math.hypot(.105, z) < C.lee(.105, Math.max(C.Y0, h < 0 ? h * 1.5 : h), z, 1) + .004; v++) z += .006; q.push(z - .014); } T = q.map((_, i) => Math.max(...q.map((v, j) => v - Math.abs(i - j) * .0045))); }
+        const u = Math.min(38.99, Math.max(0, (.04 - y) / .004)), i = Math.floor(u); return T[i] + (T[i + 1] - T[i]) * (u - i);
+      };
       for (let i = 0; i < n; i++) {
         const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2]; if (y > .16) continue; const r = Math.hypot(x, z), k = Math.floor((Math.atan2(x, z) / 6.2832 + 1) * C.NA) % C.NA, al = C.al[k];
         if (al > .0) { if (y < al - .03) { fuera[i] = 1; hay++; } continue; }                                  // cuello alto: por dentro
+        if (g.userData.ancha) {                  // sobre hombros muy anchos: lo de atrás cae por la espalda y las trenzas por el pecho, sin abrirse a los lados
+          if (y > .035) continue; const s = z > .012 ? 1 : -1, y2 = y < 0 ? y * 1.5 : y, w = THREE.MathUtils.smoothstep(-y, -.035, .025), x2 = x * (1 + .10 * w); let zz = z; if (y2 < C.Y0) continue;
+          if (s > 0) zz = z + adelanta(y);         // la trenza de delante se mueve entera, sin aplastarse
+          else for (let v = 0; v < 26 && Math.hypot(x2, zz) < C.lee(x2, y2, zz, 1) + .016; v++) zz -= .010;
+          P[i * 3] = x2; P[i * 3 + 1] = y2; P[i * 3 + 2] = z + (zz - z) * w; continue;
+        }
         if (y > -.02 || y < C.Y0) continue; const R = C.lee(x, y, z), f = THREE.MathUtils.smoothstep(-y, .02, .13) * .92, q = R + .006 + (r / .3) * .008;
         if (g.userData.posa && z > .02 && r > C.lee(x, y, z, 1) + .008) { const q1 = Math.min(r, C.lee(x, y, z, 1) + .008), e = 1 + ((q1 + (r - q1) * .2) / r - 1) * THREE.MathUtils.smoothstep(-y, .02, .10); P[i * 3] = x * e; P[i * 3 + 2] = z * e; }
         else if (r > .02 && r < q) { const e = Math.min(1 + (q / r - 1) * f, 1 + .085 / r); P[i * 3] = x * e; P[i * 3 + 2] = z * e; }
@@ -37609,7 +37646,7 @@
     const peloViejoEnCapucha = () => { const c = llevaCapucha(); if (hairMeshGroup) hairMeshGroup.children.forEach(o => { if (!/ScalpCap/.test(o.name) && !(o.userData && o.userData.tarjetas)) { if (c) { o.visible = false; o.userData.bajoCapucha = true; } else if (o.userData.bajoCapucha) { o.visible = true; o.userData.bajoCapucha = false; } } }); };
     const orejasTapadas = () => { const vo = STATE.fit && STATE.fit.villagerOutfit; return llevaCapucha() || Boolean(vo && /hood|beanie|kerchief/.test(vo.head || '')); };
     function ajustarMelena(forzar) {
-      peloViejoEnCapucha(); if (((ROSTRO.formas.oreja_elfo || 0) > 0 || ROSTRO.piel.aros) && CABEZA.orejasBajo !== orejasTapadas()) moldearRostro();
+      peloViejoEnCapucha(); if (((ROSTRO.formas.oreja_elfo || 0) > 0 || ROSTRO.piel.aros) && CABEZA.orejasBajo !== orejasTapadas()) { moldearRostro(); plegarOrejas(); }
       if (!hairGlbObj || !hairGlbObj.userData.tarjetas) return;
       const forma = formaMelena(), arm = peloArmado(), ropa = !arm && Boolean(STATE.fit && STATE.fit.villagerOutfit); let peso = 0; if (arm || ropa) mallasPeto().forEach(o => { peso += o.geometry.attributes.position.count + o.geometry.id * .001; }); const capucha = llevaCapucha(), firma = forma + capucha + arm + ropa + peso.toFixed(3); if (!forzar && hairGlbObj.userData.forma === firma) return;
       hairGlbObj.userData.forma = firma; let C = null;
@@ -37652,7 +37689,7 @@
         if (/^Anillas/.test(o.name)) {          // anillas de metal de las trenzas
           const E = o.scale.x, lee = (a, e) => { const r = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) { r[i * 3] = a.getX(i) * e; r[i * 3 + 1] = a.getY(i) * e; r[i * 3 + 2] = a.getZ(i) * e; } return r; }, g = new THREE.BufferGeometry(), at = o.geometry.attributes, formas = { base: lee(at.position, E) };
           g.setAttribute('position', new THREE.BufferAttribute(formas.base.slice(), 3)); g.setAttribute('normal', new THREE.BufferAttribute(lee(at.normal, 1), 3)); g.setIndex(o.geometry.index); Object.entries(o.morphTargetDictionary || {}).forEach(([n, i]) => { formas[n] = lee(o.geometry.morphAttributes.position[i], E); });
-          const m = new THREE.Mesh(g, matAdornoPelo()); m.name = o.name; m.userData.formas = formas; m.castShadow = m.receiveShadow = true; obj.add(m); return;
+          const m = new THREE.Mesh(g, matAdornoPelo()); m.name = o.name; g.userData.ancha = /orco/.test(o.name); m.userData.formas = formas; m.castShadow = m.receiveShadow = true; obj.add(m); return;
         }
         const g = o.geometry.clone(), mo = g.morphAttributes.position || [], E = o.scale.x, formas = {};
         // Las mallas nuevas guardan posiciones y formas en 16 bits: se pasan a decimales con su escala
@@ -37667,14 +37704,14 @@
         mat.uniforms.uAlphaMap = { value: t }; mat.uniforms.uTexContrast.value = 1.0; mat.userData.atlasFino = true; mat.userData.tramo = conTramo;
         // El borde suave de las hebras no debe dejar el lienzo semitransparente
         mat.blending = THREE.CustomBlending; mat.blendSrc = THREE.OneFactor; mat.blendDst = THREE.ZeroFactor; mat.blendSrcAlpha = THREE.ZeroFactor; mat.blendDstAlpha = THREE.OneFactor;
-        const m = new THREE.Mesh(g, mat); m.name = o.name; g.userData.posa = /elfica/.test(o.name); m.userData.formas = formas; m.userData.isHairGlb = true;
+        const m = new THREE.Mesh(g, mat); m.name = o.name; g.userData.posa = /elfica/.test(o.name); g.userData.ancha = /orco/.test(o.name); m.userData.formas = formas; m.userData.isHairGlb = true;
         m.castShadow = m.receiveShadow = true; obj.add(m);
       });
       return obj;
     }
     const _hairGlbCache = {};
     function plegarOrejas() {
-      const G = CABEZA.grupo; if (!G) return; const k = hairGlbObj && hairGlbObj.userData.tapaOrejas && HAIR_CONFIG.visible && (ROSTRO.formas.oreja_elfo || 0) < .3 ? .42 : 1;
+      const G = CABEZA.grupo; if (!G) return; const k = hairGlbObj && hairGlbObj.userData.tapaOrejas && HAIR_CONFIG.visible && (ROSTRO.formas.oreja_elfo || 0) < .3 ? .42 : CABEZA.orejasBajo && ROSTRO.formas.orco > .04 ? .45 : 1;
       G.children.forEach(o => { if (/^ear_[01]$/.test(o.name)) o.scale.x = k; });
     }
     function attachHairGlb() {
@@ -49584,7 +49621,7 @@ const ARCHETYPES = {
   },
   orco: {
     label: 'Orco',
-    torso: { chestWidth: 1.40, waistWidth: 1.10, hipWidth: 1.05, chestDepth: 1.30, height: 1.05, neckWidth: 1.27, muscleDef: 1.0, peso: .35, talla: 1.08, hombros: 1.06, cabeza: 1.06 },
+    torso: { chestWidth: 1.40, waistWidth: 1.10, hipWidth: 1.05, chestDepth: 1.30, height: 1.05, neckWidth: 1.27, muscleDef: 1.0, peso: .35, talla: 1.08, hombros: 1.10, cabeza: 1.17 },
     brazos: { length: 1.06, thickness: 1.42, bicepSize: 1.45, forearmSize: 1.36, handSize: 1.18 },
     piernas: { length: .97, thickness: 1.32, calfSize: 1.36, gluteSize: 1.16, footSize: 1.14 },
     cara: { feminine: 0.0, noseType: 'recta', jawWidth: 1.16, chinLength: 1.02, chinY: 0.96, browRidge: 1.10, headWidth: 1.08, headHeight: 0.96 },
