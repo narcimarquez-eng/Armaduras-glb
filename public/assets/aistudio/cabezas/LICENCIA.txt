@@ -4,3 +4,4 @@ Cabeza y piel del rostro esculpido
 - Ajuste al maniquí, texturas por capas, cejas, barba, cicatrices y pinturas: tools/blender/crear_cabeza.py y crear_piel.py.
 - Manos y pies (extremos.glb, piel_extremos.webp, relieve_extremos.webp): malla y piel de MakeHuman, CC0 1.0; preparados con tools/blender/crear_extremos.py.
 - Los peinados de ../peinados/ se generan con tools/blender/crear_peinados.py, sin material de terceros.
+- Rostro de explorador (piel_halcon.webp, pelo_halcon.webp, relieve_halcon.webp y la forma «halcon» de cabeza.glb): sacados de la hoja de diseño del usuario (tools/blender/referencias/halcon/cabeza.webp) con tools/blender/crear_piel_halcon.py y crear_cabeza.py.

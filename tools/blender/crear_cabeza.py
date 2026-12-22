@@ -262,6 +262,41 @@ def rostro_orco():
 
 DES['orco'] = (rostro_orco(), None); v_ = np.linalg.norm(DES['orco'][0], axis=1); print('rostro de orco: mueve hasta', round(v_[np.unique(Fv[~oc])].max() * 1e3, 1), 'mm')
 
+# Rostro de explorador, medido en su hoja (referencias/halcon): de frente x = (px - 341) × 0,489 e y = 122,4 - (py - 377) × 0,489; de perfil z = 123 + (746 - px) × 0,489 (mm)
+#          de (x, y)      a (x, y, z)
+HALCON = [((0, 170), (0, 170, '+1')), ((0, 155), (0, 155, 121)), ((0, 140), (0, 140, 125)), ((0, 122), (0, 121, 122)), ((0, 100), (0, 101, 133)), ((0, 80), (0, 80, 142.5)), ((0, 71), (0, 70.5, 138)), ((0, 64), (0, 66, 124)), ((0, 55), (0, 57, 122.5)), ((0, 48), (0, 48, 124)),
+          ((0, 40), (0, 42.8, 119)), ((0, 28), (0, 33, 119.5)), ((0, 21), (0, 26, 113.5)), ((0, 8), (0, 10, 115.5)), ((0, -12), (0, -9, 101)),
+          ((13, 134), (12, 133, '-1')), ((38, 139), (37, 137, '+1')), ((60, 134), (60, 135, '-1')), ((19.5, 120), (19.2, 118.6, '-4')), ((55, 120), (53.8, 119.6, '-5')), ((39, 127), (37.5, 127.2, '-5')), ((39, 115.5), (37, 114, '-5')),
+          ((21, 74), (21, 76, 112)), ((15, 84), (16, 86, '-3')), ((10, 69), (10.5, 72, '-3')), ((10, 110), (9, 110, '-1')), ((30, 90), (30, 92, '-4')), ((40, 62), (40, 64, '-6')), ((22, 62), (22, 65, '-7')), ((31, 37.5), (32, 42, 102.5)),
+          ((8.6, 47), (8.6, 50, '-8')), ((15, 47), (16, 48.6, '-8')), ((15, 39.5), (16, 43, '-8')), ((15, 28), (15, 33.4, '-9')), ((20, 20), (20, 25, '-9')), ((31, 64), (31, 65, '-6')), ((20, 0), (20, 2, '-8')), ((35, 8), (34, 9, '-7')), ((50, 20), (48, 22, '-5')), ((64, 38), (62, 39, '-3')),
+          ((70, 70), (69, 70, '-1')), ((55, 80), (54, 82, '-2')), ((71, 100), (70, 100, '-1')), ((74, 125), (73, 125, '+0')), ((72, 150), (72, 150, '+0')), ((40, 155), (40, 155, '+1')), ((40, 170), (40, 170, '+0'))]
+# mitad del ancho de la cara por alturas, sobre el contorno de la vista de frente (mm)
+OVALO_H = ([-9, -2.4, 9, 21, 33, 42, 55, 71, 95, 120, 140, 160], [12, 28.5, 43.5, 57.5, 67.7, 71.8, 74.5, 76, 78, 80, 82, 84])
+
+
+def rostro_halcon():
+    from scipy.interpolate import RBFInterpolator
+    B = BASE; ca = np.unique(Fv[~oc]); A, D = [], []
+    for (x, y), (x2, y2, z2) in HALCON:
+        q = B[ca]; k = ca[np.argsort(np.hypot(q[:, 0] - x / 1e3, q[:, 1] - y / 1e3) + np.where(q[:, 2] < .03, 1, 0) - q[:, 2] * .08)[0]]; dz = float(z2) if isinstance(z2, str) else z2 - B[k, 2] * 1e3
+        for l in ((1, -1) if x else (1,)): p_ = B[k] * (np.sign(B[k, 0] or 1) * l, 1, 1) if x else B[k] * (0, 1, 1); A.append(p_); D.append((x2 * l / 1e3 - p_[0], y2 / 1e3 - p_[1], dz / 1e3))
+    for l in (1, -1):
+        for q in ((.088, .07, -.005), (.060, -.045, .02), (.090, .13, -.005), (.06, .2, .05), (.03, .2, .09), (.078, .035, .000)): A.append(np.array(q) * (l, 1, 1)); D.append((0, 0, 0))
+    f = RBFInterpolator(np.array(A) * 1e3, np.array(D) * 1e3, kernel='thin_plate_spline', smoothing=1.)(B * 1e3) / 1e3
+    f[:, 0] = np.where(np.abs(B[:, 0]) < 1e-4, 0, f[:, 0]); oreja = np.zeros(NV2, bool); oreja[np.unique(qv)] = True; f *= (suave(-.004, .030, B[:, 2]) * suave(.188, .165, B[:, 1]) * suave(-.050, -.022, B[:, 1]) * ~oreja)[:, None]
+    # el óvalo: se mide el ancho de la cara por alturas y se lleva al de la hoja
+    P = B + f; c = P[ca]; ys = np.arange(-9, 161, 4.) / 1e3; an = np.array([np.abs(c[(np.abs(c[:, 1] - y) < .006) & (c[:, 2] > .028)][:, 0]).max() for y in ys]); an = ndi.gaussian_filter1d(an, 1.); k = np.interp(ys * 1e3, *OVALO_H) / 1e3 / an; print('óvalo', k.round(2)); k = 1 - np.interp(P[:, 1], ys, np.minimum(k, 1.03))
+    f[:, 0] -= P[:, 0] * k * suave(.012, .050, np.abs(P[:, 0])) * suave(.000, .040, P[:, 2]) * suave(-.040, -.012, P[:, 1]) * suave(.165, .140, P[:, 1]) * ~oreja
+    # la boca, cerrada: el canto del labio de arriba baja y tapa el de abajo
+    Q = Fv[~oc]; Q = Q.reshape(len(Q), -1); P = B + f; fn = np.cross(P[Q[:, 1]] - P[Q[:, 0]], P[Q[:, 2]] - P[Q[:, 0]]); V = np.zeros_like(B); [np.add.at(V, Q[:, c], fn) for c in range(Q.shape[1])]; ny = V[:, 1] / np.maximum(np.linalg.norm(V, axis=1), 1e-12)
+    y = P[:, 1] * 1e3; x = np.abs(P[:, 0]) * 1e3; labio = suave(-.35, -.8, ny) * suave(47.5, 45, y) * (y > 41) * suave(33, 26, x) * (B[:, 2] > .108); f[:, 1] -= .0009 * labio; f[:, 2] += .0003 * labio
+    for c, r in ojo(B + f):          # los párpados, siempre por fuera del ojo
+        v = B[ca] + f[ca] - c; d = np.linalg.norm(v, axis=1); k = (d < r + .0007) & (d > r - .004) & (v[:, 2] > .002); f[ca[k]] += v[k] / d[k][:, None] * (r + .0007 - d[k])[:, None]; print('párpado', k.sum(), 'puntos')
+    P = B + f; linea = np.interp(P[:, 2], [.010, .040, .070, .100], [.044, .030, .008, -.006]); w = suave(.004, -.016, P[:, 1] - linea) * suave(.080, .040, P[:, 2]) * ~oreja; f[:, [0, 2]] += (P[:, [0, 2]] - (0, .018)) * (.24 * w)[:, None]; return f          # el cuello, algo más ancho
+
+
+DES['halcon'] = (rostro_halcon(), None); v_ = np.linalg.norm(DES['halcon'][0], axis=1); print('rostro de explorador: mueve hasta', round(v_[np.unique(Fv[~oc])].max() * 1e3, 1), 'mm')
+
 MALLAS = {'Cabeza': montar(Fv[~oc], Ft[~oc], UV), 'Orejas': montar(qv, qt, UV_O)}
 pv = np.concatenate([G[f'helper-{s}-eyelashes-{k}'] for s in 'lr' for k in (1, 2)]); UP = T0.copy()          # pestañas: u a lo largo del párpado, v de la raíz (0) a la punta (1)
 for s_ in 'lr':
