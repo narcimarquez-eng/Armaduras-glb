@@ -52,6 +52,22 @@
 
   <!-- Controles Izquierdos -->
   <div class="absolute left-3 sm:left-5 top-16 sm:top-20 z-20 flex flex-col gap-2 pointer-events-auto max-h-[82vh] overflow-y-auto pr-1 w-44 sm:w-48">
+    <!-- Personajes guardados con nombre -->
+    <div id="fichas-panel" class="glass-panel p-2.5 rounded-2xl flex flex-col gap-1.5 shadow-xl border border-amber-500/30 bg-slate-900/90">
+      <div class="flex items-center justify-between px-0.5">
+        <span class="text-[9px] font-bold text-amber-300 uppercase tracking-wider">Mis personajes</span>
+        <span id="fichas-cuenta" class="text-[8px] font-mono text-amber-200/80"></span>
+      </div>
+      <input id="fichas-nombre" type="text" maxlength="40" autocomplete="off" placeholder="Nombre" aria-label="Nombre del personaje" class="w-full min-w-0 bg-slate-950/90 border border-slate-700/70 rounded-lg px-2 py-1.5 text-[11px] text-slate-100 outline-none focus:border-amber-400">
+      <button id="fichas-guardar" type="button" class="glass-btn w-full py-1.5 rounded-lg text-[10px] font-semibold text-amber-200 border border-amber-500/40">Guardar personaje</button>
+      <p id="fichas-vacio" class="text-[9px] text-slate-400 px-0.5">Ponle nombre y guárdalo para abrirlo otro día.</p>
+      <div id="fichas-lista" class="grid grid-cols-2 gap-1.5" style="max-height:290px;overflow-y:auto"></div>
+      <div class="flex gap-1">
+        <button id="fichas-copia" type="button" title="Descargar un archivo con todos tus personajes" class="glass-btn flex-1 py-1 rounded-lg text-[9px] text-slate-200">Descargar copia</button>
+        <button id="fichas-traer" type="button" title="Recuperar personajes de una copia" class="glass-btn flex-1 py-1 rounded-lg text-[9px] text-slate-200">Abrir copia</button>
+      </div>
+      <input id="fichas-archivo" type="file" accept=".json,application/json" class="hidden" style="display:none">
+    </div>
     <!-- Generador Creador 3D Humano (Integrado v1.0) -->
     <div class="glass-panel p-2.5 rounded-2xl flex flex-col gap-1.5 shadow-xl border border-amber-500/30 bg-slate-900/90">
       <div class="flex items-center justify-between px-0.5">
@@ -411,7 +427,12 @@
   </div>
 
   <!-- Panel Lateral Derecho -->
-  <aside class="absolute right-3 sm:right-5 top-16 sm:top-20 bottom-3 sm:bottom-5 w-80 sm:w-96 z-20 flex flex-col glass-panel rounded-3xl shadow-2xl overflow-hidden border border-white/10">
+  <style>
+    #ver-piezas { display: none; }
+    @media (max-width: 700px) { #ver-piezas { display: block; position: absolute; left: 12px; bottom: 12px; z-index: 30; padding: 10px 14px; } body.sin-piezas #panel-piezas { display: none; } }
+  </style>
+  <button id="ver-piezas" type="button" class="glass-panel rounded-xl text-xs font-semibold text-amber-200 border border-amber-500/40" onclick="this.textContent = document.body.classList.toggle('sin-piezas') ? 'Ver piezas' : 'Ocultar piezas'">Ocultar piezas</button>
+  <aside id="panel-piezas" class="absolute right-3 sm:right-5 top-16 sm:top-20 bottom-3 sm:bottom-5 w-80 sm:w-96 z-20 flex flex-col glass-panel rounded-3xl shadow-2xl overflow-hidden border border-white/10">
     <div class="flex border-b border-white/10 bg-slate-900/60 p-1 gap-0.5">
       <button data-tab="armadura" class="tab-btn active flex-1 py-1.5 px-1 rounded-xl text-[10px] font-semibold flex items-center justify-center gap-1 transition text-indigo-300 bg-indigo-950/60 border border-indigo-500/40 whitespace-nowrap"><i data-lucide="shield" class="w-3 h-3 shrink-0"></i><span>Piezas</span></button>
       <button data-tab="ajuste" class="tab-btn flex-1 py-1.5 px-1 rounded-xl text-[10px] font-semibold flex items-center justify-center gap-1 transition text-slate-400 hover:text-slate-200 whitespace-nowrap"><i data-lucide="sliders" class="w-3 h-3 shrink-0"></i><span>Unión</span></button>
@@ -36854,6 +36875,153 @@
       CH.CONFIG.colors.skin = piel; CH.CONFIG.colors.eyes = ojos; hairStripKey = null; hairGlbKey = corte; HAIR_CONFIG.cutStyle = corte; setHairPresetColor(pelo[0], pelo[1], pelo[2], true);
       PANEL_ROSTRO.rehacer(); syncHairUISliders(); sincronizarPanelRostro();
     }
+    /* =========================================================================
+       MIS PERSONAJES: guardar con nombre, abrir, borrar y copia en archivo
+       Se guardan en este navegador (localStorage). Cada ficha lleva todo lo que define al personaje:
+       cuerpo, cara, pelo, armadura o ropa, colores, piezas del catálogo y postura.
+       ========================================================================= */
+    const FICHAS_CLAVE = 'estudio_personajes_v1';
+    const FICHAS = { abierto: null, turno: 0, base: null };
+    const copiaFicha = (o) => JSON.parse(JSON.stringify(o, (k, v) => ArrayBuffer.isView(v) ? { $lista: Array.from(v, x => +x.toFixed(5)) } : v));
+    const abreListas = (o) => { if (o && typeof o === 'object') { if (Array.isArray(o.$lista)) return Float32Array.from(o.$lista); Object.keys(o).forEach(k => { o[k] = abreListas(o[k]); }); } return o; };
+    const cambiaContenido = (destino, nuevo) => { Object.keys(destino).forEach(k => { delete destino[k]; }); Object.assign(destino, nuevo); };
+
+    function leerFichas() {
+      const t = localStorage.getItem(FICHAS_CLAVE); if (!t) return [];
+      try { const l = JSON.parse(t); if (Array.isArray(l)) return l.filter(f => f && f.d && typeof f.nombre === 'string'); } catch (e) { /* sigue abajo */ }
+      localStorage.setItem(FICHAS_CLAVE + '_ilegible', t); return [];   // no se pierde: queda apartado
+    }
+    function escribirFichas(l) {
+      try { localStorage.setItem(FICHAS_CLAVE, JSON.stringify(l)); return true; }
+      catch (e) { console.warn(e); showToast(/quota/i.test(e.name + e.message) ? 'No queda sitio: borra algún personaje o descarga una copia' : 'Este navegador no deja guardar aquí'); return false; }
+    }
+
+    // Foto de busto para la tarjeta
+    function retratoFicha() {
+      const cv = renderer.domElement, W = cv.width, H = cv.height, w = Math.min(W, H * .8), h = w / .8, cab = bonesMap.Head || bonesMap.Cabeza || armorSockets.helmet, c = new THREE.Vector3();
+      (cab || mannequinRoot).getWorldPosition(c); c.y -= .10; if (!cab) c.y += 1.4;
+      const cam = new THREE.PerspectiveCamera(2 * Math.atan(Math.tan(15 * Math.PI / 180) * H / h) * 180 / Math.PI, W / H, .05, 60);
+      cam.position.set(c.x + .55, c.y + .10, c.z + 1.75); cam.lookAt(c); cam.updateMatrixWorld(true);
+      renderer.render(scene, cam);
+      const m = document.createElement('canvas'); m.width = 176; m.height = 220; const x = m.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(cv, (W - w) / 2, (H - h) / 2, w, h, 0, 0, 176, 220);
+      renderer.render(scene, camera); return m.toDataURL('image/jpeg', .82);
+    }
+
+    async function hacerFicha() {
+      const CH = window.CreadorHumano, C = CH.CONFIG, pose = document.getElementById('human-pose-select'), { currentAnim, activeWeaponSkill, ...estado } = STATE, raiz = mannequinRoot.userData, cuerpo = raiz.isHumanoitMHR ? 'humanoit' : (raiz.isCreadorNative ? 'creador' : 'importado');
+      const d = {
+        v: 1, estado, cuerpo, creador: C, postura: pose ? pose.value : 'apose', humanoit: cuerpo === 'humanoit' ? _humanoitLast : null,
+        rostro: { activa: CABEZA.activa, formas: ROSTRO.formas, piel: ROSTRO.piel },
+        pelo: { cfg: HAIR_CONFIG, tira: hairStripKey, glb: hairGlbKey, zonas: HAIR_RANDOM_CFG, lamina: hairClumpAtlasKey, puesto: peinadoPuesto, antes: peinadoAntes },
+        catalogo: Object.fromEntries(Object.entries(CATALOG_EQUIPPED).map(([s, p]) => [s, p.idx]))
+      };
+      const foto = C.cara.faceTexture, def = /^user_/.test(foto || '') && CH.FACE_TEXTURES[foto], f = copiaFicha(d);
+      if (def) { f.foto = copiaFicha(def); const i = await cargaImagen(def.url), c = document.createElement('canvas'); c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i, 0, 0); f.foto.url = c.toDataURL('image/webp', .88); }
+      return f;
+    }
+
+    async function abrirFicha(ficha) {
+      const CH = window.CreadorHumano, turno = ++FICHAS.turno; if (!CH) return false;
+      if (PANEL_ROSTRO.listo) await PANEL_ROSTRO.listo;      // si aún se está cargando la cara, espera
+      if (turno !== FICHAS.turno) return false;
+      const d = abreListas(copiaFicha(ficha.d)), P = d.pelo, B = FICHAS.base, C = CH.CONFIG, e = d.estado;
+      // 1. Se desviste para rehacer el cuerpo una sola vez
+      Object.keys(CATALOG_EQUIPPED).forEach(removeCatalogPiece);
+      Object.keys(STATE.equipment).forEach(k => { STATE.equipment[k] = 0; }); cambiaContenido(STATE.fit, copiaFicha(FIT_DEFAULTS));
+      peinadoPuesto = peinadoAntes = null;
+      // 2. Pelo
+      Object.assign(HAIR_CONFIG, P.cfg); hairStripKey = P.tira; hairGlbKey = P.glb && HAIR_GLB_STYLES[P.glb] ? P.glb : null; hairClumpAtlasKey = P.lamina || hairClumpAtlasKey;
+      HAIR_RANDOM_CFG.zones = P.zonas.zones; HAIR_RANDOM_CFG.seed = P.zonas.seed; Object.entries(P.zonas.z).forEach(([k, z]) => { if (HAIR_RANDOM_CFG.z[k]) Object.assign(HAIR_RANDOM_CFG.z[k], z); });
+      hairUniforms.uLength.value = HAIR_CONFIG.length; hairUniforms.uCurl.value = HAIR_CONFIG.curl; hairUniforms.uDensity.value = HAIR_CONFIG.density;
+      setHairPresetColor(HAIR_CONFIG.colorRoot, HAIR_CONFIG.colorTip, HAIR_CONFIG.colorHighlight, true); syncHairUISliders();
+      document.querySelectorAll('.hair-tech-btn').forEach(b => b.classList.toggle('active', b.dataset.tech === HAIR_CONFIG.technique));
+      // 3. Cuerpo y cara
+      ['colors', 'cara', 'pelo', 'torso', 'brazos', 'piernas'].forEach(k => cambiaContenido(C[k], { ...copiaFicha(B[k]), ...d.creador[k] }));
+      if (d.foto) CH.FACE_TEXTURES[C.cara.faceTexture] = d.foto; else if (C.cara.faceTexture && !CH.getFaceTextureDef(C.cara.faceTexture, C.cara)) C.cara.faceTexture = null;
+      CABEZA.activa = d.rostro.activa && !CABEZA.fallo; ROSTRO.formas = { ...d.rostro.formas }; ROSTRO.piel = { ...PIEL_NEUTRA, ...d.rostro.piel }; ROSTRO.estrenado = true;
+      if (window.__syncFaceTextureGender) window.__syncFaceTextureGender();
+      const cara = document.getElementById('face-texture-select'), pose = document.getElementById('human-pose-select'); if (cara) cara.value = C.cara.faceTexture || ''; if (pose) pose.value = d.postura;
+      let hecho = null; if (d.humanoit) { _humanoitLast = d.humanoit; hecho = await generateHumanoitHuman(d.humanoit.profile, { keepIdentity: true }); if (turno !== FICHAS.turno) return false; }
+      if (!hecho) generateCreador3DHumanoGLB('keep', false, d.postura);
+      sincronizarPanelRostro();
+      // 4. Armadura o ropa
+      const { fit, equipment, ...resto } = e; ['trimPattern', 'slotTrims', 'slotColorShift', 'colorShift'].forEach(k => { if (!(k in resto)) delete STATE[k]; });
+      Object.assign(STATE, resto); cambiaContenido(STATE.fit, { ...copiaFicha(FIT_DEFAULTS), ...fit });
+      Object.keys(ITEMS_DB).forEach(k => { const n = equipment[k]; if (n === undefined || n === null) delete STATE.equipment[k]; else STATE.equipment[k] = ITEMS_DB[k][n | 0] ? n | 0 : 0; });   // sin definir no es lo mismo que «ninguno» (escudo del León)
+      peinadoPuesto = P.puesto || null; peinadoAntes = P.antes || null;
+      updateSlotTextureBadgesUI(); syncMaterialUI(); syncFitSlidersUI(); syncPaintedLookUI();
+      ['syncVillagerUI', 'syncHalfArmPauldronUI', 'syncMonolithBootUI', 'syncWeaponCategoryUI', 'syncWeaponSkillsUI', '__renderTexturePresetsGrid'].forEach(n => { if (typeof window[n] === 'function') window[n](); });
+      updateWardrobePieces(); refreshActiveItemButtons();
+      for (const [s, i] of Object.entries(d.catalogo || {})) { try { await equipCatalogPiece(s, i); } catch (err) { console.warn(err); } if (turno !== FICHAS.turno) return false; }
+      return true;
+    }
+
+    // Lo que llega en un archivo se revisa: sólo datos sencillos, sin etiquetas
+    function revisaDato(v, n = 0) {
+      if (n > 12) return null; if (v === null || typeof v === 'boolean') return v; if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
+      if (typeof v === 'string') return /^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(v) ? v : v.slice(0, 200).replace(/[<>"`]/g, '');
+      if (Array.isArray(v)) return v.map(x => revisaDato(x, n + 1)); if (typeof v !== 'object') return null;
+      return Object.fromEntries(Object.entries(v).filter(([k]) => /^[\w$ -]{1,60}$/.test(k) && !/^(__proto__|constructor|prototype)$/.test(k)).map(([k, x]) => [k, revisaDato(x, n + 1)]));
+    }
+    const fichaValida = (f) => Boolean(f && typeof f.nombre === 'string' && f.nombre.trim() && f.d && f.d.v === 1 && f.d.estado && f.d.estado.equipment && f.d.estado.fit && f.d.creador && ['colors', 'cara', 'torso', 'brazos', 'piernas'].every(k => f.d.creador[k]) && f.d.rostro && f.d.pelo && f.d.pelo.cfg && f.d.pelo.zonas && f.d.pelo.zonas.z);
+
+    function iniciarFichas() {
+      const $ = (id) => document.getElementById(id), lista = $('fichas-lista'), nombre = $('fichas-nombre'), guardar = $('fichas-guardar'), archivo = $('fichas-archivo'); if (!lista) return;
+      FICHAS.base = copiaFicha(window.CreadorHumano.CONFIG);
+      const mismo = (a, b) => a.trim().toLocaleLowerCase('es') === b.trim().toLocaleLowerCase('es');
+      // Botón que pide un segundo toque antes de sustituir o borrar
+      const confirma = (b, texto, hacer) => { if (b.dataset.seguro) { clearTimeout(+b.dataset.seguro); delete b.dataset.seguro; b.textContent = b.dataset.antes; hacer(); return; } b.dataset.antes = b.textContent; b.textContent = texto; b.dataset.seguro = setTimeout(() => { delete b.dataset.seguro; b.textContent = b.dataset.antes; }, 3500); };
+      const olvida = (b) => { if (b.dataset.seguro) { clearTimeout(+b.dataset.seguro); delete b.dataset.seguro; b.textContent = b.dataset.antes; } };
+      const pinta = () => {
+        let l = []; try { l = leerFichas(); } catch (e) { console.warn(e); }
+        lista.textContent = ''; $('fichas-vacio').style.display = l.length ? 'none' : ''; $('fichas-cuenta').textContent = l.length || ''; $('fichas-copia').disabled = !l.length;
+        l.forEach(f => {
+          const caja = document.createElement('div'), b = document.createElement('button'), i = document.createElement('img'), t = document.createElement('span'), x = document.createElement('button'), activo = f.id === FICHAS.abierto;
+          caja.style.cssText = 'position:relative;min-width:0'; b.type = x.type = 'button'; b.dataset.ficha = f.id; b.title = 'Abrir ' + f.nombre; b.className = 'glass-btn rounded-lg w-full overflow-hidden text-[9px] text-slate-200'; b.style.cssText = 'display:block;padding:0;' + (activo ? 'outline:2px solid #fbbf24;outline-offset:-2px' : '');
+          if (/^data:image\/(png|webp|jpeg);base64,/.test(f.mini || '')) i.src = f.mini; i.alt = ''; i.style.cssText = 'display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:#0f172a';
+          t.textContent = f.nombre; t.style.cssText = 'display:block;padding:3px 5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left';
+          x.textContent = '✕'; x.title = 'Borrar ' + f.nombre; x.setAttribute('aria-label', x.title); x.dataset.borrar = f.id; x.style.cssText = 'position:absolute;top:0;right:0;min-width:26px;height:26px;padding:0 6px;font-size:10px;color:#e2e8f0;background:rgba(2,6,23,.72);border-radius:0 8px 0 8px';
+          b.append(i, t); caja.append(b, x); lista.appendChild(caja);
+          b.addEventListener('click', async () => {
+            b.style.opacity = '.5';
+            try { if (await abrirFicha(f)) { FICHAS.abierto = f.id; nombre.value = f.nombre; olvida(guardar); showToast(`${f.nombre} está de vuelta`); } } catch (e) { console.error(e); showToast('No se pudo abrir ' + f.nombre); }
+            pinta();
+          });
+          x.addEventListener('click', () => confirma(x, '¿Borrar?', () => { if (escribirFichas(leerFichas().filter(q => q.id !== f.id))) { if (activo) FICHAS.abierto = null; showToast(f.nombre + ' borrado'); } pinta(); }));
+        });
+      };
+      const guarda = async () => {
+        const n = nombre.value.trim(); if (!n) { nombre.focus(); showToast('Escribe un nombre para guardarlo'); return; }
+        guardar.disabled = true;
+        try {
+          const d = await hacerFicha(), l = leerFichas(), k = l.findIndex(f => mismo(f.nombre, n)), f = { id: k < 0 ? Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36) : l[k].id, nombre: n, mini: retratoFicha(), d };
+          if (k < 0) l.unshift(f); else l[k] = f;
+          if (escribirFichas(l)) { FICHAS.abierto = f.id; showToast(d.cuerpo === 'importado' ? `${n} guardado, pero sin el cuerpo importado` : `${n} guardado`); }
+        } catch (e) { console.error(e); showToast('No se pudo guardar'); }
+        guardar.disabled = false; pinta();
+      };
+      guardar.addEventListener('click', () => { let ya = false; try { ya = leerFichas().some(f => mismo(f.nombre, nombre.value)); } catch (e) { /* lo avisa al guardar */ } if (ya) confirma(guardar, '¿Sustituir?', guarda); else { olvida(guardar); guarda(); } });
+      nombre.addEventListener('input', () => olvida(guardar));
+      nombre.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') guardar.click(); });
+      $('fichas-copia').addEventListener('click', () => {
+        const u = URL.createObjectURL(new Blob([JSON.stringify({ tipo: 'personajes-estudio', v: 1, personajes: leerFichas() })], { type: 'application/json' })), a = document.createElement('a');
+        a.href = u; a.download = `Mis_personajes_${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); showToast('Copia descargada');
+      });
+      $('fichas-traer').addEventListener('click', () => archivo.click());
+      archivo.addEventListener('change', async () => {
+        const a = archivo.files && archivo.files[0]; archivo.value = ''; if (!a) return;
+        try {
+          const j = JSON.parse(await a.text()), nuevos = (Array.isArray(j.personajes) ? j.personajes : []).map(f => ({ ...revisaDato(f), nombre: f && typeof f.nombre === 'string' ? f.nombre.slice(0, 40) : '' })).filter(fichaValida); if (!nuevos.length) throw new Error('sin personajes');
+          const l = leerFichas(); let n = 0;
+          nuevos.forEach(f => { if (l.some(q => mismo(q.nombre, f.nombre) && JSON.stringify(q.d) === JSON.stringify(f.d))) return; const base = f.nombre.trim().slice(0, 40); let nom = base, i = 2; while (l.some(q => mismo(q.nombre, nom))) nom = `${base} (${i++})`; l.push({ id: Date.now().toString(36) + (n++).toString(36) + Math.floor(Math.random() * 1296).toString(36), nombre: nom, mini: f.mini, d: f.d }); });
+          if (!n) showToast('Ya tenías todos esos personajes'); else if (escribirFichas(l)) showToast(n === 1 ? '1 personaje recuperado' : `${n} personajes recuperados`);
+        } catch (e) { console.warn(e); showToast('Ese archivo no es una copia de personajes'); }
+        pinta();
+      });
+      window.addEventListener('storage', (e) => { if (e.key === FICHAS_CLAVE) pinta(); });
+      pinta();
+    }
+
     function iniciarPanelRostro(rehacer, ilustracion) {
       Object.assign(PANEL_ROSTRO, { rehacer, ilustracion });
       const $ = (id) => document.getElementById(id), grupos = $('rostro-grupos'), CH = () => window.CreadorHumano; if (!grupos) return;
@@ -36883,7 +37051,7 @@
       $('rostro-fijo').addEventListener('change', (e) => { ROSTRO.fijo = e.target.checked; });
       $('rostro-tipo').addEventListener('change', (e) => { CABEZA.activa = e.target.value === 'nuevo'; sincronizarPanelRostro(); rehacer(); });
       sincronizarPanelRostro();
-      Promise.all([cargarCabeza(), cargarExtremos().catch(e => console.warn('Manos y pies clásicos:', e))]).then(() => { ponMarcas(); sincronizarPanelRostro(); if (mannequinRoot && mannequinRoot.userData.isCreadorNative && CABEZA.activa && !CH().CONFIG.cara.faceTexture) rehacer(); })
+      PANEL_ROSTRO.listo = Promise.all([cargarCabeza(), cargarExtremos().catch(e => console.warn('Manos y pies clásicos:', e))]).then(() => { ponMarcas(); sincronizarPanelRostro(); if (mannequinRoot && mannequinRoot.userData.isCreadorNative && CABEZA.activa && !CH().CONFIG.cara.faceTexture) rehacer(); })
         .catch(e => { CABEZA.fallo = true; CABEZA.activa = false; sincronizarPanelRostro(); console.warn('Rostro esculpido no disponible: se usa el clásico', e); });
     }
 
@@ -39335,6 +39503,7 @@
         else window.__autoFaceTexture(document.getElementById('human-archetype-select')?.value || 'random');
       });
       iniciarPanelRostro(() => generateCreador3DHumanoGLB('keep', false), applyFaceTextureKey);
+      iniciarFichas();
       const faceTexEyes = document.getElementById('face-tex-eyes');
       if (faceTexEyes) faceTexEyes.addEventListener('change', () => {
         const CH = window.CreadorHumano;
@@ -39542,8 +39711,7 @@
       const selPose = document.getElementById('human-pose-select');
       if (selPose) {
         selPose.addEventListener('change', (e) => {
-          const sel = document.getElementById('human-archetype-select');
-          generateCreador3DHumanoGLB(sel ? sel.value : 'hombre', false, e.target.value);
+          generateCreador3DHumanoGLB('keep', false, e.target.value);   // misma persona, otra postura
         });
       }
       const btnExportNaked = document.getElementById('btn-export-naked-glb');
