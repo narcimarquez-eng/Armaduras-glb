@@ -876,6 +876,10 @@
               <span>🪢 Trenza</span>
               <span class="text-[8px] text-slate-400 font-normal">Tres Cabos por la Espalda</span>
             </button>
+            <button data-cut="p_elfica" class="hair-cut-btn p-2 rounded-xl text-left border border-white/5 bg-slate-950/70 text-slate-300 hover:text-white text-[10px] font-semibold flex flex-col gap-0.5">
+              <span>🧝 Élfica</span>
+              <span class="text-[8px] text-slate-400 font-normal">Orejas al Aire y Trenzas</span>
+            </button>
             <button data-cut="p_mono" class="hair-cut-btn p-2 rounded-xl text-left border border-white/5 bg-slate-950/70 text-slate-300 hover:text-white text-[10px] font-semibold flex flex-col gap-0.5">
               <span>🍡 Moño Alto</span>
               <span class="text-[8px] text-slate-400 font-normal">Enroscado con Mechones Sueltos</span>
@@ -36762,6 +36766,7 @@
       p_bob: { name: 'Media con Flequillo', url: 'peinados/bob.glb', tarjetas: true },
       p_coleta: { name: 'Coleta Alta', url: 'peinados/coleta.glb', tarjetas: true },
       p_trenza: { name: 'Trenza', url: 'peinados/trenza.glb', tarjetas: true },
+      p_elfica: { name: 'Élfica con trenzas', url: 'peinados/elfica.glb', tarjetas: true },
       p_mono: { name: 'Moño Alto', url: 'peinados/mono.glb', tarjetas: true },
       p_rizos: { name: 'Rizos', url: 'peinados/rizos.glb', tarjetas: true },
       p_afro: { name: 'Afro', url: 'peinados/afro.glb', tarjetas: true }
@@ -36776,7 +36781,7 @@
     // [clave, nombre, grupo, mínimo]
     const RASGOS = [
       ['edad', 'Edad', 'Forma', 0], ['mujer', 'Rasgos femeninos', 'Forma', 0], ['asia', 'Rasgos asiáticos', 'Forma', 0], ['africa', 'Rasgos africanos', 'Forma', 0],
-      ['volumen', 'Delgada / llena', 'Forma', -1], ['cuadrada', 'Ovalada / cuadrada', 'Forma', -1], ['afilada', 'Redonda / triangular', 'Forma', -1],
+      ['elfico', 'Rostro élfico', 'Forma', 0], ['volumen', 'Delgada / llena', 'Forma', -1], ['cuadrada', 'Ovalada / cuadrada', 'Forma', -1], ['afilada', 'Redonda / triangular', 'Forma', -1],
       ['mandibula', 'Mandíbula', 'Forma', -1], ['pomulos', 'Pómulos', 'Forma', -1], ['mejillas', 'Mejillas', 'Forma', -1],
       ['menton_ancho', 'Mentón ancho', 'Forma', -1], ['menton_sale', 'Mentón saliente', 'Forma', -1], ['menton_alto', 'Mentón largo', 'Forma', -1], ['hoyuelo', 'Hoyuelo', 'Forma', 0],
       ['ojo_grande', 'Tamaño', 'Ojos y cejas', -1], ['ojo_abierto', 'Entornados / abiertos', 'Ojos y cejas', -1], ['ojo_rasgado', 'Caídos / rasgados', 'Ojos y cejas', -1],
@@ -36794,11 +36799,11 @@
       veterano: { n: '⚔️ Veterano', g: 'h', f: { edad: .55, cuadrada: .3, mandibula: .4, arco: .6, ceja_alta: -.5, ojo_abierto: -.35, nariz_caballete: .5, nariz_ancha: .2, comisuras: -.3 }, p: { cejas: 'pobladas', barba: 'completa', barbaF: .7, marca: 'cicatriz_ojo' } },
       barbaro:  { n: '🪓 Bárbaro', g: 'h', f: { cuadrada: .7, mandibula: .7, menton_ancho: .4, arco: .9, ceja_alta: -.6, ojo_grande: -.25, nariz_ancha: .5, nariz_caballete: .4, puente: .4, edad: .22 }, p: { cejas: 'pobladas', barba: 'completa', barbaF: .95, marca: 'garras', marcaColor: '#1d3f7a' } },
       joven:    { n: '🌱 Joven', g: 'h', f: { mandibula: -.3, mejillas: .25, ojo_grande: .3, menton_sale: -.1, nariz_punta: .25, nariz_sale: -.2, arco: -.4, labio_inf: .2 }, p: { cejas: 'normales' } },
-      elfo:     { n: '🍃 Elfo', g: 'h', f: { oreja_elfo: 1, afilada: .7, pomulos: .7, mejillas: -.5, menton_ancho: -.4, mandibula: -.25, ojo_rasgado: .7, ojo_grande: .15, ceja_angulo: .6, nariz_ancha: -.55, nariz_larga: .1, mujer: .22 }, p: { cejas: 'angulo' } },
+      elfo:     { n: '🍃 Elfo', g: 'h', f: { mujer: .15, elfico: .9, oreja_elfo: 1, nariz_ancha: -.4, ojo_abierto: -.45, pomulos: .3, mandibula: .15, menton_ancho: .1 }, p: { cejas: 'elfica', labios: '#a8645a', labiosF: .15, linea: .25 } },
       asesino:  { n: '🗡️ Asesino', g: 'h', f: { afilada: .35, asia: .5, pomulos: .5, mejillas: -.5, ojo_abierto: -.4, ojo_rasgado: .35, arco: .3, ceja_alta: -.3 }, p: { cejas: 'angulo', barba: 'perilla', barbaF: .5, linea: .5, marca: 'cicatriz_labio' } },
       guerrera: { n: '🛡️ Guerrera', g: 'm', f: { mujer: 1, nariz_sale: -.2, nariz_punta_ancha: -.3, aletas: -.3, ojo_abierto: -.35, pomulos: .45, mandibula: .2, mejillas: -.2, ojo_rasgado: .2, labio_inf: .25, labio_sup: .15, nariz_ancha: -.15, arco: .1 }, p: { cejas: 'normales', labiosF: .15, linea: .35, marca: 'cicatriz_mejilla' } },
       dama:     { n: '🌹 Dama', g: 'm', f: { mujer: 1, nariz_larga: -.25, nariz_sale: -.25, nariz_punta_ancha: -.35, aletas: -.35, mandibula: -.35, menton_ancho: -.25, ojo_abierto: -.25, afilada: .3, ojo_grande: .2, pomulos: .35, nariz_ancha: -.35, nariz_punta: .3, labio_sup: .4, labio_inf: .45, ceja_alta: .2, comisuras: .15 }, p: { cejas: 'finas', labiosF: .6, sombraF: .18, rubor: .4, linea: .6 } },
-      elfa:     { n: '✨ Elfa', g: 'm', f: { mujer: 1, nariz_larga: -.25, nariz_sale: -.25, nariz_punta_ancha: -.35, aletas: -.35, mandibula: -.4, menton_ancho: -.3, oreja_elfo: 1, ojo_abierto: -.35, afilada: .6, pomulos: .6, mejillas: -.3, ojo_grande: .2, ojo_rasgado: .65, ceja_angulo: .5, nariz_ancha: -.5, nariz_punta: .2, labio_sup: .25, labio_inf: .3 }, p: { cejas: 'angulo', labiosF: .3, sombraF: .2, linea: .6 } },
+      elfa:     { n: '✨ Elfa', g: 'm', f: { mujer: .9, elfico: 1, oreja_elfo: 1, nariz_ancha: -.4, ojo_abierto: -.7, ojo_grande: .35, pomulos: .15, mejillas: .1, labio_sup: .2, labio_inf: .1 }, p: { cejas: 'elfica', labios: '#a9555c', labiosF: .32, sombraF: .22, linea: 1, rubor: .28 } },
       hechicera:{ n: '🔮 Hechicera', g: 'm', f: { mujer: 1, nariz_larga: -.25, nariz_sale: -.25, nariz_punta_ancha: -.35, aletas: -.35, mandibula: -.2, afilada: .45, pomulos: .7, mejillas: -.4, ojo_rasgado: .5, ojo_abierto: -.15, ceja_angulo: .6, labio_inf: .4, labio_sup: .3, nariz_ancha: -.3 }, p: { cejas: 'angulo', labios: '#5a1230', labiosF: .7, sombra: '#2d1a4a', sombraF: .45, linea: .8, marca: 'runas', marcaColor: '#243a7a' } },
       barbara:  { n: '🏹 Cazadora', g: 'm', f: { mujer: .9, africa: .35, cuadrada: .25, pomulos: .5, mandibula: .3, arco: .25, labio_inf: .35, labio_sup: .3, nariz_ancha: .1 }, p: { cejas: 'pobladas', pecas: .5, linea: .3, marca: 'banda', marcaColor: '#1a1a20' } }
     };
@@ -36847,7 +36852,8 @@
     // Peso de cada forma de la malla según los deslizadores
     function pesosRostro() {
       const w = {};
-      RASGOS.forEach(([k]) => { const v = ROSTRO.formas[k] || 0; if (v > 0.001) w[k + '+'] = v; else if (v < -0.001) w[k + '-'] = -v; });
+      CABEZA.orejasBajo = orejasTapadas();
+      RASGOS.forEach(([k]) => { const v = (ROSTRO.formas[k] || 0) * (k === 'oreja_elfo' && CABEZA.orejasBajo ? .15 : 1); if (v > 0.001) w[k + '+'] = v; else if (v < -0.001) w[k + '-'] = -v; });
       return w;
     }
     function moldearRostro() {
@@ -36903,9 +36909,9 @@
         capas.push({ d, halo, tipo: m.tipo });
       });
       const visto = (h) => colorRGB(h).map(v => Math.pow(v, 2.2));            // se ven con el color elegido, como el pelo
-      const S = colorRGB(tonoPiel({ colors: { skin: CABEZA.colores[0] } })), pel = visto(CABEZA.colores[1]), H = pel.map((v, i) => v * .85 + [.016, .010, .007][i]), Ce = pel.map((v, i) => Math.min(v * .5, .09) + [.022, .014, .010][i]), R0 = rap ? (() => { const t = [hairUniforms.uColorRoot.value, hairUniforms.uColorTip.value].map(c => [c.r, c.g, c.b].map(v => Math.pow(v, 2.2))); return [0, 1, 2].map(i => (t[0][i] * .75 + t[1][i] * .25) * [.24, .29, .31][i] + .004); })() : H, L = visto(p.labios), Z = visto(p.sombra), K = visto(p.marcaColor);
-      const iC = { finas: 0, normales: 1, pobladas: 2, angulo: 0 }[p.cejas], fC = iC === undefined ? 0 : p.cejasF / 255, iB = { completa: 0, perilla: 1 }[p.barba], fB = iB === undefined ? 0 : p.barbaF, sB = Math.min(1, fB * 1.4) * .56;
-      const A = D.piel_hombre, B = D.piel_mujer, C = D.piel_mayor, J = D.capas_pelo, Q = D.capas_barba, W = D.capas_color, X2 = D.capas_extra, JJ = p.cejas === 'angulo' ? X2 : J, wA = (1 - fem) * (1 - edad) / 170, wB = fem * (1 - edad) / 170, wC = edad / 170;
+      const S = colorRGB(tonoPiel({ colors: { skin: CABEZA.colores[0] } })), pel = visto(CABEZA.colores[1]), H = pel.map((v, i) => v * .85 + [.016, .010, .007][i]), Ce = pel.map((v, i) => Math.min(v * .5, .09) + [.022, .014, .010][i]), R0 = rap ? (() => { const t = [hairUniforms.uColorRoot.value, hairUniforms.uColorTip.value].map(c => [c.r, c.g, c.b].map(v => Math.pow(v, 2.2))); return [0, 1, 2].map(i => (t[0][i] * .75 + t[1][i] * .25) * (hairGlbKey === 'p_elfica' ? .46 : [.24, .29, .31][i]) + .004); })() : H, L = visto(p.labios), Z = visto(p.sombra), K = visto(p.marcaColor);
+      const iC = { finas: 0, normales: 1, pobladas: 2, angulo: 0, elfica: 2 }[p.cejas], fC = iC === undefined ? 0 : p.cejasF / 255, iB = { completa: 0, perilla: 1 }[p.barba], fB = iB === undefined ? 0 : p.barbaF, sB = Math.min(1, fB * 1.4) * .56;
+      const A = D.piel_hombre, B = D.piel_mujer, C = D.piel_mayor, J = D.capas_pelo, Q = D.capas_barba, W = D.capas_color, X2 = D.capas_extra, JJ = p.cejas === 'angulo' || p.cejas === 'elfica' ? X2 : J, wA = (1 - fem) * (1 - edad) / 170, wB = fem * (1 - edad) / 170, wC = edad / 170;
       for (let i = 0, n = N * N; i < n; i++) {
         const j = i * 4, ru = D.ruido[i] / 255; let r = (A[j] * wA + B[j] * wB + C[j] * wC) * S[0], g = (A[j + 1] * wA + B[j + 1] * wB + C[j + 1] * wC) * S[1], b = (A[j + 2] * wA + B[j + 2] * wB + C[j + 2] * wC) * S[2], a;
         if (p.pecas > 0 && D.pecas[i] > 20) { a = D.pecas[i] / 255 * p.pecas * .55 * Math.min(1, W[j + 2] / 90 + .22); r *= 1 - a * .45; g *= 1 - a * .62; b *= 1 - a * .7; }
@@ -37018,7 +37024,7 @@
       kofi:    { n: 'Kofi', d: 'Capitán de la guardia', q: ['hombre', 'veterano', '#4d2e20', '#3a1f10', 'p_corto', ['#0a0706', '#1a1210', '#43302a'], { africa: 1, edad: .3, nariz_ancha: .35, labio_sup: .4, labio_inf: .4, arco: .3, ceja_alta: -.15 }, { barbaF: .55, marca: '' }] },
       ivet:    { n: 'Ívet', d: 'Cazadora', q: ['mujer', 'barbara', '#d79f7c', '#7a8a3a', 'p_coleta', ['#3a1a0c', '#8a4420', '#d98a4a'], { africa: 0 }, { marca: '', pecas: .6 }] },
       mateo:   { n: 'Mateo', d: 'Juglar', q: ['esbelto', 'joven', '#c4926c', '#54351c', 'p_rizos', ['#1c0f08', '#4c2a14', '#9a6334'], {}, { barba: 'completa', barbaF: .15 }] },
-      aelis:   { n: 'Aelis', d: 'Elfa de plata', q: ['mujer', 'elfa', '#f0d3c2', '#5c93d8', 'p_larga', ['#7c8496', '#dde3ee', '#ffffff'], {}, {}] },
+      aelis:   { n: 'Aelis', d: 'Elfa de plata', q: ['mujer', 'elfa', '#f2bfaa', '#7fa3c4', 'p_elfica', ['#c2c7d3', '#eef1f7', '#ffffff'], {}, {}] },
       riven:   { n: 'Riven', d: 'Príncipe de plata', q: ['esbelto', 'elfo', '#e4bfae', '#7f9fd6', 'p_revuelto', ['#6f7688', '#dfe6f2', '#ffffff'], {}, {}] },
       aldara:  { n: 'Aldara', d: 'Anciana sabia', q: ['anciana', 'dama', '#dcae94', '#6f93a8', 'p_mono', ['#8d8f96', '#e4e6ea', '#ffffff'], { edad: .95, mejillas: -.2, ojo_grande: 0 }, { cejas: 'finas', labiosF: .15 }] }
     };
@@ -37195,7 +37201,7 @@
       const cajas = {}; RASGOS.forEach(([k, n, g, m]) => { cajas[g] = cajas[g] || grupo(g); desliza(cajas[g], n, m, () => ROSTRO.formas[k] || 0, (v) => { ROSTRO.formas[k] = v; aplicarRostro(true, k === 'edad' || k === 'mujer'); }, k); });
       const P = (k) => [() => ROSTRO.piel[k], (v) => { ROSTRO.piel[k] = v; aplicarRostro(false, true); }, k], col = (k) => [() => CH().CONFIG.colors[k], (v) => { CH().CONFIG.colors[k] = v; aplicarRostro(false, true); }, k];
       let c = grupo('Piel, ojos y vello'); color(c, 'Tono de piel', ...col('skin')); color(c, 'Color de ojos', ...col('eyes'));
-      elige(c, 'Cejas', [['finas', 'Finas'], ['normales', 'Normales'], ['pobladas', 'Pobladas'], ['angulo', 'En ángulo'], ['ninguna', 'Sin cejas']], ...P('cejas')); desliza(c, 'Intensidad de cejas', 0, ...P('cejasF'));
+      elige(c, 'Cejas', [['finas', 'Finas'], ['normales', 'Normales'], ['pobladas', 'Pobladas'], ['angulo', 'En ángulo'], ['elfica', 'Élficas'], ['ninguna', 'Sin cejas']], ...P('cejas')); desliza(c, 'Intensidad de cejas', 0, ...P('cejasF'));
       elige(c, 'Barba', [['ninguna', 'Afeitado'], ['completa', 'Completa'], ['perilla', 'Perilla y bigote']], ...P('barba')); desliza(c, 'Barba: sombra / cerrada', 0, ...P('barbaF')); desliza(c, 'Pecas', 0, ...P('pecas'));
       c = grupo('Maquillaje'); color(c, 'Color de labios', ...P('labios')); desliza(c, 'Labios', 0, ...P('labiosF')); color(c, 'Color de sombra', ...P('sombra')); desliza(c, 'Sombra de ojos', 0, ...P('sombraF')); desliza(c, 'Línea de ojos', 0, ...P('linea')); desliza(c, 'Rubor', 0, ...P('rubor'));
       c = grupo('Cicatrices, pinturas y tatuajes'); const huecoMarcas = c, ponMarcas = () => {
@@ -37576,8 +37582,9 @@
       g.setIndex(new THREE.BufferAttribute(J.slice(0, m), 1));
     }
     const peloViejoEnCapucha = () => { const c = llevaCapucha(); if (hairMeshGroup) hairMeshGroup.children.forEach(o => { if (!/ScalpCap/.test(o.name) && !(o.userData && o.userData.tarjetas)) { if (c) { o.visible = false; o.userData.bajoCapucha = true; } else if (o.userData.bajoCapucha) { o.visible = true; o.userData.bajoCapucha = false; } } }); };
+    const orejasTapadas = () => { const vo = STATE.fit && STATE.fit.villagerOutfit; return llevaCapucha() || Boolean(vo && /hood|beanie|kerchief/.test(vo.head || '')); };
     function ajustarMelena(forzar) {
-      peloViejoEnCapucha();
+      peloViejoEnCapucha(); if ((ROSTRO.formas.oreja_elfo || 0) > 0 && CABEZA.orejasBajo !== orejasTapadas()) moldearRostro();
       if (!hairGlbObj || !hairGlbObj.userData.tarjetas) return;
       const forma = formaMelena(), arm = peloArmado(), ropa = !arm && Boolean(STATE.fit && STATE.fit.villagerOutfit); let peso = 0; if (arm || ropa) mallasPeto().forEach(o => { peso += o.geometry.attributes.position.count + o.geometry.id * .001; }); const capucha = llevaCapucha(), firma = forma + capucha + arm + ropa + peso.toFixed(3); if (!forzar && hairGlbObj.userData.forma === firma) return;
       hairGlbObj.userData.forma = firma; let C = null;

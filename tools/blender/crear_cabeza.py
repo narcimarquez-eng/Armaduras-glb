@@ -128,12 +128,7 @@ PARES = {
 }
 lee = lambda n: None if n is None else delta(par(n[1:]) if n[0] == '*' else forma(n))
 for k, (a, b) in PARES.items(): e = {'arco': .4}.get(k, 1); DES[k] = tuple(None if x is None else x * e for x in (lee(a), lee(b)))
-# Oreja de elfo: el borde de arriba se estira hacia arriba y atrás, afilándose
-oy = BASE[oreja_v, 1]; sube = np.where(oreja_v, suave(np.quantile(oy, .45), oy.max(), BASE[:, 1]), 0.)
-q_ = BASE - CEN; r_ = np.linalg.norm(q_, axis=1); sube = sube * suave(.002, .010, r_ - radio(q_ / r_[:, None]))       # la raíz se queda en su sitio, bajo el pelo
-cx = np.array([np.sign(x) for x in BASE[:, 0]]) * BASE[oreja_v & (BASE[:, 0] > 0) & (BASE[:, 1] > np.quantile(oy, .85)), 0].mean(); cz = BASE[oreja_v & (BASE[:, 1] > np.quantile(oy, .85)), 2].mean()
-pico = suave(.45, .95, sube); elfo = np.stack([(cx - BASE[:, 0]) * (.30 + .62 * pico) + np.sign(BASE[:, 0]) * .012, .034 + (oy.max() - BASE[:, 1]) * .5 * pico, (cz - BASE[:, 2]) * (.62 + .30 * pico) - .026], -1) * (sube ** 1.35)[:, None]
-DES['oreja_elfo'] = (elfo, None)
+DES['oreja_elfo'] = (np.zeros((NV, 3)), None)          # se esculpe abajo, sobre la oreja subdividida
 
 # ojos: centro y radio, y cómo los mueve cada forma
 ojo = lambda P: [(lambda q: (np.array([*(q[:, :2].min(0) + q[:, :2].max(0)) / 2, q[:, 2].min() + np.ptp(q[:, :2], axis=0).mean() / 2 + .0012]), np.ptp(q[:, :2], axis=0).mean() / 2))(P[o]) for o in OJO]
@@ -168,9 +163,74 @@ def montar(cv, ct, uv):
     return u // 100000, uv[u % 100000], np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]]])
 
 
-oc = oreja_v[Fv].all(1); MALLAS = {'Cabeza': montar(Fv[~oc], Ft[~oc], UV), 'Orejas': montar(Fv[oc], Ft[oc], UV)}
-pv = np.concatenate([G[f'helper-{s}-eyelashes-{k}'] for s in 'lr' for k in (1, 2)]); UP = T0.copy()          # pestañas: u a lo largo del párpado, v de la raíz (0) a la punta (1)
+# ------------------------------------------------------------------ orejas: malla el doble de fina y forma de elfo
+from scipy import sparse
 from scipy.spatial import cKDTree
+oc = oreja_v[Fv].all(1)
+
+
+def subdivide(q, nv):
+    """Un paso de Catmull-Clark sobre los cuadros q. Devuelve la matriz que lleva los nv vértices a los nuevos (los primeros nv conservan su número) y los
+    cuadros pequeños. El borde no se mueve: ahí la oreja se cose a la cabeza."""
+    ar = np.stack([q, np.roll(q, -1, 1)], -1).reshape(-1, 2); u, inv, n = np.unique(np.sort(ar, 1), axis=0, return_inverse=True, return_counts=True); inv = inv.reshape(-1); nf, ne = len(q), len(u); cara = np.repeat(np.arange(nf), 4)
+    sp = lambda f, c, v, a, b: sparse.csr_matrix((np.broadcast_to(v, np.shape(f)).astype(float), (f, c)), (a, b)); C = sp(np.repeat(np.arange(nf), 4), q.ravel(), .25, nf, nv); M = sp(np.repeat(np.arange(ne), 2), u.ravel(), .5, ne, nv)
+    den = n == 2; D = lambda x: sparse.diags(np.asarray(x, float)); FE = D(1 / n) @ sp(inv, cara, 1., ne, nf) @ C; E = D(np.where(den, .5, 1)) @ M + D(np.where(den, .5, 0)) @ FE
+    va = np.bincount(q.ravel(), minlength=nv); dentro_ = np.zeros(nv, bool); dentro_[q.ravel()] = True; dentro_[u[~den].ravel()] = False; k = np.maximum(va, 1); w = np.where(dentro_, 1 / k, 0)
+    V = D(np.where(dentro_, (k - 3) / k, 1)) + D(w / k) @ sp(q.ravel(), cara, 1., nv, nf) @ C + D(2 * w / k) @ sp(u.ravel(), np.repeat(np.arange(ne), 2), 1., nv, ne) @ M
+    e = nv + inv.reshape(-1, 4); c = nv + ne + np.arange(nf); return sparse.vstack([V, E, C]).tocsr(), np.concatenate([np.stack([q[:, i], e[:, i], c, e[:, i - 1]], -1) for i in range(4)]), sparse.vstack([sparse.identity(nv), M, C]).tocsr(), np.r_[np.unique(u[~den]), nv + np.nonzero(~den)[0]]
+
+
+FINA, qv, _, borde_o = subdivide(Fv[oc], NV); _, qt, LIN, _ = subdivide(Ft[oc], len(T0))
+UV_O = LIN @ UV; ANTES, BASE = BASE, FINA @ BASE; NV2 = len(BASE); DES = {k: tuple(None if x is None else FINA @ x for x in v) for k, v in DES.items()}
+
+
+def oreja_elfo():
+    """Hoja larga y afilada que sale hacia fuera, arriba y atrás. Contorno calcado de la hoja de diseño (de perfil), en metros desde el centro de la concha."""
+    D = np.zeros((NV2, 3)); u_ = np.unique(qv)
+    CONT = np.array(HOJA_ELFO); PUNTA = CONT[np.argmax(np.hypot(*CONT.T))]; L = np.hypot(*PUNTA); eje_ = PUNTA / L; aP = np.arctan2(eje_[1], eje_[0]); giro = lambda a: (a + np.pi) % (2 * np.pi) - np.pi
+    pts = np.concatenate([CONT[i] + (CONT[(i + 1) % len(CONT)] - CONT[i]) * np.linspace(0, 1, 60, endpoint=False)[:, None] for i in range(len(CONT))]); at = giro(np.arctan2(pts[:, 1], pts[:, 0]) - aP); o = np.argsort(at); at, rt = at[o], np.hypot(*pts.T)[o]
+    for lado in (-1, 1):
+        iv = u_[BASE[u_, 0] * lado > 0]; P = BASE[iv]; w = np.stack([-(P[:, 2] - CONCHA[0]), P[:, 1] - CONCHA[1]], -1); r = np.hypot(*w.T); an = np.arctan2(w[:, 1], w[:, 0])
+        # contorno de partida: el radio mayor en cada dirección
+        g_ = np.linspace(-np.pi, np.pi, 73); ro = np.array([(r * (np.cos(giro(an - a)) > .985)).max() for a in g_]); ro = ndi.gaussian_filter1d(np.maximum(ro, .006), .8, mode='wrap'); Ro = np.interp(an, g_, ro)
+        punta = np.argmax(np.where(np.abs(giro(an - np.radians(62))) < .16, r / Ro, 0)); a0 = an[punta]; d = giro(an - a0); d = np.where(np.abs(d) < 1.9, np.sign(d) * 1.9 * (np.abs(d) / 1.9)**1.35, d); Rn = np.interp(giro(d), at, rt, period=2 * np.pi)
+        s_ = np.clip(r / Ro, 0, 1); s0 = .52; rib = .0042; sr = 1 - rib / Ro; hacia = np.where(s_ < s0, s_ * Ro, np.where(s_ < sr, s0 * Ro + (Rn - rib - s0 * Ro) * (s_ - s0) / np.maximum(sr - s0, .05), Rn - (1 - s_) * Ro)); f = suave(.40, .62, s_)
+        r2 = r * (1 - f) + hacia * f; a2 = aP + d; a2 = an + giro(a2 - an) * f; w2 = np.stack([np.cos(a2), np.sin(a2)], -1) * r2[:, None]
+        t = np.clip((w2 @ eje_ - .004) / (L - .004), 0, 1); xm = np.abs(P[:, 0]); x2 = xm + (.1075 - xm) * .72 * suave(.1, 1, t) + SALE * t**1.08
+        N = np.stack([lado * x2, CONCHA[1] + w2[:, 1], CONCHA[0] - w2[:, 0]], -1); b = BASE[borde_o]; b = b[b[:, 0] * lado > 0]; k = suave(-.001, .011, cKDTree(b).query(P)[0] - .0005) * (~np.isin(iv, borde_o)); D[iv] = (N - P) * k[:, None]
+    return D
+
+
+# contorno de perfil (atrás, arriba) y cuánto se separa la punta de la cabeza
+CONCHA = (.0005, .0915); SALE = .063
+HOJA_ELFO = [(-.0125, .010), (-.0095, .024), (.002, .037), (.024, .054), (.052, .0745), (.0425, .047), (.0325, .019), (.0225, -.004), (.0125, -.020), (.001, -.0285), (-.011, -.022), (-.0125, -.006)]
+DES['oreja_elfo'] = (oreja_elfo(), None)
+
+
+# Rostro élfico: puntos de la cara (mm; x, y, y cuánto avanza z) llevados a los de la hoja de diseño, de frente y de perfil. Entre ellos, una deformación suave.
+#        de (x, y)      a (x, y)      z
+CALCO = [((0, 130), (0, 130), 0), ((0, 115), (0, 115), -1), ((0, 95), (0, 95), -4), ((0, 77), (0, 76), -5), ((0, 60), (0, 63.5), -4), ((16.5, 68), (14, 70), -2.5), ((9, 100), (7.6, 100), -2), ((11, 85), (9, 85), -3),
+         ((0, 45), (0, 49.5), -6), ((0, 36), (0, 43), -5), ((0, 23), (0, 33.5), -6), ((29, 34), (25.5, 42.5), -2), ((14, 43), (12.5, 47.5), -5), ((14, 25), (12.5, 35), -5),
+         ((0, 17), (0, 27), -5), ((0, 5), (0, 13), -6), ((0, -11), (0, -1), -6), ((24, -7), (17, 3), -5), ((44, 9), (35, 15), -4), ((59, 25), (51, 30), -2), ((67, 45), (61, 47), -1), ((71, 70), (68, 71), 0), ((45, 78), (45, 80), 1),
+         ((53, 113), (56, 116.5), 0), ((19, 112), (20, 111.5), 0), ((38, 120), (38, 120), 0), ((38, 108), (38, 109), 0), ((40, 133), (40, 134), 1), ((74, 100), (74, 100), 0), ((74, 125), (74, 125), 0), ((0, 155), (0, 155), 0), ((50, 152), (50, 152), 0)]
+
+
+def rostro_elfico():
+    from scipy.interpolate import RBFInterpolator
+    B = BASE + DES['mujer'][0] * .6 + DES['nariz_ancha'][1] * .4; ca = np.unique(Fv[~oc]); A, D = [], []
+    for (x, y), (x2, y2), dz in CALCO:
+        q = B[ca]; k = ca[np.argsort(np.hypot(q[:, 0] - x / 1e3, q[:, 1] - y / 1e3) + np.where(q[:, 2] < .03, 1, 0) - q[:, 2] * .08)[0]]          # el vértice de la cara más cercano a ese punto
+        for l in ((1, -1) if x else (1,)): A.append(B[k] * (1 if B[k, 0] * l >= 0 else -1, 1, 1) if x else B[k] * (0, 1, 1)); D.append(((x2 - x) * l / 1e3, (y2 - y) / 1e3, dz / 1e3))
+    for l in (1, -1):
+        for q in ((.080, .02, .015), (.082, .07, .02), (.055, -.03, .02), (.085, .13, .02), (.06, .2, .05)): A.append(np.array(q) * (l, 1, 1)); D.append((0, 0, 0))
+    A, D = np.array(A), np.array(D); f = RBFInterpolator(A * 1e3, D * 1e3, kernel='thin_plate_spline', smoothing=2.)(B * 1e3) / 1e3
+    f[:, 0] = np.where(np.abs(B[:, 0]) < 1e-4, 0, f[:, 0]); w = suave(.022, .062, B[:, 2]) * suave(.172, .145, B[:, 1]); oreja = np.zeros(NV2, bool); oreja[np.unique(qv)] = True; return f * (w * ~oreja)[:, None]
+
+
+DES['elfico'] = (rostro_elfico(), None); v_ = np.linalg.norm(DES['elfico'][0], axis=1); print('rostro élfico: mueve hasta', round(v_[np.unique(Fv)].max() * 1e3, 1), 'mm')
+
+MALLAS = {'Cabeza': montar(Fv[~oc], Ft[~oc], UV), 'Orejas': montar(qv, qt, UV_O)}
+pv = np.concatenate([G[f'helper-{s}-eyelashes-{k}'] for s in 'lr' for k in (1, 2)]); UP = T0.copy()          # pestañas: u a lo largo del párpado, v de la raíz (0) a la punta (1)
 for s_ in 'lr':
     for k in (1, 2):
         g_ = G[f'helper-{s_}-eyelashes-{k}']; iv, it = g_[..., 0].ravel(), g_[..., 1].ravel(); p = BASE[iv]; d = cKDTree(BASE[np.unique(Fv)]).query(p)[0]
@@ -209,7 +269,7 @@ class Glb:
 
 g = Glb(); mallas, nodos = [], []; N = np.zeros((NV, 3)); q = np.concatenate([Fv[:, [0, 1, 2]], Fv[:, [0, 2, 3]]]); n = np.cross(BASE[q[:, 1]] - BASE[q[:, 0]], BASE[q[:, 2]] - BASE[q[:, 0]])
 for c in range(3): np.add.at(N, q[:, c], n)
-N[np.unique(pv[..., 0])] = (0, 0, 1); N /= np.maximum(np.linalg.norm(N, axis=1), 1e-12)[:, None]
+N[np.unique(pv[..., 0])] = (0, 0, 1); N = FINA @ N; N /= np.maximum(np.linalg.norm(N, axis=1), 1e-12)[:, None]
 for k, (i, u, t) in MALLAS.items():
     p = {'attributes': {'POSITION': g.dato(BASE[i].astype(np.float32), 'VEC3', 5126, 34962, True), 'NORMAL': g.dato(N[i].astype(np.float32), 'VEC3', 5126, 34962), 'TEXCOORD_0': g.dato(u.astype(np.float32), 'VEC2', 5126, 34962)},
          'indices': g.dato(t.astype(np.uint16).ravel(), 'SCALAR', 5123, 34963), 'material': 0, 'targets': [{'POSITION': g.disperso(d[i])} for d in FORMAS.values()]}

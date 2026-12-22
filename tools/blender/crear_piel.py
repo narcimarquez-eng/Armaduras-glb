@@ -5,10 +5,10 @@
   capas_pelo   R cejas finas, G cejas normales, B cejas pobladas
   capas_barba  R barba completa, G perilla y bigote, B cuero cabelludo
   capas_color  R labios, G sombra de ojos, B rubor
-  capas_extra  R cejas en ángulo, G línea de ojos
+  capas_extra  R cejas en ángulo, G línea de ojos, B cejas élficas
   marcas.json  cicatrices, pinturas y tatuajes como trazos sobre la plantilla
 
-Uso: python tools/blender/crear_piel.py cabeza.glb carpeta_laminas salida/      (carpeta_laminas: skin_*_bare.jpg del paquete 'ara3d-data' de npm, CC0)
+Uso: python tools/blender/crear_piel.py cabeza.glb carpeta_laminas salida/ [--solo-elfica]      (carpeta_laminas: skin_*_bare.jpg del paquete 'ara3d-data' de npm, CC0)
 """
 import json, os, struct, sys
 import numpy as np
@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw
 from scipy import ndimage as ndi
 from scipy.interpolate import LinearNDInterpolator
 
-GLB, LAM, SAL = sys.argv[1:4]; os.makedirs(SAL, exist_ok=True); N = 1024
+GLB, LAM, SAL = [a for a in sys.argv[1:] if a[:2] != '--']; os.makedirs(SAL, exist_ok=True); N = 1024
 rng = np.random.default_rng(5); suave = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
 b = open(GLB, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]; j = json.loads(b[20:20 + n]); B = b[28 + n:]
 
@@ -50,7 +50,11 @@ def lamina(f):
 
 
 rz = lambda s, a=1.: ndi.gaussian_filter(rng.standard_normal((N, N)), s) * s * 3.5 * a
-guarda = lambda a, f, q=88: (Image.fromarray(np.clip(a, 0, 255).astype('uint8')).save(os.path.join(SAL, f), quality=q, method=6, exact=True), print(f, os.path.getsize(os.path.join(SAL, f)) // 1000, 'KB'))
+def guarda(a, f, q=88):
+    if '--solo-elfica' in sys.argv and f != 'capas_extra.webp': return
+    Image.fromarray(np.clip(a, 0, 255).astype('uint8')).save(os.path.join(SAL, f), quality=q, method=6, exact=True); print(f, os.path.getsize(os.path.join(SAL, f)) // 1000, 'KB')
+
+
 altura = Y + .004 - np.where(Z < 0, .050 - .20 * np.clip(-Z - .03, 0, .05), .050 - .62 * np.clip(Z, 0, .11)); cuello = suave(.016, -.008, altura); borde = np.clip(ndi.distance_transform_edt(HAY) / 6, 0, 1)
 lum = {}
 for nom, f in (('hombre', 'young_caucasian_male_bare'), ('mujer', 'young_caucasian_female_bare'), ('mayor', 'old_caucasian_male_bare')):
@@ -95,6 +99,25 @@ def con_base(H, f): return np.clip(H + ndi.gaussian_filter(H, 5) * f, 0, 255)
 
 C = [con_base(ceja(-.0005, .0011, 260, .3), .5), con_base(ceja(0, .0021, 520, .2), .6), con_base(ceja(.0002, .0028, 820, .1, .0095), .7), con_base(ceja(.0004, .0019, 520, .85), .6)]; guarda(np.stack(C[:3], -1), 'capas_pelo.webp', 90)
 
+
+def ceja_elfica():
+    """Larga, fina y casi recta, calcada de la hoja de diseño. Se dibuja sobre la cara ya con sus formas de elfa y de ahí pasa a la plantilla."""
+    az = np.random.default_rng(21); m = [m for m in j['meshes'] if m['name'] == 'Cabeza'][0]; p = m['primitives'][0]; P, U = dato(p['attributes']['POSITION']).copy(), dato(p['attributes']['TEXCOORD_0']) * N - .5; Nn = dato(p['attributes']['NORMAL'])
+    for nom, f in (('mujer+', .7), ('nariz_ancha-', .4), ('elfico+', 1.)):
+        a = j['accessors'][p['targets'][m['extras']['targetNames'].index(nom)]['POSITION']]['sparse']; v = lambda q, t, k: np.frombuffer(B, t, a['count'] * k, j['bufferViews'][q['bufferView']]['byteOffset']).reshape(-1, k); P[v(a['indices'], '<u2', 1)[:, 0]] += v(a['values'], '<f4', 3) * f
+    q = (Nn[:, 2] > .05) & (P[:, 2] > .03) & (U[:, 1] < .97 * N); uv_ = LinearNDInterpolator(P[q, :2], U[q]); K = np.array([[12.5, 126.2], [24, 130.4], [38, 134.2], [50, 135.6], [57, 134], [64, 130]]) / 1e3; tk = np.array([0, .24, .52, .74, .87, 1]); im = Image.new('L', (N * 3, N * 3)); d = ImageDraw.Draw(im)
+    for _ in range(900):
+        t = az.random() ** .95; c = np.array([np.interp(t, tk, K[:, k]) for k in (0, 1)]); g = .0021 * np.interp(t, [0, .12, .5, .8, 1], [.75, 1.05, 1, .62, .15]); o = az.uniform(-1, 1); a = np.radians(np.interp(t, [0, .12, .5, .8, 1], [62, 38, 18, -8, -28]) - o * 12 + az.normal(0, 5)); l = .0068 * az.uniform(.6, 1.1) * (1 - .35 * t); r = np.linspace(0, 1, 6)[:, None]; a2 = a - np.radians(10) * r
+        L = c + [0, o * g] + r * l * np.concatenate([np.cos(a2), np.sin(a2)], 1)
+        for sg in (1, -1):
+            w = uv_(L * [sg, 1])
+            if not np.isnan(w).any(): d.line([tuple(x) for x in (w + .5) * 3], fill=int(255 * az.uniform(.7, 1)), width=int(az.integers(2, 5)))
+    H = np.asarray(im.resize((N, N), Image.LANCZOS)).astype(float); return np.clip(H + ndi.gaussian_filter(H, 4) * .55, 0, 255)
+
+
+if '--solo-elfica' in sys.argv:                  # sólo cambia esa ceja; lo demás se deja como está
+    E = np.array(Image.open(os.path.join(SAL, 'capas_extra.webp')).convert('RGB')).astype(float); E[..., 2] = ceja_elfica(); guarda(E, 'capas_extra.webp', 92); sys.exit()
+
 # ---------------------------------------------------- zonas
 ruido = .5 + .5 * np.clip(rz(9), -1, 1); by = .036                                                                       # línea de la boca
 mejilla = .040 + (X / .092) ** 1.6 * .070; labio = np.exp(-(X / .0265) ** 6 - ((Y - by) / .0105) ** 6)
@@ -107,7 +130,7 @@ I = lamina('young_caucasian_female_bare'); rojo = I[..., 0] / (I[..., 1] + 1); r
 d = np.hypot((X - ox) / .0235, (Y - oy - .004) / .0135); sombra = suave(1.15, .45, d) * suave(oy - .006, oy + .002, Y) * HAY * (Z > .06); rubor = np.exp(-((X - .052) / .020) ** 2 - ((Y - .078 - (X - .052) * .5) / .014) ** 2) * (Z > .03)
 par_ = np.abs(np.hypot((X - ox) / .0165, (Y - oy) / .0075) - 1); raya = suave(.30, .05, par_) * (.45 + .55 * (Y > oy)) * HAY * (Z > .06)
 # nada va en el canal alfa: el navegador borra el color donde vale 0
-guarda(np.stack([labios * 255, sombra * 255, rubor * 255], -1), 'capas_color.webp', 88); guarda(np.stack([C[3], raya * 255, raya * 0], -1), 'capas_extra.webp', 90)
+guarda(np.stack([labios * 255, sombra * 255, rubor * 255], -1), 'capas_color.webp', 88); guarda(np.stack([C[3], raya * 255, ceja_elfica()], -1), 'capas_extra.webp', 90)
 
 # ---------------------------------------------------- marcas: trazos [x, y, ancho] en coordenadas de frente → plantilla
 mm = lambda *p: [[x, y] for x, y in p]

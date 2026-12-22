@@ -66,7 +66,7 @@ def cuero(P, baja=0.0):
 class Peinado:
     """Se construye dos veces, con el cuerpo desnudo y con el hueco de la armadura: mismos sorteos, distinta caída."""
 
-    def __init__(s, campo, semilla): s.c = campo; s.r = np.random.default_rng(semilla); s.P, s.F, s.U, s.O, s.G, s.N, s.n = [], [], [], [], [], [], 0; s.ref = .30          # ref: largo al que el pelo ya es todo punta
+    def __init__(s, campo, semilla): s.c = campo; s.r = np.random.default_rng(semilla); s.P, s.F, s.U, s.O, s.G, s.N, s.n = [], [], [], [], [], [], 0; s.firme = []; s.ref = .30          # ref: largo al que el pelo ya es todo punta
 
     def raices(s, n, zona=None, borde=0.0, margen=.0, orla=.0):
         r = s.r; v = norma(r.normal(size=(14000, 3))); p = CEN + v * .13
@@ -291,6 +291,46 @@ def trenza(p):
     _pelusa(p, 9, (.06, .12))
 
 
+def _cabos(p, Cc, Nn, g, vueltas, cola=0.):
+    """Trenza de tres cabos sobre la curva Cc, tumbada según la normal Nn; g es el grueso en cada punto."""
+    K = len(Cc); t = np.linspace(0, 1, K); Tt = norma(np.gradient(Cc, axis=0)); S = norma(np.cross(Nn, Tt)); Nn = np.cross(Tt, S); ph = 2 * np.pi * vueltas * t
+    for i in range(3):
+        a = ph + 2 * np.pi * i / 3; C = Cc + S * (np.sin(a) * g * .66)[:, None] + Nn * (np.sin(2 * a) * g * .36)[:, None]
+        for j, (dx, r, lz) in enumerate(((0, .62, .94), (.20, .5, 1.04), (-.20, .5, 1.0))): p.cordon(C + S * (dx * g * np.cos(a))[:, None] + Nn * (.12 * g * (j > 0))[:, None], g * r, i % 3, .25 + .25 * i + .06 * j, 6, lz, achata=.80, rep=4, paso=.055, v0=.05, v1=.55, eje=Nn, tramo=.30 + .4 * t)
+    if cola: an = p.r.uniform(0, 6.283, 10); R = Cc[-1] + (S[-1] * np.cos(an)[:, None] + Nn[-1] * np.sin(an)[:, None]) * g[-1] * .5; C = p.crece(R, p.r.uniform(.6, 1, 10) * cola, lambda P, f, n: vec(np.cos(an) * .22 * (1 - f), -1, 0 * an), lambda P, f: np.full(len(P), .03), K=16, pega=lambda P, f: np.zeros(len(P)), d0=ej(0, -1, 0), capa=1); p.cintas(C, .012, p.r.integers(0, 6, 10), .9, p.r.random(10), n=8, m=2, comba=0, afina=.6, g0=.35)
+
+
+def elfica(p):
+    """Larga y hacia atrás, con las orejas al aire: dos trenzas salen de las sienes y se unen detrás en una; dos mechones caen por delante de la oreja."""
+    def meta(P, f, n):
+        ax = np.abs(X(P)); atras = suave(-.055, -.100, Z(P)); lado = suave(.050, .088, ax) * (1 - atras); m = vec(np.sign(X(P)) * .06 * (1 - atras) - X(P) * 1.2 * atras, .30 * suave(.05, .10, Z(P)) * (1 - lado) + .45 * lado * suave(.155, .13, Y(P)) - 1.5 * atras, -1.0 + .75 * atras); nu = (suave(.130, .095, Y(P)) * suave(-.010, -.034, Z(P)))[:, None]; m = m * (1 - nu) + vec(-X(P) * 1.5, -1, -.42) * nu
+        ab = suave(.075, -.02, Y(P)) * suave(-.02, -.05, Z(P)); jala = vec(-(X(P) - xo) * 8, -1.0, -1.1 * suave(-.185, -.115, Z(P))); return m * (1 - ab)[:, None] + jala * ab[:, None]
+    xo = 0.; alto = lambda P, f: (.0075 + .0075 * suave(.17, .24, Y(P)) + .004 * suave(-.03, -.09, Z(P))) * (1 - .55 * suave(.055, .085, Z(P)) * suave(.225, .195, Y(P))); pe = LIBRE(.065, .13)
+    casquete(p, meta, 270, .07, .003)
+    for i, (k, c) in enumerate(((66, .40), (72, .75), (62, 1.))):
+        R0 = p.raices(k, None, margen=.003); xo = R0[:, 0] * .85 + p.r.normal(0, .010, len(R0)); s = p.r.random(len(R0)); d = np.linalg.norm(R0 - ej(0, .16, -.115), axis=1); la = (.40 + d * 1.0) * p.r.uniform(.86, 1.04, len(R0)); C = p.crece(R0, la, meta, alto, K=100, inercia=.74, d0='meta', pega=pe, capa=np.clip(c + p.r.normal(0, .09, len(R0)), .15, 1.15), roce=.010)
+        p.mechones(C, .024, (0, 6), c, s, n=14 if i == 0 else 18, sep=.5, junta=.45, comba=.20, afina=.42, onda=.0035 * p.r.uniform(.4, 1.3, len(R0)), vueltas=1.2, luz=p.r.uniform(.86, 1.1, len(R0)))
+    # nacimiento de la frente, bien tirante
+    R0 = np.concatenate([p.linea(70, .0955, .002), p.linea(70, .0955, .005)]); xo = R0[:, 0] * .7; C = p.crece(R0, p.r.uniform(.16, .30, len(R0)), meta, lambda P, f: alto(P, f) * .9 + .001, K=50, inercia=.72, d0='meta', pega=pe, capa=p.r.uniform(.7, 1.1, len(R0))); p.cintas(C, .0145, p.r.integers(0, 6, len(R0)), .9, p.r.random(len(R0)), n=14, m=3, comba=.14, afina=.5, luz=p.r.uniform(.9, 1.1, len(R0)))
+    xo = 0.; or_ = lambda q: ~((np.abs(q[:, 0]) > .080) & (q[:, 1] < .140) & (q[:, 2] > -.045) & (q[:, 2] < .030)); orla(p, meta, 300, (.04, .09), .0055, .012, or_)
+    R0 = p.raices(150, lambda q: ~or_(q) | ((np.abs(q[:, 0]) > .07) & (q[:, 2] > .02) & (q[:, 1] < .165)), orla=.016); xo = 0.; C = p.crece(R0, p.r.uniform(.06, .10, len(R0)), lambda P, f, n: vec(0 * X(P), .75 * suave(.158, .125, Y(P)), -1), lambda P, f: np.full(len(P), .006), K=18, d0='meta', inercia=.6, capa=p.r.uniform(.4, 1, len(R0))); p.cintas(C, .0135, p.r.integers(2, 7, len(C)), .85, p.r.random(len(C)), n=7, m=2, comba=0)
+    # trenzas de las sienes, pegadas al cráneo, y la de la espalda
+    U = ej(0, .118, -.128)
+    for l in (-1, 1):
+        ini = p.n; G = np.array([[l * .090, .143, .008], [l * .096, .1405, -.022], [l * .086, .137, -.060], [l * .058, .130, -.095], [l * .024, .123, -.120], [l * .004, .114, -.130]]); q = np.linspace(0, 5, 60); C = ndi.gaussian_filter1d(np.stack([np.interp(q, range(6), G[:, k]) for k in range(3)], -1), 4, axis=0, mode='nearest')
+        for _ in range(6): C = C + LISO.n(C) * (.0075 + .0105 * suave(0, .30, np.linspace(0, 1, len(C))) - LISO(C))[:, None] * .7
+        C = ndi.gaussian_filter1d(C, 2, axis=0, mode='nearest'); t = np.linspace(0, 1, 60); _cabos(p, C, LISO.n(C), .0128 * (.22 + .78 * suave(0, .30, t)) * (1 - .15 * suave(.85, 1, t)), 3.6); p.firme.append((ini, p.n))
+    K = 96; R = U[None] + ej(0, 0, -.004); C = p.crece(R, .34, lambda P, f, n: vec(0 * X(P), -1, -.45 * (1 - suave(0, .15, f))), lambda P, f: np.full(len(P), .03), K=K - 1, pega=lambda P, f: np.zeros(len(P)), d0=ej(0, -.7, -.6), capa=1, roce=.036)[0]; C = ndi.gaussian_filter1d(C, 4, axis=0, mode='nearest'); t = np.linspace(0, 1, K)
+    _cabos(p, C, np.tile(ej(0, .1, -1), (K, 1)), (.0225 - .0095 * t) * (.70 + .30 * suave(0, .07, t)) * (1 - .4 * suave(.93, 1, t)), 5.2, .07); q = C[-1]; an = np.linspace(0, 2 * np.pi, 17)
+    for i in range(2): p.cordon(q + ej(0, .004 * i, 0) + np.stack([np.cos(an), 0 * an, np.sin(an)], -1) * .0082, np.full(17, .0030), 1, .2, 6, .6, eje=ej(0, 1, 0))
+    # mechones por delante de la oreja, hasta el pecho
+    for l in (-1, 1):
+        n_ = 15; u = np.linspace(0, 1, n_); R0 = p.linea(200, .0955, .003); R0 = R0[(X(R0) * l > .050) & (X(R0) * l < .080)]; R0 = R0[np.linspace(0, len(R0) - 1, n_).astype(int)] + p.r.normal(0, .001, (n_, 3)); s = p.r.random(n_); zf = p.r.uniform(.052, .072, n_); xf = l * p.r.uniform(.083, .098, n_)
+        def cae(P, f, n):
+            w = suave(0, .10, f); return vec(l * .75 * (1 - w) + (xf - X(P)) * 9 * w, .55 * (1 - suave(0, .05, f)) - suave(.01, .09, f), -.30 * (1 - w) + (zf - Z(P)) * 9 * w * suave(-.10, .05, Y(P)) + .08 * suave(.05, -.05, Y(P)) * suave(.13, .08, Z(P))) + n * (.55 * (1 - w))
+        C = p.crece(R0, p.r.uniform(.34, .43, n_), cae, lambda P, f: np.full(len(P), .016), K=100, inercia=.78, d0='meta', pega=lambda P, f: np.full(len(P), .25 * (1 - suave(.05, .2, f))), capa=p.r.uniform(.5, 1.1, n_), roce=.008); p.mechones(C, .0135, (0, 6), .95, s, n=20, sep=.5, junta=.5, comba=.22, afina=.5, onda=.004, vueltas=1.1, luz=p.r.uniform(.92, 1.1, n_))
+
+
 def mono(p):
     """Moño alto enroscado."""
     T = ej(0, .262, -.078); _recogido(p, T, .009); a = norma(ej(0, .80, -.60)); X1 = ej(1, 0, 0); Y1 = np.cross(a, X1); O = T + a * .029; r = p.r
@@ -322,8 +362,8 @@ def rizos(p): _rizado(p, .040, .075, ((150, .5, .75), (165, .8, 1.), (110, 1., 1
 def afro(p): _rizado(p, .060, .074, ((190, .45, .7), (210, .75, .95), (190, 1., 1.15)), .0040, 2.0, .05, .019, True)
 
 
-ESTILOS = {'corto': corto, 'revuelto': revuelto, 'raya': raya, 'larga': larga, 'ondas': ondas, 'bob': bob, 'coleta': coleta, 'trenza': trenza, 'mono': mono, 'rizos': rizos, 'afro': afro}
-LARGO = {'corto': 0.075, 'revuelto': 0.12, 'raya': 0.17, 'bob': 0.34, 'coleta': 0.6, 'trenza': 0.55, 'mono': 0.55, 'rizos': 0.11, 'afro': 0.1, 'larga': 0.62, 'ondas': 0.58}      # hasta dónde llega el degradado de raíz a punta
+ESTILOS = {'corto': corto, 'revuelto': revuelto, 'raya': raya, 'larga': larga, 'ondas': ondas, 'bob': bob, 'coleta': coleta, 'trenza': trenza, 'mono': mono, 'elfica': elfica, 'rizos': rizos, 'afro': afro}
+LARGO = {'corto': 0.075, 'revuelto': 0.12, 'raya': 0.17, 'bob': 0.34, 'coleta': 0.6, 'trenza': 0.55, 'mono': 0.55, 'elfica': 0.60, 'rizos': 0.11, 'afro': 0.1, 'larga': 0.62, 'ondas': 0.58}      # hasta dónde llega el degradado de raíz a punta
 RIZADOS = ('rizos', 'afro'); TAPAN = ('larga', 'ondas', 'bob')          # éstos cubren las orejas: el estudio las pliega
 
 
@@ -338,7 +378,9 @@ def formas(P):
 
 # ---------------------------------------------------------------------------- escritura (posiciones y formas en 16 bits)
 def escribir(nombre, sal):
-    A, B = Peinado(LISO if nombre in TAPAN else CUERPO, 11), Peinado(ARMADO, 11); A.ref = B.ref = LARGO[nombre]; ESTILOS[nombre](A); ESTILOS[nombre](B); P, Q = np.concatenate(A.P), np.concatenate(B.P); assert P.shape == Q.shape; F, U, O, G, N = (np.concatenate(getattr(A, k)) for k in 'FUOGN'); co, ca = formas(P)
+    A, B = Peinado(LISO if nombre in TAPAN + ('elfica',) else CUERPO, 11), Peinado(ARMADO, 11); A.ref = B.ref = LARGO[nombre]; ESTILOS[nombre](A); ESTILOS[nombre](B); P, Q = np.concatenate(A.P), np.concatenate(B.P); assert P.shape == Q.shape; F, U, O, G, N = (np.concatenate(getattr(A, k)) for k in 'FUOGN'); co, ca = formas(P)
+    if nombre == 'elfica': co = co - LISO.n(co) * ((LISO(co) - .0002) * suave(.05, .075, co[:, 2]) * suave(.066, .050, np.abs(co[:, 0])) * suave(.210, .195, co[:, 1]))[:, None]          # tirante en la frente, bajo la corona
+    for a_, b_ in A.firme: co[a_:b_] = P[a_:b_]          # las trenzas van por debajo del aro: no se aplastan
     E = .5; q16 = lambda v: np.clip(np.round(v / E * 32767), -32767, 32767).astype('<i2'); q8 = lambda v: np.clip(np.round(v * 127), -127, 127).astype('i1'); b, bv, ac = bytearray(), [], []; cero = ej(0, 0, 0); des = lambda v: np.c_[v, np.zeros(len(v), v.dtype)]; mez = {}
 
     def dato(x, tipo, comp, norm=False, dest=34962, lim=False, paso=None):
