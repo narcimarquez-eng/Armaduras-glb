@@ -217,6 +217,12 @@
         "nombre": "Tiara Alada del Eclipse (Blender)",
         "nivel": 45,
         "archivo": "piezas/helmet/15.glb"
+      },
+      {
+        "idx": 16,
+        "nombre": "Capucha y Máscara de la Sombra Carmesí (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/helmet/16.glb"
       }
     ],
     "shoulders": [
@@ -327,6 +333,12 @@
         "nombre": "Hombreras de Pétalos del Eclipse (Blender)",
         "nivel": 45,
         "archivo": "piezas/shoulders/18.glb"
+      },
+      {
+        "idx": 19,
+        "nombre": "Hombreras de Cuchillas de la Sombra Carmesí (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/shoulders/19.glb"
       }
     ],
     "torso": [
@@ -491,6 +503,12 @@
         "nombre": "Túnica y Esclavina del Eclipse (Blender)",
         "nivel": 45,
         "archivo": "piezas/torso/27.glb"
+      },
+      {
+        "idx": 28,
+        "nombre": "Jubón y Bufanda de la Sombra Carmesí (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/torso/28.glb"
       }
     ],
     "gloves": [
@@ -565,6 +583,12 @@
         "nombre": "Mangas del Eclipse (Blender)",
         "nivel": 45,
         "archivo": "piezas/gloves/12.glb"
+      },
+      {
+        "idx": 13,
+        "nombre": "Brazales de la Sombra Carmesí (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/gloves/13.glb"
       }
     ],
     "belt": [
@@ -657,6 +681,12 @@
         "nombre": "Faja con Medallón del Eclipse (Blender)",
         "nivel": 45,
         "archivo": "piezas/belt/15.glb"
+      },
+      {
+        "idx": 16,
+        "nombre": "Cinturón de Cuchillos de la Sombra Carmesí (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/belt/16.glb"
       }
     ],
     "tassets": [
@@ -755,6 +785,12 @@
         "nombre": "Falda de Gala del Eclipse (Blender)",
         "nivel": 45,
         "archivo": "piezas/tassets/17.glb"
+      },
+      {
+        "idx": 18,
+        "nombre": "Faldón Rasgado de la Sombra Carmesí (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/tassets/18.glb"
       }
     ],
     "cuisses": [
@@ -835,6 +871,12 @@
         "nombre": "Musleras del León Rugiente (Blender)",
         "nivel": 45,
         "archivo": "piezas/cuisses/13.glb"
+      },
+      {
+        "idx": 14,
+        "nombre": "Musleras con Vaina de la Sombra Carmesí (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/cuisses/14.glb"
       }
     ],
     "knees": [
@@ -995,6 +1037,12 @@
         "nombre": "Botas del Eclipse (Blender)",
         "nivel": 45,
         "archivo": "piezas/boots/19.glb"
+      },
+      {
+        "idx": 20,
+        "nombre": "Botas de la Sombra Carmesí (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/boots/20.glb"
       }
     ],
     "weapon": [
@@ -1606,6 +1654,13 @@
         "nivel": 45,
         "archivo": "piezas/weapon/87.glb",
         "familia": "cetro"
+      },
+      {
+        "idx": 88,
+        "nombre": "Daga de la Sombra Carmesí (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/weapon/88.glb",
+        "familia": "daga"
       }
     ],
     "shield": [
@@ -1650,6 +1705,12 @@
         "nombre": "Grimorio del Eclipse (Blender)",
         "nivel": 45,
         "archivo": "piezas/shield/17.glb"
+      },
+      {
+        "idx": 18,
+        "nombre": "Daga Gemela de la Sombra Carmesí (izquierda) (Blender)",
+        "nivel": 45,
+        "archivo": "piezas/shield/18.glb"
       }
     ]
   },

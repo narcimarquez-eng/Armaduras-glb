@@ -151,6 +151,11 @@
       "idx": 15,
       "name": "Tiara Alada del Eclipse (Blender)",
       "nivel": 45
+    },
+    {
+      "idx": 16,
+      "name": "Capucha y Máscara de la Sombra Carmesí (Blender)",
+      "nivel": 45
     }
   ],
   "shoulders": [
@@ -230,6 +235,11 @@
     {
       "idx": 18,
       "name": "Hombreras de Pétalos del Eclipse (Blender)",
+      "nivel": 45
+    },
+    {
+      "idx": 19,
+      "name": "Hombreras de Cuchillas de la Sombra Carmesí (Blender)",
       "nivel": 45
     }
   ],
@@ -348,6 +358,11 @@
       "idx": 27,
       "name": "Túnica y Esclavina del Eclipse (Blender)",
       "nivel": 45
+    },
+    {
+      "idx": 28,
+      "name": "Jubón y Bufanda de la Sombra Carmesí (Blender)",
+      "nivel": 45
     }
   ],
   "gloves": [
@@ -403,6 +418,11 @@
     {
       "idx": 12,
       "name": "Mangas del Eclipse (Blender)",
+      "nivel": 45
+    },
+    {
+      "idx": 13,
+      "name": "Brazales de la Sombra Carmesí (Blender)",
       "nivel": 45
     }
   ],
@@ -471,6 +491,11 @@
     {
       "idx": 15,
       "name": "Faja con Medallón del Eclipse (Blender)",
+      "nivel": 45
+    },
+    {
+      "idx": 16,
+      "name": "Cinturón de Cuchillos de la Sombra Carmesí (Blender)",
       "nivel": 45
     }
   ],
@@ -544,6 +569,11 @@
       "idx": 17,
       "name": "Falda de Gala del Eclipse (Blender)",
       "nivel": 45
+    },
+    {
+      "idx": 18,
+      "name": "Faldón Rasgado de la Sombra Carmesí (Blender)",
+      "nivel": 45
     }
   ],
   "cuisses": [
@@ -602,6 +632,11 @@
     {
       "idx": 13,
       "name": "Musleras del León Rugiente (Blender)",
+      "nivel": 45
+    },
+    {
+      "idx": 14,
+      "name": "Musleras con Vaina de la Sombra Carmesí (Blender)",
       "nivel": 45
     }
   ],
@@ -721,6 +756,11 @@
     {
       "idx": 19,
       "name": "Botas del Eclipse (Blender)",
+      "nivel": 45
+    },
+    {
+      "idx": 20,
+      "name": "Botas de la Sombra Carmesí (Blender)",
       "nivel": 45
     }
   ],
@@ -1171,6 +1211,12 @@
       "name": "Báculo de la Luna del Eclipse (Blender)",
       "familia": "cetro",
       "nivel": 45
+    },
+    {
+      "idx": 88,
+      "name": "Daga de la Sombra Carmesí (Blender)",
+      "familia": "daga",
+      "nivel": 45
     }
   ],
   "shield": [
@@ -1211,6 +1257,11 @@
     {
       "idx": 17,
       "name": "Grimorio del Eclipse (Blender)",
+      "nivel": 45
+    },
+    {
+      "idx": 18,
+      "name": "Daga Gemela de la Sombra Carmesí (izquierda) (Blender)",
       "nivel": 45
     }
   ]

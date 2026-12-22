@@ -1479,6 +1479,7 @@
         blenderHelmet: null,       // corona o yelmo (piezas/helmet)
         blenderWeapon: null,       // arma de la mano derecha (piezas/weapon)
         blenderShield: null,       // escudo de la izquierda (piezas/shield), con el arma a la que acompaña
+        dosArmas: false,           // lo de la izquierda no es un escudo, sino la pareja del arma derecha
         peinado: null,             // peinado propio del conjunto: { corte, colores: [raíz, punta, mechas] }
         beltDrop: 0,               // cuánto baja el cinturón, en partes de la altura (sólo con peto de Blender)
         globalBulk: 1.00, 
@@ -1882,6 +1883,7 @@
     ];
 
     // ¿El arma equipada deja una mano libre para el escudo?
+    const dosArmas = () => { const f = STATE.fit, c = f && f.dosArmas && f.paintedLook && f.blenderShield; return Boolean(c && c.weapon === STATE.equipment.weapon); };
     function weaponAllowsShield(idx) {
       const L = WEAPON_LOADOUT[idx];
       return !!(L && L.hand === 'R' && L.manos === 1);
@@ -2288,6 +2290,18 @@
                blenderBelt: { idx: 15, belt: 0 }, blenderTassets: { idx: 17, tassets: 0 }, blenderBoots: { idx: 19, boots: 0 },
                blenderHelmet: { idx: 15, helmet: 0 }, blenderWeapon: { idx: 87, weapon: 85 }, blenderShield: { idx: 17, weapon: 85 }, gemColor: '#8d3be6' },
         colors: { secondaryColor: '#a8741f', clothColor: '#22103f', surfaceTexture: 'lion_painted' }
+      },
+      {
+        name: '★ Sombra Carmesí (Blender)',
+        desc: 'Conjunto completo de asesino hecho en Blender: jubón de cuero negro con bandolera de cuchillos, bufanda carmesí, capucha con máscara, hombreras desiguales con cuchillas, brazales, cinturón con bolsas, faldón rasgado que se mueve al andar, musleras con vaina, botas altas y dos dagas gemelas',
+        gear: { underlayer: 1, helmet: 0, shoulders: 0, torso: 5, gloves: 0, belt: 0, tassets: 0, cuisses: 0, knees: 0, boots: 0, weapon: 43 },
+        texturePreset: 'dynasty_celestial_rose',
+        glow: '#ff2a3c',
+        fit: { paintedLook: true, paintedDye: true, dosArmas: true,
+               blenderTorso: { idx: 28, torso: 5 }, blenderShoulders: { idx: 19, torso: 5 }, blenderGloves: { idx: 13, gloves: 0 }, blenderCuisses: { idx: 14, cuisses: 0 },
+               blenderBelt: { idx: 16, belt: 0 }, blenderTassets: { idx: 18, tassets: 0 }, blenderBoots: { idx: 20, boots: 0 },
+               blenderHelmet: { idx: 16, helmet: 0 }, blenderWeapon: { idx: 88, weapon: 43 }, blenderShield: { idx: 18, weapon: 43 }, gemColor: '#c8102e' },
+        colors: { secondaryColor: '#5b5f68', clothColor: '#151117', surfaceTexture: 'lion_painted' }
       },
       {
         name: '2. Paladín Solar Sagrado (Blanco & Oro)',
@@ -27101,6 +27115,11 @@
           if (sh) sh.rotation.z += 0.10;
           if (el) el.rotation.x = -0.72;
           if (wr) wr.rotation.x = -0.68;
+          if (dosArmas() && bonesMap.Shoulder_L) {
+            bonesMap.Shoulder_L.rotation.z -= 0.10;
+            if (bonesMap.Elbow_L) bonesMap.Elbow_L.rotation.x = -0.72;
+            if (bonesMap.Wrist_L) bonesMap.Wrist_L.rotation.x = -0.68;
+          }
         } else {
           const poleWeapon = LD.fam === 'lanza' || LD.fam === 'baculo' || LD.fam === 'hacha' || prof.length >= 1.15;
           if (sh) sh.rotation.z += 0.16;
@@ -27816,6 +27835,7 @@
       // El arco ocupa la mano izquierda: ahí no cabe escudo
       if (!L.legacy && L.hand === 'L') return buildFamilyModel(L, 'L');
       if (!weaponAllowsShield(idx)) return new THREE.Group();
+      if (dosArmas()) return applyGripMount(new THREE.Group(), 'L', 'weapon', WF_GRIP_R[L.fam] || 0.016);
       const shieldId = (STATE.equipment.shield == null) ? 1 : STATE.equipment.shield;
       return shieldId ? buildShieldModel(shieldId) : new THREE.Group();
     }
@@ -29203,7 +29223,7 @@
     const ejesMundo = () => new THREE.Matrix4().makeTranslation(0, mannequinRoot.position.y, 0).multiply(new THREE.Matrix4().copy(mannequinRoot.matrixWorld).invert());   // quieto y con el suelo en y = 0
     function medirCintura(slot) {        // radio de lo que queda debajo (cuerpo, peto, musleras y, para el cinturón, lo que cuelga de él) por ángulo y altura, en ejes del maniquí
       const { n, dy, y0, ny } = CINTURA, R = new Float32Array(n * ny), V = [0, 1, 2].map(() => new THREE.Vector3()), v = new THREE.Vector3(), M = new THREE.Matrix4(), inv = new THREE.Matrix4(); mannequinRoot.updateMatrixWorld(true); inv.copy(ejesMundo());
-      const mira = ['Torso_Chest_Mesh', 'Thigh_L_Mesh', 'Thigh_R_Mesh'].map(q => mannequinRoot.getObjectByName(q)); const nc = mira.length; (slot === 'belt' ? ['torso', 'tassets'] : ['torso', 'cuisses']).forEach(s => (slotArmorMeshes[s] || []).forEach(q => q.traverse(o => { if (o.isMesh && o.userData.horneadoBlender && !/Hombrera/.test(o.name)) mira.push(o); }))); let C = null;
+      const mira = ['Torso_Chest_Mesh', 'Thigh_L_Mesh', 'Thigh_R_Mesh'].map(q => mannequinRoot.getObjectByName(q)); const nc = mira.length; (slot === 'torso' ? [] : slot === 'belt' ? ['torso', 'tassets'] : ['torso', 'cuisses']).forEach(s => (slotArmorMeshes[s] || []).forEach(q => q.traverse(o => { if (o.isMesh && o.userData.horneadoBlender && !/Hombrera/.test(o.name)) mira.push(o); }))); let C = null;
       const pon = () => { const j = Math.round((v.y - y0) / dy); if (j < 0 || j >= ny) return; const r = Math.hypot(v.x, v.z - .03), i = Math.round((Math.atan2(v.x, v.z - .03) / Math.PI + 1) * n / 2) % n, k = j * n + i; if (r > R[k]) R[k] = C ? Math.max(R[k], Math.min(r, C[k] + (slot === 'belt' ? .085 : .042))) : r; }, alto = y0 + ny * dy;
       mira.forEach((o, io) => {
         if (io === nc) { C = R.slice(); for (let k = 0; k < C.length; k++) if (!C[k]) C[k] = .12; }      // cuernos y salientes de la armadura no cuentan
@@ -29219,6 +29239,7 @@
     function cenirCintura(m, bone, slot, cuerpo) {
       const { n } = CINTURA, P = m.geometry.attributes.position, v = new THREE.Vector3(), M = new THREE.Matrix4(); m.updateMatrix(); M.copy(ejesMundo()).multiply(bone.matrixWorld).multiply(m.matrix); const I = M.clone().invert();
       let y0 = 9, y1 = -9; const L = new Float32Array(P.count * 3), C = new Float32Array(P.count); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(M); v.toArray(L, i * 3); C[i] = (Math.atan2(v.x, v.z - .03) / Math.PI + 1) * n / 2; y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y); }
+      const peto = slot === 'torso'; if (peto) y1 = Math.min(y1, y0 + .17);
       const cinto = slot === 'belt', paso = cinto ? .013 : .036, borde = cinto ? .003 : .012, K = Math.max(1, Math.min(9, Math.ceil((y1 - Math.max(y0, .92)) / paso))), gira = (D, i) => D[(i + n) % n], bandas = [];
       for (let b = 0; b < K; b++) {      // por franjas, de arriba abajo: radio de dentro de la pieza contra lo que tiene debajo
         const a1 = y1 - b * paso, a0 = a1 - paso, ri = new Float32Array(n).fill(9);
@@ -29227,13 +29248,14 @@
         if (D.every(q => q === null)) { bandas.push(bandas[b - 1] || new Array(n).fill(0)); continue; }
         D = D.map((q, i) => { for (let k = 0; q === null && k < n; k++) q = gira(D, i + k) ?? gira(D, i - k); return q; });
         for (let k = 0; k < 3; k++) D = D.map((q, i) => Math.max(q, (gira(D, i - 1) + 2 * q + gira(D, i + 1)) / 4));
-        if (!cinto && b) D = D.map((q, i) => { const s = bandas[0][i]; return Math.max(q, s < 0 ? s * (1 - _sstep(.03, .22, b * paso)) : s); });      // sólo la cintura estrecha: lo de abajo conserva el vuelo
+        if (peto) D = D.map(q => Math.max(0, q - .006)); else if (!cinto && b) D = D.map((q, i) => { const s = bandas[0][i]; return Math.max(q, s < 0 ? s * (1 - _sstep(.03, .22, b * paso)) : s); });      // sólo la cintura estrecha: lo de abajo conserva el vuelo
         bandas.push(D);
       }
       let hebilla = -9; if (cinto) bandas.forEach(D => { for (let i = -3; i <= 3; i++) hebilla = Math.max(hebilla, D[n / 2 + i]); });
       for (let i = 0; i < P.count; i++) {
         const x = L[i * 3], y = L[i * 3 + 1], z = L[i * 3 + 2] - .03, r = Math.hypot(x, z) || 1, a = Math.floor(C[i]), t = C[i] - a, f = Math.max(0, Math.min(K - 1, (y1 - y) / paso - .5)), b = Math.floor(f), g = f - b;
         const en = D => D[a % n] * (1 - t) + D[(a + 1) % n] * t; let e = en(bandas[b]) * (1 - g) + en(bandas[Math.min(K - 1, b + 1)]) * g; if (cinto) { const w = 1 - _sstep(4.2, 6.6, Math.abs(C[i] - n / 2)); e = e * (1 - w) + hebilla * w; }      // el medallón va rígido
+        if (peto) { if (y >= y1) continue; e *= 1 - _sstep(y1 - .07, y1, y); }
         v.set(x * (1 + e / r), y, z * (1 + e / r) + .03).applyMatrix4(I); P.setXYZ(i, v.x, v.y, v.z);
       }
       P.needsUpdate = true; m.geometry.computeBoundingBox(); m.geometry.computeBoundingSphere();
@@ -29251,7 +29273,7 @@
         o.traverse(m => { if (m.isMesh) { m.geometry.dispose(); if (m.material && m.material !== _armorLeatherMat) [].concat(m.material).forEach(x => x.dispose()); } });
         return false;
       }); };
-      if (d.slot === 'gloves') setTimeout(vestirManos, 0); if (d.slot === 'torso') setTimeout(ajustarMelena, 0);
+      if (d.slot === 'gloves') setTimeout(vestirManos, 0); if (d.slot === 'torso' || d.slot === 'helmet') setTimeout(ajustarMelena, 0);
       if (enMano) {        // se conserva el grupo, que lleva la forma del puño
         const fuera = enMano.children.slice(); enMano.remove(...fuera);
         fuera.forEach(o => o.traverse(m => { if (m.isMesh) m.geometry.dispose(); }));
@@ -29276,7 +29298,7 @@
         m.castShadow = m.receiveShadow = true; m.userData.isArmorShell = true; m.userData.slot = d.slot; m.userData.horneadoBlender = true;
         palma.parent.add(m); generatedArmorShells.push(m); slotArmorMeshes[d.slot].push(m);
       });
-      tpl.updateMatrixWorld(true); const cintura = d.slot === 'belt' || d.slot === 'tassets' ? medirCintura(d.slot) : null;
+      tpl.updateMatrixWorld(true); const cintura = d.slot === 'belt' || d.slot === 'tassets' || d.fit === 'blenderTorso' ? medirCintura(d.slot) : null;
       d.huesos.forEach(nombre => {
         const bone = enMano || findBoneFlexible([nombre]), hueso = tpl.getObjectByName(nombre); if (!hueso) return;
         // Se ajusta al cuerpo actual comparando su caja con la del maniquí con el que se modeló
@@ -29303,7 +29325,7 @@
           if (/^Falda/.test(m.name)) {      // tela: la mueve la simulación del estudio, con las piernas dentro
             const g = new THREE.Group(); g.name = 'Tela_' + m.name; g.userData = { isArmorShell: true, slot: d.slot, horneadoBlender: true }; g.add(m); bone.add(g);
             generatedArmorShells.push(g); slotArmorMeshes[d.slot].push(g);
-            registerFlexibleClothGroup(g, [m], { kind: 'full_skirt', uMode: 'polar', wrapU: true, nu: 18, nv: 14, pinFraction: 0.06, pinPow: 0.18, restReturn: 13, damping: 0.945, windAmp: 0.42, footKickBoost: 1.35, extraMargin: 0.010 }); CLOTH_SIM_ENTRIES[CLOTH_SIM_ENTRIES.length - 1].porDelante = true;
+            registerFlexibleClothGroup(g, [m], { kind: 'full_skirt', uMode: 'polar', wrapU: true, nu: 18, nv: 14, pinFraction: /Asesino/.test(m.name) ? 0.16 : 0.06, pinPow: 0.18, restReturn: 13, damping: 0.945, windAmp: 0.42, footKickBoost: 1.35, extraMargin: 0.010 }); CLOTH_SIM_ENTRIES[CLOTH_SIM_ENTRIES.length - 1].porDelante = true;
             return;
           }
           bone.add(m); if (enMano) return;
@@ -29750,7 +29772,7 @@
       // Los dedos se cierran sobre lo que sostiene cada mano (y se relajan si va desarmada)
       const LD = WEAPON_LOADOUT[STATE.equipment.weapon] || {};
       setHandGripCurl('R', LD.hand === 'R' && wRight.userData.gripWrap ? { wrap: wRight.userData.gripWrap } : { curl: 0.12 });
-      setHandGripCurl('L', (LD.hand === 'L' || (LD.shield && LD.shield > 0)) && sLeft.userData.gripWrap
+      setHandGripCurl('L', (LD.hand === 'L' || (LD.shield && LD.shield > 0) || dosArmas()) && sLeft.userData.gripWrap
         ? { wrap: sLeft.userData.gripWrap } : { curl: 0.12 });
       document.getElementById('label-weapon').textContent = ITEMS_DB.weapon[STATE.equipment.weapon].name;
 
@@ -29914,7 +29936,7 @@
     function getEquippedWeaponCombatProfile() {
       const idx = STATE.equipment.weapon || 0;
       const L = WEAPON_LOADOUT[idx] || { legacy: true, hand: 'none', manos: 0, shield: 0 };
-      const hasShield = weaponAllowsShield(idx) && ((STATE.equipment.shield == null) ? true : STATE.equipment.shield > 0);
+      const hasShield = weaponAllowsShield(idx) && !dosArmas() && ((STATE.equipment.shield == null) ? true : STATE.equipment.shield > 0);
       if (idx === 0 || L.hand === 'none') {
         return { style: 'unarmed', twoHanded: false, hasShield: false, length: 0.25, weight: 0.25, tempo: 1.16, secondGripY: 0, vfxScale: 0.82, dimText: 'Sin Arma · Cuerpo a Cuerpo · Ultra-Ágil', label: 'Estilo: Combate Marcial (Sin Arma)', tint: '#38bdf8' };
       }
@@ -37403,7 +37425,7 @@
         // bajo la falda larga el muslo se afina hasta la rodilla, para dejar sitio a la tela
         if (bajoFalda) for (let i = 0; i < P.length; i += 3) { const k = .80 + .20 * svz(-P[i + 1], .26, .42); P[i] *= k; P[i + 2] *= k; toca++; }
         // bajo una túnica con mangas el cuerpo no se ve: se recoge entero para que no asome al mover los brazos
-        if (cu.parent.children.some(o => o.isMesh && /^(Tunica|Hombrera)_Mago/.test(o.name))) for (let i = 0; i < P.length; i += 3) { const k = tr ? 1 - .10 * (1 - svz(P[i + 1], .06, .14)) : .70; P[i] *= k; P[i + 2] *= k; toca++; }
+        if (cu.parent.children.some(o => o.isMesh && /^(Tunica|Hombrera)_Mago|^Hombrera_Asesino/.test(o.name))) for (let i = 0; i < P.length; i += 3) { const k = tr ? 1 - .10 * (1 - svz(P[i + 1], .06, .14)) : .70; P[i] *= k; P[i + 2] *= k; toca++; }
         if (toca) { HUNDIDO.set(cu, O); at.needsUpdate = true; }
       });
     }
@@ -37467,11 +37489,19 @@
 
     let hairGlbKey = null, hairGlbObj = null;
     // Bajo una corona de Blender el pelo se hunde en el aro; con los demás cascos va pegado al cráneo
+    const petoCorona = () => { const d = PIEZAS_BLENDER.find(q => q.slot === 'helmet'), c = pideBlender(d); return Boolean(c && PETO_BLENDER.cache[d.letra + c.idx]); };
+    const llevaCapucha = () => petoCorona() && (slotArmorMeshes.helmet || []).some(o => /^Capucha/.test(o.name));
+    function peloEnCapucha(o) {          // se quitan los mechones que asomarían por fuera de la tela
+      const g = o.geometry, H = findBoneFlexible(['Head']); if (!g.userData.indice) g.userData.indice = g.index.array;
+      o.updateWorldMatrix(true, false); H.updateWorldMatrix(true, false); const M = new THREE.Matrix4().copy(H.matrixWorld).invert().multiply(o.matrixWorld), P = g.attributes.position, v = new THREE.Vector3(), fuera = new Uint8Array(P.count);
+      for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(M); const x = v.x * .9, y = v.y * .9 + 1.786, z = v.z * .9 + .023; if (y < 1.86 || (x / .114) ** 2 + (Math.max(0, y - 1.895) / .133) ** 2 + (Math.max(0, .058 - z) / .135) ** 2 > 1) fuera[i] = 1; }
+      const I = g.userData.indice, J = new I.constructor(I.length); let m = 0; for (let t = 0; t < I.length; t += 3) if (!fuera[I[t]] && !fuera[I[t + 1]] && !fuera[I[t + 2]]) { J[m++] = I[t]; J[m++] = I[t + 1]; J[m++] = I[t + 2]; }
+      g.setIndex(new THREE.BufferAttribute(J.slice(0, m), 1));
+    }
     function formaMelena() {
       if (STATE.equipment.helmet > 0) return 'casco';
       const vo = STATE.fit && STATE.fit.villagerOutfit; if (vo && /cap|beanie|hat|beret|kerchief/.test(vo.head || '')) return 'casco';
-      const d = PIEZAS_BLENDER.find(q => q.slot === 'helmet'), c = pideBlender(d);
-      return c && PETO_BLENDER.cache[d.letra + c.idx] ? 'corona' : '';
+      return llevaCapucha() ? 'casco' : petoCorona() ? 'corona' : '';
     }
     const mallasPeto = () => { const s = new Set(); (slotArmorMeshes.torso || []).concat(armorSockets.torso || []).forEach(g => g && g.traverse(o => { if (o.isMesh && o.visible && o.geometry.attributes.position) s.add(o); })); return [...s]; };
     // Contorno del peto visto desde la cabeza: por cada dirección, hasta dónde sube y cuánto sobresale a cada altura
@@ -37504,15 +37534,19 @@
       const J = new I.constructor(I.length); let m = 0; for (let t = 0; t < I.length; t += 3) { const a = I[t], b = I[t + 1], c = I[t + 2]; if (fuera[a] && fuera[b] && fuera[c]) continue; J[m++] = a; J[m++] = b; J[m++] = c; }
       g.setIndex(new THREE.BufferAttribute(J.slice(0, m), 1));
     }
+    const peloViejoEnCapucha = () => { const c = llevaCapucha(); if (hairMeshGroup) hairMeshGroup.children.forEach(o => { if (!/ScalpCap/.test(o.name) && !(o.userData && o.userData.tarjetas)) { if (c) { o.visible = false; o.userData.bajoCapucha = true; } else if (o.userData.bajoCapucha) { o.visible = true; o.userData.bajoCapucha = false; } } }); };
     function ajustarMelena(forzar) {
+      peloViejoEnCapucha();
       if (!hairGlbObj || !hairGlbObj.userData.tarjetas) return;
-      const forma = formaMelena(), arm = peloArmado(), ropa = !arm && Boolean(STATE.fit && STATE.fit.villagerOutfit); let peso = 0; if (arm || ropa) mallasPeto().forEach(o => { peso += o.geometry.attributes.position.count + o.geometry.id * .001; }); const firma = forma + arm + ropa + peso.toFixed(3); if (!forzar && hairGlbObj.userData.forma === firma) return;
+      const forma = formaMelena(), arm = peloArmado(), ropa = !arm && Boolean(STATE.fit && STATE.fit.villagerOutfit); let peso = 0; if (arm || ropa) mallasPeto().forEach(o => { peso += o.geometry.attributes.position.count + o.geometry.id * .001; }); const capucha = llevaCapucha(), firma = forma + capucha + arm + ropa + peso.toFixed(3); if (!forzar && hairGlbObj.userData.forma === firma) return;
       hairGlbObj.userData.forma = firma; let C = null;
       hairGlbObj.traverse(o => {
         const q = o.userData.formas; if (!q) return;
         const P = o.geometry.attributes.position, d = q[forma], a = arm ? q.armado : null;
         for (let i = 0; i < P.array.length; i++) P.array[i] = q.base[i] + (d ? d[i] : 0) + (a ? a[i] : 0);
-        if (q.armado) { const g = o.geometry; if (!g.userData.indice) g.userData.indice = g.index.array; if ((arm || ropa) && (C = C || contornoPeto())) peloSobrePeto(g, C); else if (g.index.array !== g.userData.indice) g.setIndex(new THREE.BufferAttribute(g.userData.indice, 1)); }
+        const I0 = o.geometry.userData.indice; if (!capucha && !q.armado && I0 && o.geometry.index.array !== I0) o.geometry.setIndex(new THREE.BufferAttribute(I0, 1));
+        if (capucha) { P.needsUpdate = true; peloEnCapucha(o); }
+        else if (q.armado) { const g = o.geometry; if (!g.userData.indice) g.userData.indice = g.index.array; if ((arm || ropa) && (C = C || contornoPeto())) peloSobrePeto(g, C); else if (g.index.array !== g.userData.indice) g.setIndex(new THREE.BufferAttribute(g.userData.indice, 1)); }
         P.needsUpdate = true; o.geometry.computeBoundingSphere(); o.geometry.computeBoundingBox();
       });
     }
@@ -37664,7 +37698,7 @@
         // El casquete tapa siempre la textura de rostro proyectada (que lleva piel pintada hasta la frente alta)
         if (cap.material) { cap.material.polygonOffset = true; cap.material.polygonOffsetFactor = -3; cap.material.polygonOffsetUnits = -3; }   // gana a la textura de rostro (-2), no a las tiras pegadas
         hairMeshGroup.add(cap);
-        addBraidsForCurrentStyle();
+        addBraidsForCurrentStyle(); peloViejoEnCapucha();
       }
     }
 
@@ -40197,7 +40231,7 @@
 
     function randomizeArmorSetup() {
       if (STATE.fit.paintedLook) {   // el aleatorio conserva su acabado de siempre
-        ['paintedLook', 'paintedDye', 'halfArmPauldron', 'shoulderUserScale', 'blenderTorso', 'blenderShoulders', 'blenderGloves', 'blenderCuisses', 'blenderBelt', 'blenderTassets', 'blenderKnees', 'blenderBoots', 'blenderHelmet', 'blenderWeapon', 'blenderShield', 'peinado', 'beltDrop', 'gemColor'].forEach(k => { STATE.fit[k] = FIT_DEFAULTS[k]; });
+        ['paintedLook', 'paintedDye', 'halfArmPauldron', 'shoulderUserScale', 'blenderTorso', 'blenderShoulders', 'blenderGloves', 'blenderCuisses', 'blenderBelt', 'blenderTassets', 'blenderKnees', 'blenderBoots', 'blenderHelmet', 'blenderWeapon', 'blenderShield', 'dosArmas', 'peinado', 'beltDrop', 'gemColor'].forEach(k => { STATE.fit[k] = FIT_DEFAULTS[k]; });
         syncPaintedLookUI();
         if (typeof syncHalfArmPauldronUI === 'function') syncHalfArmPauldronUI();
       }

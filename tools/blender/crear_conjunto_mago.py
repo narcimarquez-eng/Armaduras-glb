@@ -6,7 +6,6 @@ cuelgan de los huesos. Se trabaja en metros y en ejes de Blender (x a la izquier
 
 Uso: python tools/blender/crear_conjunto_mago.py tunica|hombrera|manga|faja|falda|bota|tiara|baculo|grimorio salida.glb [--rapido]
 """
-import json
 import os
 import sys
 
@@ -17,10 +16,10 @@ from scipy.interpolate import PchipInterpolator as Pch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dibujo import CUERO, ORO
-from hoja_placas import TINTA, Taller, suave
+from enrollar import C4, N, REF, REFV, VIEJO, cordon, cuerpo, hueso, malla_cuerpo, par, polar, rad, reposo
+from hoja_placas import Taller, suave
 from laminas_mago import MARFIL, NOCHE, TODAS, VIOLETA, Lienzo
 
-AQUI = os.path.dirname(os.path.abspath(__file__))
 CUAL = [a for a in sys.argv[1:] if a in TODAS][0]
 SALIDA = os.path.abspath([a for a in sys.argv[1:] if a.endswith('.glb')][0])
 D, M = TODAS[CUAL]()
@@ -34,32 +33,7 @@ else: VISTAS = {k: d.V() for k, d in D.items()}; H = {k: d.h for k, d in D.items
 T = Taller('', {k: (v, 0) for k, v in VISTAS.items()}, 0, SALIDA, '--rapido' in sys.argv)
 T.puentes = True
 T.GEMA_R = [(0, '#12022a'), (.5, '#2d0766'), (.85, '#5a18b8'), (1, '#9a5cf0')]
-N = json.load(open(os.path.join(AQUI, 'referencias', 'cuerpo_nuevo.json')))
-VIEJO = json.load(open(os.path.join(AQUI, 'referencias', 'cuerpo_base.json')))
-REF = {'caja_torso': N['caja_torso']}; REFV = {'caja_torso': json.load(open(os.path.join(AQUI, 'referencias', 'torso_base.json')))['caja_torso']}
-C4 = np.array([[1, 0, 0, 0], [0, 0, -1, 0], [0, 1, 0, 0], [0, 0, 0, 1.]])
-rad = np.radians
 r4 = lambda *q: tuple(int(v * T.ESC) for v in q)
-
-
-def cuerpo(B, colgar=False, liso_=0.0):
-    """Radio del cuerpo alrededor de su eje: f(grados, 0 = delante; altura). colgar: nunca se mete hacia dentro al bajar."""
-    Y, R = np.array(B['y']), np.array(B['r'])[:, :-1]
-    if liso_: R = np.maximum(R, ndi.gaussian_filter(R, (liso_, liso_), mode=('nearest', 'wrap')))
-    if colgar: R = np.maximum.accumulate(R[::-1], 0)[::-1]
-    def f(th, y):
-        th, y = np.broadcast_arrays(np.atleast_1d(np.asarray(th, float)), np.asarray(y, float)); t = (th + 180) % 360 / 7.5
-        return ndi.map_coordinates(R, [np.clip((y - Y[0]) / (Y[1] - Y[0]), 0, len(Y) - 1), t], order=1, mode='grid-wrap')
-    return f
-
-
-def polar(th, r, y, centro=(0, 0)):
-    q = rad(th); return np.stack(np.broadcast_arrays(centro[0] + r * np.sin(q), -(centro[1] + r * np.cos(q)), y), -1)
-
-
-def malla_cuerpo(f, y0, y1, centro=(0, 0), n=24):
-    th, y = np.meshgrid(np.linspace(-180, 180, 49), np.linspace(y0, y1, n)); P = polar(th, f(th, y), y, centro).reshape(-1, 3); i = np.arange(len(P)).reshape(th.shape)
-    return P, np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4)
 
 
 def liso(R, col, **capas):
@@ -71,32 +45,8 @@ def damasco(R, col, paso=70, contra=1.5):
     x, y, w, h = R; d = Lienzo(w, h, 90); d.pano(np.ones((h, w)), col, damasco=paso * T.ESC, contra=contra, bisel=1, caida=0); T.pegar(x, y, d.col, tela=np.ones((h, w))); T.ALTURA[y:y + h, x:x + w] = d.h * .8
 
 
-def cordon(P, a):
-    """Tubo de radio a (número o uno por punto) que sigue los puntos P."""
-    P = np.asarray(P, float); t = np.gradient(P, axis=0); t /= np.linalg.norm(t, axis=1, keepdims=True); ref = np.array([0, 0, 1.0]) if abs(t[:, 2]).mean() < .8 else np.array([0, 1.0, 0])
-    n = np.cross(t, ref); n /= np.linalg.norm(n, axis=1, keepdims=True); b = np.cross(t, n); s = np.linspace(0, 1, len(P))
-    def f(U, V):
-        g = lambda A: np.stack([np.interp(U, s, A[:, i]) for i in range(3)], -1); q = 2 * np.pi * V; return g(P) + (np.interp(U, s, a)[..., None] if np.ndim(a) else a) * (g(n) * np.cos(q)[..., None] + g(b) * np.sin(q)[..., None])
-    return f
-
-
-def hueso(n): return C4 @ np.array(N['huesos'][n]) @ C4.T
-
-
-def reposo(X, Y, Z, t):
-    A = np.eye(4); A[:3, 0], A[:3, 1], A[:3, 2], A[:3, 3] = X, Y, Z, t; return C4 @ A @ C4.T
-
-
 def en_mano(cual, nombre):
     A = N['agarre'][cual]; T.padres[nombre] = (A['hueso'], C4 @ np.array(A['mano']) @ C4.T); return {nombre: (C4 @ np.array(A['local']) @ C4.T, False)}
-
-
-def espejo(A):
-    S = np.diag([-1., 1, 1, 1]); return S @ A @ S
-
-
-def par(h, A, grupo='', L=None):
-    return {h + '_L': (A, False, grupo, L), h + '_R': (espejo(A), True, grupo, None)}
 
 
 def al_torso(): A = hueso('Torso'); T.exportar({'Torso': (A, False, '', np.linalg.inv(A))}, REF)
