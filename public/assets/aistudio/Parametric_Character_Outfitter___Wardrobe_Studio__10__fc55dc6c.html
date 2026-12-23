@@ -20,10 +20,16 @@
     .glass-btn.active { background: linear-gradient(135deg, rgba(79,70,229,0.88), rgba(124,58,237,0.88)); border-color: rgba(199,210,254,0.85); box-shadow: 0 0 14px rgba(99,102,241,0.5); }
     .canvas-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; }
   </style>
+  <link rel="stylesheet" href="sencillo/estudio.css?v=1">
+  <script>try { if (localStorage.getItem('estudio_vista') !== 'completa') document.documentElement.classList.add('sencillo'); } catch (e) { document.documentElement.classList.add('sencillo'); }</script>
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans overflow-hidden select-none h-screen w-screen">
 
   <div id="webgl-viewport" class="canvas-container"></div>
+
+  <!-- Pantalla sencilla (la que se ve al abrir) -->
+  <div id="s-app"></div>
+  <script src="sencillo/estudio.js?v=1"></script>
 
   <!-- Header Superior -->
   <header class="absolute top-0 left-0 right-0 z-20 flex items-center justify-between px-3 sm:px-6 py-2.5 sm:py-3.5 pointer-events-none">
@@ -39,6 +45,7 @@
       </div>
     </div>
     <div class="flex items-center space-x-1.5 sm:space-x-2 pointer-events-auto">
+      <button id="btn-vista-sencilla" title="Volver a la pantalla sencilla" class="glass-btn px-2.5 py-2 rounded-xl text-slate-100 font-semibold text-xs whitespace-nowrap">Vista sencilla</button>
       <button id="btn-random-human-top" title="Generar un cuerpo humano 3D aleatorio (.GLB) y amoldar la armadura" class="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-white font-semibold text-xs shadow-lg shadow-amber-600/30 border border-amber-400/40 transition active:scale-95 whitespace-nowrap"><i data-lucide="person-standing" class="w-3.5 h-3.5"></i><span>Cuerpo Random</span></button>
       <button id="btn-random-villager-top" title="Generar un aldeano medieval de complexión esbelta con ropa de tela y cuero (campesino, herrero, tabernero, mercader...)" class="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-600 hover:to-teal-600 text-white font-semibold text-xs shadow-lg shadow-emerald-700/30 border border-emerald-400/40 transition active:scale-95 whitespace-nowrap"><i data-lucide="home" class="w-3.5 h-3.5"></i><span>Aldeano Random</span></button>
       <button id="btn-quick-random" class="flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-semibold text-xs shadow-lg shadow-indigo-600/30 border border-indigo-400/30 transition active:scale-95 whitespace-nowrap"><i data-lucide="shuffle" class="w-3.5 h-3.5"></i><span>Armadura Random</span></button>
@@ -19688,7 +19695,7 @@
         const nTex = pack.normalTex ? pack.normalTex.clone() : null;
         if (nTex) { nTex.repeat.set(effTile, effTile); nTex.anisotropy = maxAniso; nTex.needsUpdate = true; }
         const nStr = opts.normalStrength != null ? opts.normalStrength : Math.min(1.45, bumpScale * 34);
-        const baseCol = getCalibratedFabricTint(texKey, hex);
+        const baseCol = getCalibratedFabricTint(texKey, hex).clone().multiplyScalar(0.5);
         const sheenCol = baseCol.clone().lerp(new THREE.Color('#fff6e8'), 0.42);
         const mat = new THREE.MeshPhysicalMaterial({
           color: baseCol,
@@ -21624,28 +21631,13 @@
             });
           });
         } else if (fStyle === 'legwraps' || lStyle === 'puttees_breeches') {
-          // Vendas medievales de tela enrolladas en espiral desde el tobillo hasta bajo la rodilla
-          if (sBox && armorSockets['knees' + side.toUpperCase()]) {
-            const sC = sBox.getCenter(new THREE.Vector3());
-            const sSz = sBox.getSize(new THREE.Vector3());
-            const wrapGrp = new THREE.Group();
-            const rShX = Math.max(0.042 * sc, sSz.x * 0.54);
-            const rShZ = Math.max(0.044 * sc, sSz.z * 0.54);
-            const hSpan = sSz.y * 0.78;
-            const turns = 6;
-            const wPts = [];
-            for (let k = 0; k <= turns * 16; k++) {
-              const t = k / (turns * 16);
-              const ang = t * turns * Math.PI * 2;
-              const taper = THREE.MathUtils.lerp(0.86, 1.12, t);
-              wPts.push(new THREE.Vector3(Math.cos(ang) * rShX * taper, -hSpan * 0.5 + t * hSpan, Math.sin(ang) * rShZ * taper));
-            }
-            wrapGrp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(wPts), 96, 0.011 * sc, 6, false), apronClothMat));
-            const shinBone = findBoneFlexible(side === 'l' ? ['Shin_L', 'LeftLeg', 'mixamorigLeftLeg'] : ['Shin_R', 'RightLeg', 'mixamorigRightLeg']);
-            const sq = new THREE.Quaternion();
-            if (shinBone) shinBone.getWorldQuaternion(sq);
-            attachOrnamentWorld(armorSockets['knees' + side.toUpperCase()], wrapGrp, sC, sq, 'boots');
-          }
+          // Vendas medievales: bandas de tela solapadas, pegadas a la pierna
+          getMeshesByAnatomy(['shin_' + side]).forEach(sMesh => {
+            for (let v = 0; v < 7; v++) createFormFittedShell(sMesh, apronClothMat, {
+              targetPart: 'shin_' + side, thicknessRatio: (v % 2 ? 0.030 : 0.038) * lBulk,
+              yMin: 0.05 + v * 0.082, yMax: 0.05 + v * 0.082 + 0.094, flareTop: 0.03, flareBottom: 0.0, ridgeCenterZ: 0.01, foldStyle: 'none', bevelRadius: 0.006
+            });
+          });
         }
 
         // Calzado 3D (Contemporáneo: Sneakers, Running, Oxford, Chelsea, Militares | Medieval: Cuero blando / Botas)
@@ -29938,6 +29930,16 @@
       }
       el.style.display = ''; el.textContent = `Cargando armadura… ${t - n} de ${t}`;
     }
+    function soltarBlender() {
+      const ahora = PIEZAS_BLENDER.map(d => { const c = pideBlender(d); return c && d.letra + c.idx; }).filter(Boolean), firma = ahora.join(), B = PETO_BLENDER; if (!ahora.length) return;
+      B.usos = [{ firma, ahora }, ...(B.usos || []).filter(u => u.firma !== firma)].slice(0, 2);
+      const quedan = new Set(B.usos.flatMap(u => u.ahora)), vivas = new Set(), CAPAS = ['map', 'emissiveMap', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'alphaMap'];
+      const capas = (m, f) => [].concat(m.material || []).forEach(x => CAPAS.forEach(t => { if (x[t]) f(x[t]); }));
+      const fuera = Object.keys(B.cache).filter(k => !quedan.has(k.replace(/^(map|emissiveMap)/, ''))); if (!fuera.length) return;
+      scene.traverse(o => { if (o.isMesh) capas(o, t => vivas.add(t.image)); });
+      const suelta = (t) => { t.dispose(); if (t.image && t.image.close && !vivas.has(t.image)) t.image.close(); };
+      fuera.forEach(k => { const v = B.cache[k]; if (v.isTexture) suelta(v); else v.traverse(o => { if (o.isMesh) { o.geometry.dispose(); capas(o, suelta); [].concat(o.material).forEach(x => x.dispose()); } }); delete B.cache[k]; delete B.cargando[k]; });
+    }
     function updateWardrobePieces() {
       if (faltanBlender()) { applyBlenderPieces(); avisoCargaBlender(); refreshActiveItemButtons(); return; }
       avisoCargaBlender();
@@ -29984,7 +29986,7 @@
       refreshActiveItemButtons();
       syncShieldAvailabilityUI();
       applyPaintedLook();
-      sincronizarPeinado(); ajustarMelena(); encajarCuerpo();
+      sincronizarPeinado(); ajustarMelena(); encajarCuerpo(); soltarBlender();
     }
 
     // Con un arma a dos manos (o con el arco, que ocupa la izquierda) no cabe escudo:
@@ -37208,6 +37210,14 @@
       riven:   { n: 'Riven', d: 'Príncipe de plata', q: ['esbelto', 'elfo', '#e4bfae', '#7f9fd6', 'p_revuelto', ['#6f7688', '#dfe6f2', '#ffffff'], {}, {}] },
       aldara:  { n: 'Aldara', d: 'Anciana sabia', q: ['anciana', 'dama', '#dcae94', '#6f93a8', 'p_mono', ['#8d8f96', '#e4e6ea', '#ffffff'], { edad: .95, mejillas: -.2, ojo_grande: 0 }, { cejas: 'finas', labiosF: .15 }] }
     };
+    function ponerPersonaje(o) {
+      const CH = window.CreadorHumano; if (!CH || CABEZA.fallo) return; const C = CH.CONFIG, sel = document.getElementById('face-texture-select');
+      CABEZA.activa = true; if (sel) sel.value = ''; C.cara.faceTexture = null;
+      if (o.cuerpo) { CH.applyArchetype(o.cuerpo, { randomize: false }); Object.entries(o.medidas || {}).forEach(([z, m]) => Object.entries(m).forEach(([k, v]) => { C[z][k] = (C[z][k] ?? CUERPO_EXTRA[k] ?? 1) * v; })); if (o.peso !== undefined) C.torso.peso = o.peso; }
+      C.cara.beardStyle = 'ninguna'; C.cara.feminine = o.fem ? 1 : 0; ROSTRO.formas = { ...o.formas }; ROSTRO.piel = { ...PIEL_NEUTRA, ...o.marcas }; ROSTRO.estrenado = true;
+      C.colors.skin = o.piel; C.colors.eyes = o.ojos; hairStripKey = null; hairGlbKey = o.corte; HAIR_CONFIG.cutStyle = o.corte; setHairPresetColor(o.pelo[0], o.pelo[1], o.pelo[2], true);
+      PANEL_ROSTRO.rehacer(); syncHairUISliders(); sincronizarPanelRostro();
+    }
     function ponerPersona(k) {
       const p = PERSONAS[k], CH = window.CreadorHumano; if (!p || !CH || CABEZA.fallo) return; const [cuerpo, cara, piel, ojos, corte, pelo, rasgos, extra] = p.q, c = CARAS[cara];
       if (!CABEZA.activa) CABEZA.activa = true;
@@ -39265,7 +39275,7 @@
       syncPaintedLookUI();
 
       // Conjuntos por grado (D, C, B, A, SR) y clase, como en Lineage; al final, los demás
-      const GRADOS = ['D', 'C', 'B', 'A', 'SR'], CLASES = { pesada: ['Pesada', '#f0a35a'], ligera: ['Ligera', '#6fd6a0'], mago: ['Mago', '#b79bff'] }, COLOR_GRADO = { D: '#9aa7b8', C: '#5fc6d8', B: '#6d9bff', A: '#e36bd0', SR: '#ffc24a' }, filtroG = { grado: '', clase: '' }, titulosG = [], tarjetasG = [];
+      const GRADOS = ['D', 'C', 'B', 'A', 'SR'], CLASES = { pesada: ['Pesada', '#f0a35a'], ligera: ['Ligera', '#6fd6a0'], mago: ['Mago', '#b79bff'] }, COLOR_GRADO = { D: '#9aa7b8', C: '#5fc6d8', B: '#6d9bff', A: '#e36bd0', SR: '#ffc24a' }, filtroG = { grado: '', clase: '' }, titulosG = [], tarjetasG = []; window.__tarjetasConjunto = tarjetasG;
       const filtrarG = () => { tarjetasG.forEach(([c, cp]) => { c.style.display = (!filtroG.grado || cp.grado === filtroG.grado) && (!filtroG.clase || cp.clase === filtroG.clase) ? '' : 'none'; }); titulosG.forEach(([t, g]) => { t.style.display = tarjetasG.some(([c, cp]) => (cp.grado || '') === g && c.style.display !== 'none') ? '' : 'none'; }); const mias = new Set([barraG, ...tarjetasG.map(q => q[0]), ...titulosG.map(q => q[0])]), filtra = Boolean(filtroG.grado || filtroG.clase); [...pc.children].forEach(e => { if (mias.has(e)) return; if (filtra && e.dataset.antesG === undefined) { e.dataset.antesG = e.style.display; e.style.display = 'none'; } else if (!filtra && e.dataset.antesG !== undefined) { e.style.display = e.dataset.antesG; delete e.dataset.antesG; } }); };
       const barraG = document.createElement('div'); barraG.id = 'filtro-grados'; barraG.className = 'space-y-1.5 py-1'; pc.appendChild(barraG);
       [['grado', [['', 'Todos los grados'], ...GRADOS.map(g => [g, g])]], ['clase', [['', 'Todas'], ...Object.keys(CLASES).map(k => [k, CLASES[k][0]])]]].forEach(([cual, ops]) => {
@@ -41549,6 +41559,7 @@
     }
 
     function showToast(msg) {
+      if (window.__aviso && window.__aviso(msg)) return;
       const toast = document.getElementById('toast');
       document.getElementById('toast-msg').textContent = msg;
       toast.classList.remove('opacity-0'); toast.classList.add('opacity-100');
@@ -41556,9 +41567,10 @@
     }
 
     function onWindowResize() {
-      camera.aspect = window.innerWidth / window.innerHeight;
+      const V = window.__visor ? window.__visor() : { x: 0, y: 0, w: window.innerWidth, h: window.innerHeight };      // en la pantalla sencilla el panel no tapa al personaje
+      camera.aspect = V.w / V.h;
       camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setSize(V.w, V.h); renderer.domElement.style.marginLeft = V.x + 'px'; renderer.domElement.style.marginTop = V.y + 'px';
     }
 
     /* =========================================================================
@@ -52089,6 +52101,13 @@ function resetCharacter() {
       renderer.render(scene, camera);
     }
 
+    window.__motor = {
+      STATE, FIT_DEFAULTS, PERSONAS, CARAS, RASGOS, ROSTRO, CABEZA, HAIR_GLB_STYLES, HAIR_CONFIG, VILLAGER_PROFESSIONS, CHARACTER_PRESETS, WEAPON_LOADOUT, PANEL_ROSTRO,
+      get corte() { return hairGlbKey; }, get camera() { return camera; }, get listo() { return CABEZA.grupo || CABEZA.fallo; }, // el peinado se trae antes de enseñar a la persona, para que no aparezca calva
+      cargarPeinado(k) { const d = HAIR_GLB_STYLES[k]; return !d || _hairGlbCache[d.url] ? Promise.resolve() : new THREE.GLTFLoader().loadAsync(d.url).then(g => { _hairGlbCache[d.url] = _hairGlbCache[d.url] || g.scene; }).catch(() => {}); },
+      ponerPersona, ponerPersonaje, ponerCara, aplicarRostro, sincronizarPanelRostro, applyVillagerOutfit, applyHairCutPreset, setHairPresetColor, updateWardrobePieces, getWeaponClassId,
+      switchCameraView, animateCamera(a, b) { animateCamera(new THREE.Vector3(...a), new THREE.Vector3(...b)); }, onWindowResize, exportLightweightGLB, exportSlotToGLB, faltanBlender, showToast, takeSnapshot
+    };
     window.addEventListener('DOMContentLoaded', () => {
       try {
         init3D();
@@ -52096,6 +52115,7 @@ function resetCharacter() {
         buildUI();
         syncMaterialUI();
         syncFitSlidersUI();
+        if (window.iniciarSencillo) window.iniciarSencillo(window.__motor);
         animate();
       } catch (err) {
         console.error("Error al iniciar aplicación:", err);
