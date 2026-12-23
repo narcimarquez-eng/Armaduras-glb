@@ -49,7 +49,7 @@
       ['guantes', 'Guantes', ['blenderGloves'], ['gloves']], ['cintura', 'Cintura', ['blenderBelt', 'blenderTassets', 'beltDrop'], ['belt', 'tassets']], ['piernas', 'Piernas', ['blenderCuisses', 'blenderKnees', 'blenderBoots'], ['cuisses', 'knees', 'boots']],
       ['arma', 'Arma', ['blenderWeapon', 'blenderShield', 'blenderBow', 'blenderQuiver', 'dosArmas'], ['weapon', 'shield']]
     ];
-    const MEZCLABLES = CONJUNTOS.filter(c => c.cp.fit.blenderBoots);      // el Paladín sólo tiene el peto suelto: va entero
+    const MEZCLABLES = CONJUNTOS.filter(c => c.cp.fit.blenderBoots);      // los conjuntos hechos por piezas
     const copia = (v) => (v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v);
     function ponerParte(parte, c) {                // c = null: sin esa parte
       const [, , ajustes, huecos] = PARTES.find(p => p[0] === parte), f = c ? c.cp.fit : {};
@@ -61,7 +61,7 @@
     // De qué conjunto viene cada parte puesta
     const origen = () => { const o = {}; if (aldeanos() || !S.fit.paintedLook) return o; PARTES.forEach(([p, , aj]) => { const v = aj.filter(k => /^blender/.test(k)), puesto = v.some(k => S.fit[k]); const c = puesto && MEZCLABLES.find(q => v.every(k => ((q.cp.fit[k] || {}).idx) === ((S.fit[k] || {}).idx))); o[p] = c ? c.id : null; }); return o; };
     // Parejas de conjuntos cuyos colores casan solos; las demás se unifican con un tinte
-    const CASAN = { pesada: ['D_C', 'C_B', 'B_SR', 'D_SR'], ligera: ['D_C', 'B_A', 'A_SR'], mago: ['B_A', 'A_SR', 'B_SR'] };
+    const CASAN = { pesada: ['D_C', 'C_B', 'B_SR', 'D_SR', 'C_A'], ligera: ['D_C', 'B_A', 'A_SR'], mago: ['B_A', 'A_SR', 'B_SR'] };
     function vestirMezcla(base, color) {
       const g = (c) => GRADOS.indexOf(c.grado), otros = MEZCLABLES.filter(c => c.clase === base.clase && c !== base && Math.abs(g(c) - g(base)) <= (base.clase === 'pesada' ? 2 : 1)), otro = el1(otros);
       vestirConjunto(base, true); if (!otro) return;
@@ -141,7 +141,7 @@
     }
 
     /* ---------------- Piezas de la pantalla ---------------- */
-    const foto = (archivo, nombre, datos, alPulsar, extra) => el('button', { type: 'button', clase: 's-foto', ...datos, alPulsar }, el('img', { src: FOTOS + archivo + '.webp', alt: '', loading: 'lazy', width: 180, height: 224 }), el('span', { clase: 's-pie' }, nombre), extra);
+    const foto = (archivo, nombre, datos, alPulsar, extra) => el('button', { type: 'button', clase: 's-foto', ...datos, alPulsar }, el('img', { src: FOTOS + archivo + '.webp?v=2', alt: '', loading: 'lazy', width: 180, height: 224 }), el('span', { clase: 's-pie' }, nombre), extra);
     const seccion = (titulo, ...hijos) => el('section', { clase: 's-sec' }, titulo ? el('h2', {}, titulo) : null, ...hijos);
     const plegable = (titulo, ...hijos) => el('details', { clase: 's-pleg' }, el('summary', {}, titulo), el('div', { clase: 's-prest' }, ...hijos));
     const muestras = (lista, dato, alPulsar, libre) => el('div', { clase: 's-muestras' }, lista.map(([c, n, fondo]) => el('button', { type: 'button', clase: 's-muestra', [dato]: c, title: n, 'aria-label': n, style: `background:${fondo || c}`, alPulsar: () => alPulsar(c) })), libre || null);

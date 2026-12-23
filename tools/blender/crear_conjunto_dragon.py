@@ -90,7 +90,8 @@ def al_hueso(n): A = hueso(n); T.exportar({n: (A, False, '', np.linalg.inv(A))},
 if getattr(L, 'SIN_CUERNOS', False):               # temas sin cuernos ni aletas: ni ellos ni sus aros
     _tira = tira
     def cuerno(*a, **k): pass
-    def aleta(*a, **k): pass
+    def _nada(*a, **k): pass
+    if not getattr(L, 'CON_ALETAS', False): aleta = _nada
     def tira(nombre, *a, **k): None if nombre.startswith('aro') else _tira(nombre, *a, **k)
 
 if CUAL in L.FORMAS: L.FORMAS[CUAL](herramientas(globals()))     # piezas con forma propia del tema

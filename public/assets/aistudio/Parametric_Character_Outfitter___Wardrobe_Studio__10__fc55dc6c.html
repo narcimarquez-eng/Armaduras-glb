@@ -29,7 +29,7 @@
 
   <!-- Pantalla sencilla (la que se ve al abrir) -->
   <div id="s-app"></div>
-  <script src="sencillo/estudio.js?v=2"></script>
+  <script src="sencillo/estudio.js?v=3"></script>
 
   <!-- Header Superior -->
   <header class="absolute top-0 left-0 right-0 z-20 flex items-center justify-between px-3 sm:px-6 py-2.5 sm:py-3.5 pointer-events-none">
@@ -2276,7 +2276,7 @@
 
     const CHARACTER_PRESETS = [
       {
-        name: '1. Paladín Dinastía Celestial (Lineage II)', grado: 'A', clase: 'pesada',
+        name: '1. Paladín Dinastía Celestial (Lineage II)',
         desc: 'De la 2ª imagen: Placas blanco nácar con filigranas de oro rosa, tela esmeralda, corazón alado con rubí y escarpes alados',
         gear: { underlayer: 4, helmet: 2, shoulders: 4, torso: 5, gloves: 4, belt: 6, tassets: 6, cuisses: 6, knees: 6, boots: 4, weapon: 5 },
         texturePreset: 'dynasty_celestial_rose',
@@ -2457,6 +2457,18 @@
                blenderBelt: { idx: 27, belt: 0 }, blenderTassets: { idx: 29, tassets: 0 }, blenderBoots: { idx: 31, boots: 0 }, blenderHelmet: { idx: 25, helmet: 0 },
                blenderWeapon: { idx: 99, weapon: 5 }, blenderShield: { idx: 27, weapon: 5 }, gemColor: '#b8420c' },
         colors: { secondaryColor: '#857a69', clothColor: '#1f1d1c', surfaceTexture: 'lion_painted' }
+      },
+      {
+        name: '★ Paladín Dinastía Celestial (Blender)', grado: 'A', clase: 'pesada',
+        desc: 'Paladín hecho en Blender: placas de nácar con filigrana de oro rosa, seda esmeralda, el corazón alado de rubí en el pecho, alas de plumas de metal en hombros, brazales, rodillas y tiara, espada de guarda alada y escudo de lágrima',
+        gear: { underlayer: 1, helmet: 0, shoulders: 0, torso: 5, gloves: 0, belt: 0, tassets: 0, cuisses: 0, knees: 0, boots: 0, weapon: 5 },
+        texturePreset: 'dynasty_celestial_rose',
+        glow: '#ff6f9c',
+        fit: { paintedLook: true, paintedDye: true,
+               blenderTorso: { idx: 40, torso: 5 }, blenderShoulders: { idx: 31, torso: 5 }, blenderGloves: { idx: 25, gloves: 0 }, blenderCuisses: { idx: 22, cuisses: 0 },
+               blenderBelt: { idx: 28, belt: 0 }, blenderTassets: { idx: 30, tassets: 0 }, blenderBoots: { idx: 32, boots: 0 }, blenderHelmet: { idx: 26, helmet: 0 },
+               blenderWeapon: { idx: 100, weapon: 5 }, blenderShield: { idx: 28, weapon: 5 }, gemColor: '#d92a68' },
+        colors: { secondaryColor: '#b0653f', clothColor: '#0a4f46', surfaceTexture: 'lion_painted' }
       },
       {
         name: '2. Paladín Solar Sagrado (Blanco & Oro)',
@@ -29348,7 +29360,7 @@
     // [nombre, tono, saturación, brillo, muestra]
     const TINTES = { carmesi: ['Carmesí', 354, 1, 1, '#a3182a'], vino: ['Vino', 334, .9, .78, '#6e1c42'], violeta: ['Violeta', 270, 1, 1, '#5b2a9c'], azul: ['Azul real', 220, 1.05, 1, '#2450b0'], turquesa: ['Turquesa', 182, .95, .92, '#12797f'], bosque: ['Verde bosque', 140, .8, .85, '#256b3c'], negro: ['Negro', 225, .16, .46, '#23252c'], marfil: ['Marfil', 40, .16, 1.9, '#ddd6c6'] };
     // Tono de la tela de cada conjunto; los de cuero o lino claro se tratan aparte (modo 1 y 2)
-    const TELA = { SR_mago: 258, B_pesada: 215, A_ligera: 230, SR_ligera: 350, B_ligera: 356, A_mago: 212, SR_pesada: 354, C_mago: 338, B_mago: 228, C_ligera: 184, D_mago: 98, D_pesada: 7, D_ligera: [24, 1], C_pesada: [36, 2] };
+    const TELA = { SR_mago: 258, B_pesada: 215, A_ligera: 230, SR_ligera: 350, B_ligera: 356, A_mago: 212, SR_pesada: 354, C_mago: 338, B_mago: 228, C_ligera: 184, D_mago: 98, D_pesada: 7, A_pesada: 158, D_ligera: [24, 1], C_pesada: [36, 2] };
     let TINTOR = null; const telaDe = {};
     function telaPieza(k) {
       if (!Object.keys(telaDe).length) CHARACTER_PRESETS.forEach(cp => { const t = TELA[cp.grado + '_' + cp.clase]; if (t) PIEZAS_BLENDER.forEach(d => { const c = cp.fit[d.fit]; if (c) telaDe[d.letra + c.idx] = [].concat(t); }); });
@@ -37476,7 +37488,7 @@
     // Con guantelete, la mano de dentro lleva guante de cuero
     function vestirManos() {
       if (!EXTREMOS.datos || !mannequinRoot) return; ['L', 'R'].forEach(l => {
-        const m = mannequinRoot.getObjectByName('PielMano_' + l); if (!m) return; let cubre = false, negro = false, oscuro = false, pardo = false; m.parent.traverse(o => { if (/^(Gauntlet_|GauntletFingerLame|Guantelete)/.test(o.name)) cubre = true; if (/_(Asesino|Dragon)(?!Lobo|Dunas|Ceniza)/.test(o.name)) negro = true; if (/_Arquero/.test(o.name)) oscuro = true; if (/_Halcon|_(Asesino|Dragon)(Lobo|Dunas|Ceniza)/.test(o.name)) pardo = true; });
+        const m = mannequinRoot.getObjectByName('PielMano_' + l); if (!m) return; let cubre = false, negro = false, oscuro = false, pardo = false; m.parent.traverse(o => { if (/^(Gauntlet_|GauntletFingerLame|Guantelete)/.test(o.name)) cubre = true; if (/_(Asesino|Dragon)(?!Lobo|Dunas|Ceniza|Dinastia)/.test(o.name)) negro = true; if (/_Arquero/.test(o.name)) oscuro = true; if (/_Halcon|_(Asesino|Dragon)(Lobo|Dunas|Ceniza)/.test(o.name)) pardo = true; });
         if (cubre && pardo) m.material = EXTREMOS.guantePardo || (EXTREMOS.guantePardo = new THREE.MeshStandardMaterial({ name: 'Guante_Pardo', color: '#1f100a', roughness: .58, metalness: 0, normalMap: EXTREMOS.datos.rel, normalScale: new THREE.Vector2(.8, -.8), envMapIntensity: .55 }));
         else if (cubre && oscuro) m.material = EXTREMOS.guanteOscuro || (EXTREMOS.guanteOscuro = new THREE.MeshStandardMaterial({ name: 'Guante_Oscuro', color: '#0a0b13', roughness: .62, metalness: 0, normalMap: EXTREMOS.datos.rel, normalScale: new THREE.Vector2(.8, -.8), envMapIntensity: .5 }));
         else if (cubre && negro) m.material = EXTREMOS.guanteNegro || (EXTREMOS.guanteNegro = new THREE.MeshStandardMaterial({ name: 'Guante_Negro', color: '#0b0a0d', roughness: .62, metalness: 0, normalMap: EXTREMOS.datos.rel, normalScale: new THREE.Vector2(.8, -.8), envMapIntensity: .5 }));
