@@ -55,7 +55,7 @@ def sombrero(T, cabeza, C0, u):
     ALTO, PIC = 1.955, .36
     def copa(c, f, h):
         th = (c - 550) / 550 * 180.6; v = np.clip(1 - f / 700., 0, 1); base = cabeza(th, 1.955) + .010; r = base * np.interp(v, [0, .12, .35, .6, .82, 1], [1, .93, .66, .38, .18, .02]) + .004 * np.sin(v * 38 + 2 * np.sin(rad(th))) * suave(.12, .4, v) * suave(1, .8, v)
-        eje_y = .0 + .20 * v**2.1; eje_z = ALTO + PIC * (v - .30 * v**3.2); P = polar(th, r + h * u, 0 * r, C0); P[..., 1] += eje_y; P[..., 2] = eje_z + .10 * v * (P[..., 1] - eje_y) * -1.2; return P
+        eje_y = .0 + .20 * v**2.1; eje_z = ALTO + PIC * (v - .30 * v**3.2); P = polar(th, r + h * u, 0 * r, C0); P[..., 1] += eje_y; P[..., 2] = eje_z + .10 * v * (P[..., 1] - eje_y) * -1.2 - (.004 + .012 * (1 - np.cos(rad(th)))) * suave(.30, 0, v); return P       # la cinta baja con el ala por detrás
     def ala(g):
         def f(c, q, h):
             th = g + (c - 550) / 550 * 90.5; t = np.clip(q / 420., 0, 1); r = cabeza(th, 1.955) + .006 + .165 * t * (1 - .10 * np.cos(rad(th))); z = ALTO + .004 + .030 * t**1.4 * np.cos(rad(2 * th)) - .042 * t**1.6 + .012 * np.sin(rad(3 * th + 40)) * t**2; P = polar(th, r, 0 * r, C0); P[..., 2] = z + h * u + .012 * (1 - np.cos(rad(th))) * -1; return P

@@ -127,7 +127,7 @@ def falda():
 
 def tiara():
     """Capucha de lana con la orilla de cuero y un broche de hojas en la frente."""
-    V, M = {}, {}; cx = 550; D = Lienzo(1100, 520, 112); P = D.poli([(24, 0), (1076, 0), (1076, 500), (24, 500)]); D.pano(P, SALVIA * 1.1, 0, 4, 2, damasco=26, contra=1.2)
+    V, M = {}, {}; cx = 550; D = Lienzo(1100, 520, 112); P = D.poli([(24, 0), (1076, 0), (1076, 516), (24, 516)]); D.pano(P, SALVIA * 1.1, 0, 4, 2, damasco=26, contra=1.2)
     a = np.abs(D.C - cx) / 526; k = suave(50, 130, D.F) * suave(.10, .5, a); o = np.sin(D.F / 30 + 6 * a + 1.2 * np.sin(5 * a)) * k; D.h += 7 * o; D.col *= (1.0 + .24 * o)[..., None]
     b = D.poli([(-10, -10), (1110, -10), (1110, 44), (-10, 44)]) * P; D.cuero_(b, 5, 7, 5, 1.4, 8, 6); D.trazo([(cx, 60), (cx, 500)], 3.5, 4, P, TIERRA, 'tela'); D.pespunte(1.0 * (np.abs(D.C - cx) < 17) * P, 4, 12, 7, 1.0 * (D.F > 60)); [D.voluta(cx + s * 300, 100, 90 + s * 8, 420, s, 8, donde=1.0 * (D.F > 56)) for s in (1, -1)]; V['k'], M['k'] = D, P > .5
     E = Lienzo(420, 420, 113); E.media_luna(210, 230, 128); V['m'], M['m'] = E, ndi.binary_opening(E.al, iterations=1); return V, M
@@ -160,8 +160,11 @@ def rampas(T):
 
 def _capucha(k):
     from enrollar import N, cuerpo, hueso, malla_cuerpo
-    T, M, H = k.T, k.M, k.H; T.unidad = u = .0005; T.colocar('k', 8, 8, 1.84, (0, 0, 1100, 510)); T.colocar('m', 8, 980, 1.6, (0, 0, 420, 420)); TEL = k.r4(800, 980, 1100, 400); k.damasco(TEL, SALVIA * .5, 26, 1.2)
-    T.mapas['k'] = formas.tela_capucha(u); k.cara('k', 'k', M['k'], 5200, canto=6); uv = lambda c, f: ((TEL[0] + 4 + c / 1100 * (TEL[2] - 8)) / T.TAM, 1 - (TEL[1] + 4 + f / 520 * (TEL[3] - 8)) / T.TAM); T.anadir('dentro', lambda p: T.lamina('k', ndi.binary_erosion(M['k'], iterations=3), H['k'] * 0 - 20, uv, p, True), 1500)
+    T, M, H = k.T, k.M, k.H; T.unidad = u = .0005; T.colocar('k', 8, 8, 1.84, (0, 0, 1100, 518)); T.colocar('m', 8, 980, 1.6, (0, 0, 420, 420)); TEL = k.r4(800, 980, 1100, 400); k.damasco(TEL, SALVIA * .5, 26, 1.2)
+    base = formas.tela_capucha(u)
+    def tela(c, f, h):                              # por la nuca se abre un poco para caer por fuera del cuello
+        P = base(c, f, h); n = np.stack([P[..., 0], P[..., 1] - .02], -1); l = np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-6); w = suave(1.885, 1.795, P[..., 2]) * suave(-.02, .05, P[..., 1]); P[..., :2] += n / np.maximum(l, .02) * (.027 * w)[..., None]; P[..., 0] -= np.sign(c - 550) * .005 * suave(486, 508, f); return P       # las dos mitades se montan en la costura
+    T.mapas['k'] = tela; k.cara('k', 'k', M['k'], 5200, canto=6); uv = lambda c, f: ((TEL[0] + 4 + c / 1100 * (TEL[2] - 8)) / T.TAM, 1 - (TEL[1] + 4 + f / 520 * (TEL[3] - 8)) / T.TAM); T.anadir('dentro', lambda p: T.lamina('k', ndi.binary_erosion(M['k'], iterations=3), H['k'] * 0 - 20, uv, p, True), 1500)
     x, a, y = formas.punto_capucha(np.array([0.]), np.array([0.])); e = .00019; P0 = np.array([0, float(a[0]) - .004, float(y[0]) - .006]); T.mapas['m'] = lambda c, f, h: P0 + np.stack([(c - 210) * e, -(.004 + h * e * .8) + .9 * ((c - 210) * e)**2 / .1 * .6, (210 - f) * e], -1); k.cara('m', 'm', M['m'], 1500, canto=16)
     cr = cuerpo(dict(y=N['craneo']['y'], r=N['craneo']['r'])); T.montar('Capucha_Mago' + SUF, k.igual, distancia_ao=.07, cuerpo=malla_cuerpo(cr, 1.69, 1.99), px=u * 2.2); T.pintar(tinta=k.TINTAS); A = hueso('Head'); T.exportar({'Head': (A, False, '', np.linalg.inv(A))})
 

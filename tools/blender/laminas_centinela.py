@@ -68,9 +68,9 @@ def gola():
 
 def hombrera():
     """Casquete remachado con su rodela («a») y tres launas con el canto de cuero («l»)."""
-    X = 310; d = Dragon(620, 560, 174); m = d.poli(simetrica(X, [(0, 4), (300, 4)], [(300, 4), (304, 300)], curva([(304, 300), (250, 372), (140, 410), (0, 424)]))); d.cuero_(m, 0, 9, 6, 1.0, 9, 0); q = d.poli(simetrica(X, [(0, 4), (300, 4)], [(300, 4), (296, 280)], curva([(296, 280), (240, 346), (134, 382), (0, 396)]))); d.hierro(q, 10, 16, 12, 66, 7, 24); d.arista(X, 14, 90, q)
+    X = 310; d = Dragon(620, 560, 174); m = d.poli(simetrica(X, [(0, 4), (300, 4)], [(300, 4), (304, 390)], curva([(304, 390), (250, 462), (140, 500), (0, 516)]))); d.cuero_(m, 0, 9, 6, 1.0, 9, 0); q = d.poli(simetrica(X, [(0, 4), (300, 4)], [(300, 4), (296, 370)], curva([(296, 370), (240, 436), (134, 472), (0, 488)]))); d.hierro(q, 10, 16, 12, 66, 7, 24); d.arista(X, 14, 90, q)
     for s in (1, -1):
-        for x in (96, 178): d.trazo([(X + s * x, y) for x, y in curva([(x * .55, 20), (x, 170), (x * .94, 350)])], np.linspace(5, 3, len(curva([(x * .55, 20), (x, 170), (x * .94, 350)]))), 7, q, d.base.mean((0, 1)) * 1.3, None)
+        for x in (96, 178): d.trazo([(X + s * x, y) for x, y in curva([(x * .55, 20), (x, 210), (x * .94, 430)])], np.linspace(5, 3, len(curva([(x * .55, 20), (x, 210), (x * .94, 430)]))), 7, q, d.base.mean((0, 1)) * 1.3, None)
     r = np.clip(74 - np.hypot(d.C - X, d.F - 236) + .5, 0, 1); d.hierro(r, 32, 18, 13, 0); d.torre(X, 246, .44, r); [d.remache(X + 62 * np.cos(a), 236 + 62 * np.sin(a), 5) for a in np.linspace(0, 2 * np.pi, 9)[:-1]]
     l = Dragon(420, 420, 175); Z = np.zeros((l.AL, l.AN))
     for i, (a, b, w) in enumerate(((246, 402, 176), (132, 284, 182), (6, 166, 186))):
@@ -82,7 +82,7 @@ def brazal():
     X = 200; d = Dragon(400, 760, 176); m = d.poli(simetrica(X, curva([(0, 10), (110, 30), (170, 110)]), curva([(170, 110), (180, 260), (150, 440), (138, 650)]), [(138, 650), (0, 690)])); d.hierro(m, 0, 14, 10, 70, 6, 22); d.arista(X, 16, 80, m)
     c = np.clip(72 - np.hypot(d.C - X, (d.F - 130) * .92) + .5, 0, 1); d.hierro(c, 18, 30, 16, 0)                                                                     # codal redondo
     for y in (330, 540): HE(d, y, X - 200, X + 200, 46, .30, m)
-    g = Dragon(1100, 560, 177); q = g.poli([(0, 26), (550, 4), (1100, 26), (1100, 530), (550, 552), (0, 530)]); g.malla_(q); b = g.poli([(-9, 420), (1109, 420), (1109, 530), (550, 556), (-9, 530)]) * q; g.cuero_(b, 8, 8, 6, 1.0, 10); b = g.poli([(-9, 20), (550, 0), (1109, 20), (1109, 70), (550, 60), (-9, 70)]) * q; g.cuero_(b, 8, 8, 6, 1.0, 8)
+    g = Dragon(1100, 560, 177); q = g.poli([(0, 26), (550, 4), (1100, 26), (1100, 530), (550, 552), (0, 530)]); g.malla_(q, 13); b = g.poli([(-9, 420), (1109, 420), (1109, 530), (550, 556), (-9, 530)]) * q; g.cuero_(b, 20, 8, 6, 1.0, 10); b = g.poli([(-9, 20), (550, 0), (1109, 20), (1109, 70), (550, 60), (-9, 70)]) * q; g.cuero_(b, 20, 8, 6, 1.0, 8)
     n = Dragon(560, 380, 178); M = np.zeros((n.AL, n.AN)); w = n.poli(simetrica(280, [(0, 90), (176, 90)], [(176, 90), (184, 250), (176, 340)], [(176, 340), (0, 350)])); n.cuero_(w, 0, 9, 6, 1.0, 9); M = np.maximum(M, w)
     for i, (a, b, e) in enumerate(((150, 280, 168), (76, 200, 172), (6, 124, 172))): q = n.poli(simetrica(280, [(0, a), (e, a)], [(e + 4, b - 30), (0, b)])); n.hierro(q, 8 + 8 * i, 10, 7, 60, 5, 16, 1.0 * (n.F > b - 48)); M = np.maximum(M, q)
     return dict(p=d, g=g, n=n), dict(p=m > .5, g=g.al.copy(), n=M > .5)
@@ -95,7 +95,7 @@ def cinturon():
         for x in range(60, 1280, 116): q = d.poli([(x - 34, 72), (x + 34, 72), (x + 34, 172), (x - 34, 172)]); d.hierro(q, 9, 9, 6, 0); [d.remache(x + a, y, 5) for a in (-23, 23) for y in (84, 160)]
         D[k], M[k] = d, m > .5
     d = Dragon(480, 480, 181); a = np.linspace(0, 2 * np.pi, 9)[:-1] + np.pi / 8; q = d.poli([(240 + 196 * np.cos(t), 240 + 150 * np.sin(t)) for t in a]); d.hierro(q, 0, 20, 14, 78, 8, 30); d.torre(240, 256, .92, q); D['m'], M['m'] = d, q > .5
-    d = Dragon(560, 300, 182); m = d.poli([(150, 4), (410, 4), (396, 210), (280, 290), (164, 210)]); d.cuero_(m, 0, 9, 6, 1.0, 11); D['v'], M['v'] = d, m > .5; d = Dragon(520, 420, 183); Z = np.zeros((d.AL, d.AN))
+    d = Dragon(560, 300, 182); m = d.poli([(150, 4), (410, 4), (396, 210), (280, 290), (164, 210)]); d.cuero_(m, 0, 9, 6, .55, 11); d.ribete(m, 8, 5); [d.remache(280 + x, 40, 8) for x in (-90, 0, 90)]; D['v'], M['v'] = d, m > .5; d = Dragon(520, 420, 183); Z = np.zeros((d.AL, d.AN))
     for i, (a, b) in enumerate(((150, 392), (6, 240))): q = d.poli(simetrica(260, [(0, a), (236, a)], curva([(236, a), (238, b - 70), (130, b - 20), (0, b)]))); d.hierro(q, 14.0 * i, 13, 9, 70, 6, 20); Z = np.maximum(Z, q)
     D['z'], M['z'] = d, Z > .5; return D, M
 
@@ -167,7 +167,7 @@ def _capacete(k):
     T.mapas['c'] = copa; k.cara('c', 'c', M['c'], 4600); T.mapas['l'] = ala; k.cara('l', 'l', M['l'], 3000); uvi = lambda c, f: ((INT[0] + 4 + c / 1100 * (INT[2] - 8)) / T.TAM, 1 - (INT[1] + 4 + f / 520 * (INT[3] - 8)) / T.TAM); k.cara('ld', 'l', M['l'], 900, h=H['l'] * 0 - 7, uv=uvi, voltear=True)
     base = formas.tela_capucha(u)
     def almofar(c, f, h):                          # la capucha, ceñida: por debajo del casco no debe asomar
-        P = base(c, f, h).copy(); e = np.array([0, .012]); s = suave(1.90, 1.95, P[..., 2]); q = 1 - .13 * s; P[..., 0] *= q; P[..., 1] = e[1] + (P[..., 1] - e[1]) * (1 - .10 * s); P[..., 2] -= .050 * suave(1.93, 2.03, P[..., 2]); return P
+        P = base(c, f, h).copy(); e = np.array([0, .012]); s = suave(1.90, 1.95, P[..., 2]); q = 1 - .13 * s; P[..., 0] *= q; P[..., 1] = e[1] + (P[..., 1] - e[1]) * (1 - .10 * s); z = P[..., 2]; P[..., 2] = np.where(z > 1.918, 1.918 + .20 * (z - 1.918), z); P[..., 0] *= suave(499, 484, f) * .999 + .001; return P
     T.mapas['k'] = almofar; k.cara('k', 'k', M['k'], 4600, canto=5); uvt = lambda c, f: ((TEL[0] + 4 + c / 1100 * (TEL[2] - 8)) / T.TAM, 1 - (TEL[1] + 4 + f / 520 * (TEL[3] - 8)) / T.TAM); k.cara('kd', 'k', ndi.binary_erosion(M['k'], iterations=3), 1300, h=H['k'] * 0 - 18, uv=uvt, voltear=True)
     T.montar('Capucha_Dragon' + SUF, k.igual, distancia_ao=.05, cuerpo=malla_cuerpo(cuerpo(N['craneo']), 1.69, 1.99), px=u * 2); T.pintar(tinta=k.TINTAS); k.al_hueso('Head')
 
