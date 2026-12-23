@@ -17,8 +17,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dibujo import ORO
 from enrollar import C4, N, REF, REFV, VIEJO, cordon, cuerpo, espejo, hueso, malla_cuerpo, par, polar, rad, reposo
 from hoja_placas import Taller, suave
-from laminas_halcon import CREMA, NOCHE, TODAS, colcha
 from laminas_orco import Hierro
+from temas import elegir
+
+L = elegir('laminas_halcon'); CREMA, NOCHE, TODAS, colcha = L.CREMA, L.NOCHE, L.TODAS, L.colcha
 
 CUAL = [a for a in sys.argv[1:] if a in TODAS][0]
 SALIDA = os.path.abspath([a for a in sys.argv[1:] if a.endswith('.glb')][0])
@@ -37,6 +39,7 @@ T.ORO_R = [(0, '#1f1105'), (.3, '#4e3210'), (.58, '#855f22'), (.8, '#b88c3e'), (
 T.CUERO_R = [(0, '#020101'), (.35, '#070302'), (.65, '#100704'), (.88, '#1d0f09'), (1, '#352015')]
 ROJA = [(0, '#100103'), (.5, '#4a030a'), (.85, '#8e0a18'), (1, '#d84a48')]; AZULADA = [(0, '#00020c'), (.5, '#010a2c'), (.85, '#03164a'), (1, '#143f8c')]
 T.GEMA_R = ROJA if CUAL == 'brazal' else AZULADA
+L.rampas(T)
 r4 = lambda *q: tuple(int(v * T.ESC) for v in q)
 igual = lambda q: q
 TINTAS = (.08, .60)
@@ -225,4 +228,4 @@ elif CUAL == 'carcaj':                             # ---------------------------
     for i, (x, y, z, l, t) in enumerate(((110, 430, .012, 520, 4), (180, 430, -.006, 560, 0), (240, 430, .014, 500, -4), (150, 430, -.012, 470, 2), (215, 430, .002, 540, -2))):      # flechas
         d = A_ * np.sin(rad(-t)) + B_ * np.cos(rad(t)); b = P0 + A_ * (x - 180) * e + B_ * (680 - y) * e + NN * z; L = l * e; tira(f'asta{i}', cordon([b, b + d * L * .5, b + d * L], .0040), (4, 7), (13, 17), MAD); g = rad(35 * i + 10); lado = A_ * np.cos(g) + NN * np.sin(g)
         for j, w in enumerate((lado, np.cross(d, lado))): aleta(f'pluma{i}{j}', 'p', 80, 326, b + d * (L - .118), w, d, .00036, 90, '', .5)
-    T.montar('Carcaj_Halcon', igual, distancia_ao=.04, cuerpo=malla_cuerpo(tr, 1.08, 1.74, C0), px=u * 1.8); T.pintar(tinta=TINTAS); al_hueso('Torso')
+    T.montar('Carcaj_Halcon' + L.SUF, igual, distancia_ao=.04, cuerpo=malla_cuerpo(tr, 1.08, 1.74, C0), px=u * 1.8); T.pintar(tinta=TINTAS); al_hueso('Torso')

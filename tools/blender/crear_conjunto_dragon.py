@@ -18,7 +18,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dibujo import ORO
 from enrollar import C4, N, REF, REFV, VIEJO, cordon, cuerpo, hueso, malla_cuerpo, par, polar, rad, reposo
 from hoja_placas import Taller, suave
-from laminas_dragon import NOCHE, SANGRE, TODAS, Dragon
+from temas import elegir, herramientas
+
+L = elegir('laminas_dragon'); NOCHE, SANGRE, TODAS, Dragon = L.NOCHE, L.SANGRE, L.TODAS, L.Dragon
 
 CUAL = [a for a in sys.argv[1:] if a in TODAS][0]
 SALIDA = os.path.abspath([a for a in sys.argv[1:] if a.endswith('.glb')][0])
@@ -36,6 +38,7 @@ T.PLATA_R = [(0, '#050506'), (.35, '#100f12'), (.62, '#232126'), (.84, '#4c484f'
 T.ORO_R = [(0, '#140703'), (.3, '#3a1a0a'), (.58, '#743c18'), (.8, '#a8672e'), (.94, '#dda05a'), (1, '#f8dca8')]           # bronce viejo
 T.CUERO_R = [(0, '#080504'), (.35, '#231711'), (.65, '#5a4433'), (.88, '#a58a6c'), (1, '#ead9ba')]                        # asta y hueso
 T.GEMA_R = [(0, '#160100'), (.25, '#4a0701'), (.55, '#9c2001'), (.85, '#d64a04'), (1, '#ff8c1e')]                                          # brasa
+L.rampas(T)
 r4 = lambda *q: tuple(int(v * T.ESC) for v in q)
 igual = lambda q: q
 TINTAS = (.08, .60)
@@ -83,7 +86,9 @@ def aleta(nombre, v, c0, f0, p, A, B, e, tris, grupo='', grueso=1.0, comba=0.0):
 def al_hueso(n): A = hueso(n); T.exportar({n: (A, False, '', np.linalg.inv(A))}, REF if n == 'Torso' else None)
 
 
-if CUAL == 'peto':
+if CUAL in L.FORMAS: L.FORMAS[CUAL](herramientas(globals()))     # piezas con forma propia del tema
+
+elif CUAL == 'peto':
     T.unidad = u = .0005; tr, C0 = cuerpo(N['tronco'], liso_=1.4), N['tronco']['centro']; Y0 = 1.712
     liso = lambda th, y: sum(tr(np.asarray(th) + g, np.minimum(np.asarray(y) + d, 1.70)) * w for g, w in ((-4, .25), (0, .5), (4, .25)) for d in (-.012, -.007, -.0025, .0025, .007, .012)) / 6      # el cuerpo está medido cada centímetro: sin esto el acero sale a bandas
     r = lambda th, y: np.minimum(liso(th, y), .186) + .008 + .004 * suave(1.30, 1.22, y) + .007 * suave(1.55, 1.64, y); ang = lambda c: (c - 480) / 4.9
@@ -97,7 +102,7 @@ if CUAL == 'peto':
         P, d = q(s), q(np.clip(s + .02, 0, 1)) - q(np.clip(s - .02, 0, 1)); d /= np.maximum(np.linalg.norm(d, axis=-1, keepdims=True), 1e-9); k = h * u; return polar(th, P[..., 0] - d[..., 1] * k, P[..., 1] + d[..., 0] * k, (0, .004))
     T.mapas['g'] = gola; cara('g', 'g', M['g'], 4600, canto=6)
     tira('forro', lambda U, V: polar(360 * U, r(360 * U, 1.70 - .20 * V) - .008, 1.70 - .20 * V, C0), (41, 6), (161, 31), TEL)
-    T.montar('Peto_Dragon', igual, distancia_ao=.05, cuerpo=malla_cuerpo(tr, 1.08, 1.74, C0), px=u * 1.7); T.pintar(tinta=TINTAS); al_hueso('Torso')
+    T.montar('Peto_Dragon' + L.SUF, igual, distancia_ao=.05, cuerpo=malla_cuerpo(tr, 1.08, 1.74, C0), px=u * 1.7); T.pintar(tinta=TINTAS); al_hueso('Torso')
 
 elif CUAL == 'hombrera':
     T.unidad = u = .00042; br = cuerpo(N['brazo'], liso_=1.2); S_ = [0, .035, .075, .12, .165, .21, .235, .26, .36]
@@ -118,7 +123,7 @@ elif CUAL == 'hombrera':
     for i, (q, l) in enumerate(((30, .075), (92, .066), (150, .050))): p = raiz(310, q, 40); cuerno(f'cresta{i}', [p + (-.010, 0, -.012), p + (l * .42, 0, l * .50), p + (l * .50, 0, l)], .0145 - .002 * i, AST)
     def manga(U, V): th, y = 360 * U, .050 - .345 * V; k = suave(-.030, -.105, y); base = np.maximum(br(th, y), .040) * k + (np.sqrt(np.clip(.066**2 - np.maximum(y, 0)**2, 1e-6, 1)) - .016) * (1 - k); return polar(th, base + .008 - .007 * suave(.95, 1, V), y)
     tira('manga', manga, (25, 17), (161, 141), TEL)
-    T.montar('Hombrera_Dragon', igual, distancia_ao=.045, cuerpo=malla_cuerpo(br, -.29, .08), px=u * 1.6); T.pintar(tinta=TINTAS); T.exportar(par('UpperArm', hueso('UpperArm_L')), REF)
+    T.montar('Hombrera_Dragon' + L.SUF, igual, distancia_ao=.045, cuerpo=malla_cuerpo(br, -.29, .08), px=u * 1.6); T.pintar(tinta=TINTAS); T.exportar(par('UpperArm', hueso('UpperArm_L')), REF)
 
 elif CUAL == 'brazal':
     T.unidad = u = .0004; an = cuerpo(N['antebrazo'], liso_=1.2); E_ = .00047; Y0 = -.006; r = lambda th, y: np.maximum(an(th, np.maximum(y, -.275)), .026) + .007 + .008 * suave(-.045, -.004, y) + .003 * suave(-.24, -.27, y)
@@ -131,7 +136,7 @@ elif CUAL == 'brazal':
     AST = r4(520, 1880, 900, 160); asta(AST)
     q0 = lambda c, q, h=0.: T.mapas['p'](np.array([[float(c)]]), np.array([[float(q)]]), np.array([[float(h)]]))[0, 0]
     for i, (q, l) in enumerate(((150, .100), (330, .080), (520, .060))): p = q0(200, q, 30); cuerno(f'espolon{i}', [p + (-.012, 0, -.004), p + (l * .50, 0, l * .16), p + (l * .86, 0, l * .62)], .0165 - .003 * i, AST)      # espolones que apuntan al codo
-    T.montar('Guantelete_Dragon', igual, distancia_ao=.04, cuerpo=malla_cuerpo(an, -.28, .04), px=u * 1.6); T.pintar(tinta=TINTAS); A, B = hueso('Forearm_L'), hueso('hand_L'); T.exportar({**par('Forearm', A), **par('hand', B, '_mano', np.linalg.inv(B) @ A)}, REF)
+    T.montar('Guantelete_Dragon' + L.SUF, igual, distancia_ao=.04, cuerpo=malla_cuerpo(an, -.28, .04), px=u * 1.6); T.pintar(tinta=TINTAS); A, B = hueso('Forearm_L'), hueso('hand_L'); T.exportar({**par('Forearm', A), **par('hand', B, '_mano', np.linalg.inv(B) @ A)}, REF)
 
 elif CUAL == 'cinturon':
     T.unidad = u = .0005; cad, C0 = cuerpo(N['tronco'], liso_=1.5), N['tronco']['centro']; Y0 = 1.297
@@ -144,7 +149,7 @@ elif CUAL == 'cinturon':
     T.mapas['v'] = chapa(0, 280, 1.216, .00046, .00050, .036, .16, .4); cara('v', 'v', M['v'], 1500, canto=9)
     T.mapas['z'] = chapa(180, 260, 1.208, .00047, .00043, .034, .24); cara('z', 'z', M['z'], 1800, canto=10)
     e = .00031; frente = C0[1] + float(r(0, 1.238)[0]); T.mapas['m'] = lambda c, f, h: np.stack([(c - 240) * e, -(frente + .010 + h * e * 1.1 - 1.4 * ((c - 240) * e)**2), 1.230 - (f - 240) * e], -1); cara('m', 'm', M['m'], 5200, canto=34)
-    T.montar('Cinturon_Dragon', igual, distancia_ao=.03, cuerpo=malla_cuerpo(cad, 1.08, 1.35, C0), px=u * 1.8); T.pintar(tinta=TINTAS); al_hueso('Torso')
+    T.montar('Cinturon_Dragon' + L.SUF, igual, distancia_ao=.03, cuerpo=malla_cuerpo(cad, 1.08, 1.35, C0), px=u * 1.8); T.pintar(tinta=TINTAS); al_hueso('Torso')
 
 elif CUAL == 'falda':                              # ------------------------------ tela (la mueve el estudio) y, en cada muslo, la malla y las escarcelas
     T.unidad = u = .0005; B = dict(N['falda']); cad, C0 = cuerpo(B, True, 1.2), B['centro']
@@ -160,13 +165,13 @@ elif CUAL == 'falda':                              # ---------------------------
         def f(c, q, h): y = y0 - q * ey; x = (c - 300) * .00047; th = 90 - np.degrees(x / .165); return polar(th, r(90 + (th - 90) * .9, np.minimum(y, 1.21), sep, .13) + .012 * np.cos(rad(np.clip((th - 90) * 1.6, -90, 90))) + h * u, y, C0)
         return f
     for k, y0, ey, sep in (('k', .995, .00053, .014), ('t', 1.090, .00054, .023), ('p', 1.188, .00055, .031)): T.mapas[k] = placa(y0, ey, sep); cara(k, k, M[k], 2400, canto=11, grupo='_esc')
-    T.nombres['_esc'] = 'Escarcela_Dragon'; T.montar('Falda_Dragon', igual, distancia_ao=.05, cuerpo=malla_cuerpo(cuerpo(B), .10, 1.3, C0, 40), px=u * 1.7); T.pintar(tinta=TINTAS); A, Q = hueso('Torso'), hueso('Thigh_L')
+    T.nombres['_esc'] = 'Escarcela_Dragon' + L.SUF; T.montar('Falda_Dragon' + L.SUF, igual, distancia_ao=.05, cuerpo=malla_cuerpo(cuerpo(B), .10, 1.3, C0, 40), px=u * 1.7); T.pintar(tinta=TINTAS); A, Q = hueso('Torso'), hueso('Thigh_L')
     T.exportar({'Torso': (A, False, '', np.linalg.inv(A)), **par('Thigh', Q, '_esc', np.linalg.inv(Q))}, REF)
 
 elif CUAL == 'muslera':
     T.unidad = u = .0005; mu = cuerpo(N['muslo'], liso_=1.2); E_ = .00074; Y0 = .010; r = lambda th, y: mu(th, np.clip(y, -.54, .02)) + .0070 + .004 * suave(-.40, -.44, y)
     T.colocar('m', 8, 8, 1.84, (0, 0, 1100, 660)); an_ = lambda c: 90 - (c - 550) / 550 * 180.5; T.mapas['m'] = lambda c, f, h: polar(an_(c), r(an_(c), Y0 - f * E_) + h * u, Y0 - f * E_); cara('m', 'm', M['m'], 4400, canto=7)
-    T.montar('Muslera_Dragon', igual, distancia_ao=.04, cuerpo=malla_cuerpo(mu, -.54, .05), px=u * 1.4); T.pintar(tinta=TINTAS); T.exportar(par('Thigh', hueso('Thigh_L')), REF)
+    T.montar('Muslera_Dragon' + L.SUF, igual, distancia_ao=.04, cuerpo=malla_cuerpo(mu, -.54, .05), px=u * 1.4); T.pintar(tinta=TINTAS); T.exportar(par('Thigh', hueso('Thigh_L')), REF)
 
 elif CUAL == 'bota':
     T.unidad = u = .0005; pi = cuerpo(VIEJO['pierna']); E_ = .00053; Y0 = -.070; TOP = 94.0
@@ -197,7 +202,7 @@ elif CUAL == 'bota':
     for p in T.piezas:
         if p.get('grupo') != '_pie':
             for k in ('lo', 'hi'): q = p[k]; p[k] = (q[0] @ A[:3, :3].T + A[:3, 3], q[1], q[2])
-    a, b = malla_cuerpo(pi, -.52, .1); T.montar('Bota_Dragon', igual, distancia_ao=.04, cuerpo=(a @ A[:3, :3].T + A[:3, 3], b), px=u * 1.7); T.pintar(tinta=TINTAS)
+    a, b = malla_cuerpo(pi, -.52, .1); T.montar('Bota_Dragon' + L.SUF, igual, distancia_ao=.04, cuerpo=(a @ A[:3, :3].T + A[:3, 3], b), px=u * 1.7); T.pintar(tinta=TINTAS)
     T.exportar({**par('Shin', A, '', np.linalg.inv(A)), **par('Ankle', K, '_pie', np.linalg.inv(K))}, REFV)
 
 elif CUAL == 'corona':
@@ -212,7 +217,7 @@ elif CUAL == 'corona':
         p = polar(np.array([[s * 64.]]), r(np.array([[s * 64.]]), 1.945), 1.945, C0)[0, 0]; Q = [p + (-s * .012, .006, -.002), p + (s * .022, .006, .010), p + (s * .046, .040, .036), p + (s * .052, .092, .082), p + (s * .036, .124, .146), p + (s * .010, .122, .200)]
         cuerno(f'cuerno{i}', Q, .0200, AST); a, b = np.array(Q[0]), np.array(Q[1]); tira(f'aro{i}', cordon([a + (b - a) * k for k in np.linspace(.42, 1.05, 6)], [.0208, .0240, .0226, .0236, .0226, .0204]), (6, 14), (31, 49), MET)
         p = polar(np.array([[s * 86.]]), r(np.array([[s * 86.]]), 1.940), 1.940, C0)[0, 0]; cuerno(f'pua{i}', [p + (-s * .010, 0, 0), p + (s * .016, .012, .004), p + (s * .026, .040, .018)], .0105, AST)
-    T.montar('Corona_Dragon', igual, distancia_ao=.025, cuerpo=malla_cuerpo(cab, 1.89, 2.02, C0), px=u * 1.6); T.pintar(tinta=TINTAS); A = hueso('Head'); T.exportar({'Head': (A, False, '', np.linalg.inv(A))})
+    T.montar('Corona_Dragon' + L.SUF, igual, distancia_ao=.025, cuerpo=malla_cuerpo(cab, 1.89, 2.02, C0), px=u * 1.6); T.pintar(tinta=TINTAS); A = hueso('Head'); T.exportar({'Head': (A, False, '', np.linalg.inv(A))})
 
 elif CUAL == 'espada':                             # ------------------------------ ejes del mango: z hacia la punta, 0 en la mano de arriba
     P = .00105; zh = lambda v: (v - 902) * P; T.unidad = u = .0005; e = P / 1.9; k = P / 3.8; A_, B_ = .064, -.172
@@ -229,4 +234,4 @@ elif CUAL == 'espada':                             # ---------------------------
     T.anadir_tira('mango', cordon([(0, 0, z) for z in zz], gr), (15, 15), (201, 65), CUE)
     for i, z in enumerate((A_ - .002, -.054, B_ + .004)): T.anadir_tira(f'virola{i}', cordon([(0, 0, z + d) for d in np.linspace(-.008, .008, 7)], [.012, .0195, .0205, .0185, .0205, .0195, .012]), (7, 17), (41, 65), MET)
     A = N['agarre']['espada']; mano, loc = C4 @ np.array(A['mano']) @ C4.T, C4 @ np.array(A['local']) @ C4.T; T.padres['Mano_Espada'] = ('hand_R', mano)
-    T.montar('Espada_Dragon', igual, distancia_ao=.03, px=u); T.pintar(tinta=TINTAS); T.exportar({'Mano_Espada': (loc, False)})
+    T.montar('Espada_Dragon' + L.SUF, igual, distancia_ao=.03, px=u); T.pintar(tinta=TINTAS); T.exportar({'Mano_Espada': (loc, False)})

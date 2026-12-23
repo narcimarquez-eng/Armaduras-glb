@@ -16,8 +16,11 @@ from scipy.interpolate import PchipInterpolator as Pch
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from enrollar import C4, N, REF, REFV, VIEJO, cordon, cuerpo, espejo, hueso, malla_cuerpo, par, polar, rad, reposo
+from formas import tela_capucha
 from hoja_placas import Taller, suave
-from laminas_asesino import GRANATE, SOMBRA, TODAS, Sombra
+from temas import elegir, herramientas
+
+L = elegir('laminas_asesino'); GRANATE, SOMBRA, TODAS, Sombra = L.GRANATE, L.SOMBRA, L.TODAS, L.Sombra
 
 CUAL = [a for a in sys.argv[1:] if a in TODAS][0]
 SALIDA = os.path.abspath([a for a in sys.argv[1:] if a.endswith('.glb')][0])
@@ -34,6 +37,7 @@ T.ORO_R = [(0, '#0b0c10'), (.3, '#24262d'), (.58, '#555962'), (.8, '#8b9099'), (
 T.ACERO_R = [(0, '#050609'), (.35, '#0f1116'), (.62, '#1e2128'), (.84, '#3a3f49'), (1, '#6f7580')]
 T.CUERO_R = [(0, '#040406'), (.35, '#0c0b0f'), (.65, '#1b191f'), (.88, '#343139'), (1, '#625d67')]
 T.GEMA_R = [(0, '#1e0104'), (.5, '#6a0610'), (.85, '#b8101f'), (1, '#f04a42')]
+L.rampas(T)
 r4 = lambda *q: tuple(int(v * T.ESC) for v in q)
 igual = lambda q: q
 TINTAS = (.02, .30)
@@ -74,7 +78,9 @@ def trozos(m, n):
 def al_hueso(n): A = hueso(n); T.exportar({n: (A, False, '', np.linalg.inv(A))}, REF if n == 'Torso' else None)
 
 
-if CUAL == 'jubon':                                # ------------------------------ jubón ceñido y bufanda enrollada
+if CUAL in L.FORMAS: L.FORMAS[CUAL](herramientas(globals()))     # piezas con forma propia del tema
+
+elif CUAL == 'jubon':                                # ------------------------------ jubón ceñido y bufanda enrollada
     T.unidad = u = .0005; tr, C0 = cuerpo(N['tronco'], liso_=1.4), N['tronco']['centro']; Y0 = 1.712
     r = lambda th, y: np.minimum(tr(th, np.minimum(y, 1.70)), .186) + .007 + .004 * suave(1.30, 1.22, y); ang = lambda c: (c - 480) / 4.9
     T.colocar('f', 8, 8, 1.03, (6, 0, 954, 1010)); T.colocar('b', 1010, 8, 1.03, (6, 0, 954, 1010)); T.colocar('m', 8, 1100, 1.80, (0, 0, 1100, 420)); TEL = r4(8, 1880, 900, 150); cuero(TEL, .6)
@@ -89,7 +95,7 @@ if CUAL == 'jubon':                                # ---------------------------
         return polar(th, P[..., 0] + n[..., 0] * k, P[..., 1] + n[..., 1] * k + .006 * np.sin(rad(th * 2 + 40)), (0, .004))
     T.mapas['m'] = bufanda; cara('m', 'm', M['m'], 5200, canto=4)
     T.anadir_tira('forro', lambda U, V: polar(360 * U, r(360 * U, 1.70 - .20 * V) - .008, 1.70 - .20 * V, C0), (41, 6), (161, 31), TEL)
-    T.montar('Jubon_Asesino', igual, distancia_ao=.05, cuerpo=malla_cuerpo(tr, 1.08, 1.74, C0), px=u); T.pintar(tinta=TINTAS); al_hueso('Torso')
+    T.montar('Jubon_Asesino' + L.SUF, igual, distancia_ao=.05, cuerpo=malla_cuerpo(tr, 1.08, 1.74, C0), px=u); T.pintar(tinta=TINTAS); al_hueso('Torso')
 
 elif CUAL == 'hombrera':                           # ------------------------------ izquierda: tres láminas de acero con cuchillas; derecha («_d»): tres solapas de cuero
     T.unidad = u = .0004; br = cuerpo(N['brazo'], liso_=1.2)
@@ -108,7 +114,7 @@ elif CUAL == 'hombrera':                           # ---------------------------
     TEL = r4(1030, 1536, 980, 480); acolchado(TEL, 8, 6)
     def manga(U, V): th, y = 360 * U, .040 - .330 * V; k = suave(-.030, -.105, y); base = np.maximum(br(th, y), .040) * k + (np.sqrt(np.clip(.050**2 - np.maximum(y, 0)**2, 1e-6, 1)) - .011) * (1 - k); return polar(th, base + .009 + .0016 * np.sin(V * 46 + 2.4 * np.sin(rad(th))) * np.sin(np.pi * np.clip(V * 1.1, 0, 1)) - .010 * suave(.95, 1, V), y)
     for g in ('', '_d'): T.anadir_tira('manga' + g, manga, (25, 17), (161, 141), TEL); T.piezas[-1]['grupo'] = g
-    T.montar('Hombrera_Asesino', igual, distancia_ao=.045, cuerpo=malla_cuerpo(br, -.29, .08), px=u); T.pintar(tinta=TINTAS); A = hueso('UpperArm_L'); T.exportar({'UpperArm_L': (A, False, '', None), 'UpperArm_R': (espejo(A), True, '_d', None)}, REF)
+    T.montar('Hombrera_Asesino' + L.SUF, igual, distancia_ao=.045, cuerpo=malla_cuerpo(br, -.29, .08), px=u); T.pintar(tinta=TINTAS); A = hueso('UpperArm_L'); T.exportar({'UpperArm_L': (A, False, '', None), 'UpperArm_R': (espejo(A), True, '_d', None)}, REF)
 
 elif CUAL == 'brazal':                             # ------------------------------ brazal de tres correas, cuchillas y placa de la mano
     T.unidad = u = .0004; an = cuerpo(N['antebrazo'], liso_=1.2); E_ = .00037; Y0 = -.004
@@ -119,13 +125,13 @@ elif CUAL == 'brazal':                             # ---------------------------
     for i, (m, y) in enumerate(((k1, -.205), (k2, -.140), (k3, -.080))): f0 = np.nonzero(m[:, 40:70].any(1))[0].mean(); aleta(f'k{i}', 'k', m, 44, f0, (float(r(90, y)[0]) + .001, .0, y), (.95, .10, .34), (-.34, 0, .95), .00027, 560)
     def mano(c, f, h): x = (c - 330) * .00030; y = -.281 - f * .00036; return np.stack([.030 + .006 * suave(-.30, -.345, y) + h * u - 9.0 * x * x, x + .004, y], -1)
     T.mapas['n'] = mano; cara('n', 'n', M['n'], 1100, canto=8, grupo='_mano')
-    T.montar('Guantelete_Asesino', igual, distancia_ao=.04, cuerpo=malla_cuerpo(an, -.28, .04), px=u); T.pintar(tinta=TINTAS); A, B = hueso('Forearm_L'), hueso('hand_L'); T.exportar({**par('Forearm', A), **par('hand', B, '_mano', np.linalg.inv(B) @ A)}, REF)
+    T.montar('Guantelete_Asesino' + L.SUF, igual, distancia_ao=.04, cuerpo=malla_cuerpo(an, -.28, .04), px=u); T.pintar(tinta=TINTAS); A, B = hueso('Forearm_L'), hueso('hand_L'); T.exportar({**par('Forearm', A), **par('hand', B, '_mano', np.linalg.inv(B) @ A)}, REF)
 
 elif CUAL == 'cinturon':
     T.unidad = u = .0005; cad, C0 = cuerpo(N['tronco'], liso_=1.5), N['tronco']['centro']; Y0 = 1.300; r = lambda th, y: np.maximum(cad(th, np.clip(y, 1.19, 1.30)), cad(th, np.clip(y, 1.13, 1.30))) + .024 + .10 * np.maximum(1.215 - y, 0)
     for i, v in enumerate('fb'): T.colocar(v, 8, 8 + 560 * i, 1.58, (0, 50, 1280, 396)); T.mapas[v] = lambda c, f, h, g=180 * i: polar(g + (c - 640) / 640 * 90.4, r(g + (c - 640) / 640 * 90.4, Y0 - f * u) + h * u, Y0 - f * u, C0); cara(v, v, M[v], 3600, canto=8)
     T.colocar('m', 8, 1140, 2.1, (10, 10, 410, 410)); e = .00032; frente = C0[1] + float(r(0, 1.238)[0]); T.mapas['m'] = lambda c, f, h: np.stack([(c - 210) * e, -(frente + .012 + h * e * 1.1 - 2.2 * ((c - 210) * e)**2), 1.236 - (f - 190) * e], -1); cara('m', 'm', M['m'], 3000, canto=26)
-    T.montar('Cinturon_Asesino', igual, distancia_ao=.03, cuerpo=malla_cuerpo(cad, 1.08, 1.35, C0), px=u); T.pintar(tinta=TINTAS); al_hueso('Torso')
+    T.montar('Cinturon_Asesino' + L.SUF, igual, distancia_ao=.03, cuerpo=malla_cuerpo(cad, 1.08, 1.35, C0), px=u); T.pintar(tinta=TINTAS); al_hueso('Torso')
 
 elif CUAL == 'faldon':                             # ------------------------------ solapas en la cadera, cola partida y paño delantero (tela en el estudio)
     T.unidad = u = .0006; B = dict(N['falda']); cad, C0 = cuerpo(B, True, 1.2), B['centro']; Y0 = 1.236; es, ed = .00086, .00084; g = 1150 / 180
@@ -135,12 +141,12 @@ elif CUAL == 'faldon':                             # ---------------------------
     for s in (False, True): cara(f'faldon{s}', 's', M['s'], 3400, canto=4, espejo=s)
     def pano(c, f, h): y = Y0 - f * ed; th = np.degrees((c - 260) * ed / (np.maximum(cad(0, np.maximum(y, .82)), .1) + .02 + .115 * np.clip(Y0 - y - .055, 0, 2)**1.12)); return polar(th, r(th, y, .006) - .006 * suave(.2, .7, Y0 - y) + h * u, y, C0)
     T.mapas['d'] = pano; cara('d', 'd', M['d'], 2200, canto=4)
-    T.montar('Falda_Asesino', igual, distancia_ao=.06, cuerpo=malla_cuerpo(cuerpo(B), .10, 1.3, C0, 40), px=u); T.pintar(tinta=TINTAS); al_hueso('Torso')
+    T.montar('Falda_Asesino' + L.SUF, igual, distancia_ao=.06, cuerpo=malla_cuerpo(cuerpo(B), .10, 1.3, C0, 40), px=u); T.pintar(tinta=TINTAS); al_hueso('Torso')
 
 elif CUAL == 'muslera':
     T.unidad = u = .0005; mu = cuerpo(N['muslo'], liso_=1.2); E_ = .00056; Y0 = .020; r = lambda th, y: mu(th, np.clip(y, -.54, .02)) + .0065 + .004 * suave(-.40, -.44, y)
     T.colocar('m', 8, 8, 1.84, (0, 0, 1100, 850)); an_ = lambda c: 90 + (c - 550) / 550 * 180.5; T.mapas['m'] = lambda c, f, h: polar(an_(c), r(an_(c), Y0 - f * E_) + h * u, Y0 - f * E_); cara('m', 'm', M['m'], 6500, canto=6)
-    T.montar('Muslera_Asesino', igual, distancia_ao=.04, cuerpo=malla_cuerpo(mu, -.54, .05), px=u); T.pintar(tinta=TINTAS); T.exportar(par('Thigh', hueso('Thigh_L')), REF)
+    T.montar('Muslera_Asesino' + L.SUF, igual, distancia_ao=.04, cuerpo=malla_cuerpo(mu, -.54, .05), px=u); T.pintar(tinta=TINTAS); T.exportar(par('Thigh', hueso('Thigh_L')), REF)
 
 elif CUAL == 'bota':                               # ------------------------------ caña con espinillera de escamas, rodillera y pie
     T.unidad = u = .0005; pi = cuerpo(VIEJO['pierna']); E_ = .00049; Y0 = -.076; TOP = 94.0
@@ -169,28 +175,21 @@ elif CUAL == 'bota':                               # ---------------------------
     for p in T.piezas:
         if p.get('grupo') != '_pie':
             for k in ('lo', 'hi'): q = p[k]; p[k] = (q[0] @ A[:3, :3].T + A[:3, 3], q[1], q[2])
-    a, b = malla_cuerpo(pi, -.52, .1); T.montar('Bota_Asesino', igual, distancia_ao=.04, cuerpo=(a @ A[:3, :3].T + A[:3, 3], b), px=u); T.pintar(tinta=TINTAS)
+    a, b = malla_cuerpo(pi, -.52, .1); T.montar('Bota_Asesino' + L.SUF, igual, distancia_ao=.04, cuerpo=(a @ A[:3, :3].T + A[:3, 3], b), px=u); T.pintar(tinta=TINTAS)
     T.exportar({**par('Shin', A, '', np.linalg.inv(A)), **par('Ankle', K, '_pie', np.linalg.inv(K))}, REFV)
 
 elif CUAL == 'capucha':                            # ------------------------------ arco sobre la cabeza que se cierra por la nuca, y máscara
     T.unidad = u = .0005; T.colocar('k', 8, 8, 1.84, (0, 0, 1100, 510)); T.colocar('m', 8, 980, 2.05, (60, 40, 1040, 480)); TEL = r4(8, 1900, 900, 130); tela(TEL, SOMBRA * .7)
-    YC = 1.895; tt = np.linspace(-.6, 1, 600)                                 # recorrido de la tela: recto sobre la cara y un cuarto de óvalo hasta la nuca
-    def punto(a, f):
-        a, f = np.broadcast_arrays(np.clip(a, -1.02, 1.02), f); s = np.sign(a); q = np.abs(a); arco = .56; ph = np.clip(q / arco, 0, 1) * np.pi / 2; baja = np.clip((q - arco) / (1 - arco), 0, 1.05); t = np.clip(f / 500., 0, 1); ti = .30      # hasta ti, recto
-        de = np.clip(1 - t / ti, 0, 1); R = .119 - .026 * suave(.35, 1, baja) - .034 * de**1.3 * (1 - .4 * baja); alto = .130 + .010 * np.cos(ph)**6 - .044 * de**1.4; ps = np.clip((t - ti) / (1 - ti), 0, 1) * np.pi / 2
-        k = np.cos(ps)**.80; x = s * R * np.sin(ph) * k ; y = YC + alto * np.cos(ph) * k - .160 * baja; vue = np.cos(ph)
-        z = .058 + de * (.086 * vue**.8 + .050 - .066 * baja) - (.158 - .030 * baja) * np.sin(ps) - .030 * vue**3 * np.sin(2 * ps)**2; y = y + .022 * vue**3 * np.sin(2 * ps)**2 + .010 * de * vue**8; return x, -z, y
-    def capucha(c, f, h):
-        a = (c - 550) / 526; P = np.stack(punto(a, f), -1); da = np.stack(punto(a + .01, f), -1) - np.stack(punto(a - .01, f), -1); df = np.stack(punto(a, np.minimum(f + 4, 494)), -1) - np.stack(punto(a, np.clip(f - 4, 0, 486)), -1); n = np.cross(da, df); n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-9); w = np.where((n * (P - [0, .02, YC - .03])).sum(-1, keepdims=True) < 0, -1, 1); return P + n * w * (h * u * suave(500, 455, f))[..., None]
+    capucha = tela_capucha(u)
     T.mapas['k'] = capucha; cara('k', 'k', M['k'], 5200, canto=6)
     dentro_uv = lambda c, f: ((TEL[0] + 4 + c / 1100 * (TEL[2] - 8)) / T.TAM, 1 - (TEL[1] + 4 + f / 520 * (TEL[3] - 8)) / T.TAM); cara('dentro', 'k', ndi.binary_erosion(M['k'], iterations=3), 1500, h=H['k'] * 0 - 20, uv=dentro_uv, voltear=True)
     B = N['craneo']; cr = cuerpo(dict(y=B['y'], r=np.maximum(np.array(B['r']), 0).tolist()), True, 1.4); e = .00027
     def mascara(c, f, h): th = (c - 550) / 470 * 102; y = 1.880 - f * e - .004 * (1 - np.cos(rad(th))); return polar(th, np.maximum(cr(th, y), .066) + .006 - .034 * suave(1.800, 1.752, y) + h * .00042, y)
     T.mapas['m'] = mascara; cara('m', 'm', M['m'], 3000, canto=7)
-    T.montar('Capucha_Asesino', igual, distancia_ao=.07, cuerpo=malla_cuerpo(cuerpo(B), 1.69, 1.99), px=u * 2.2); T.pintar(tinta=TINTAS); al_hueso('Head')      # px: los pliegues son más hondos que el margen normal del horneado
+    T.montar('Capucha_Asesino' + L.SUF, igual, distancia_ao=.07, cuerpo=malla_cuerpo(cuerpo(B), 1.69, 1.99), px=u * 2.2); T.pintar(tinta=TINTAS); al_hueso('Head')      # px: los pliegues son más hondos que el margen normal del horneado
 
 elif CUAL == 'daga':                               # ------------------------------ ejes del mango: y hacia la punta. --izquierda: la gemela de la otra mano
-    T.unidad = u = e = .00050; T.colocar('c', 8, 8, 1.84, (60, 50, 540, 1080)); T.mapas['c'] = lambda c, f, h: np.stack([(c - 300) * e, -(.0008 + h * e * .55), .072 + (906 - f) * e], -1); cara('c', 'c', M['c'], 5200, canto=12); T.piezas[-1]['doble'] = 1
+    T.unidad = u = .00050; e = getattr(L, 'HOJA', u); T.colocar('c', 8, 8, 1.84, (60, 50, 540, 1080)); T.mapas['c'] = lambda c, f, h: np.stack([(c - 300) * e, -(.0008 + h * e * .55), .072 + (906 - f) * e], -1); cara('c', 'c', M['c'], 5200, canto=12); T.piezas[-1]['doble'] = 1
     EMP, MET, GEM = r4(1000, 8, 700, 500), r4(1000, 540, 700, 300), r4(1000, 860, 300, 300); metal(MET); x, y, w, hh = GEM; T.pegar(x, y, np.ones((hh, w, 3)) * [.7, .1, .1], gema=np.ones((hh, w)))
     def trenza(d, m):
         d.pano(m, GRANATE, 0, 1, 0); b = np.maximum(np.abs(((d.C / d.AN * 5 + d.F / d.AL * 1.5) % 1) - .5), np.abs(((d.C / d.AN * 5 - d.F / d.AL * 1.5) % 1) - .5)) * 2; d.h += 5 * (1 - b**3); d.col *= (.35 + .85 * (1 - b**4))[..., None]
@@ -199,4 +198,4 @@ elif CUAL == 'daga':                               # ---------------------------
     T.anadir_tira('pomo', cordon([(0, 0, z) for z in (-.074, -.080, -.090, -.100, -.110, -.122, -.140)], [.010, .017, .021, .021, .016, .007, .0004]), (7, 13), (61, 49), MET)
     for s in (1, -1): T.anadir_tira(f'ojo{s}', lambda U, V, s=s: np.stack([.009 * np.sin(np.pi * U) * np.cos(2 * np.pi * V), -s * (.016 + .009 * np.cos(np.pi * U / 2)), -.093 + .013 * np.sin(np.pi * U / 2) * np.sin(2 * np.pi * V)], -1), (5, 9), (21, 33), GEM)
     IZQ = '--izquierda' in sys.argv; A = N['agarre']['espada']; mano, loc = C4 @ np.array(A['mano']) @ C4.T, C4 @ np.array(A['local']) @ C4.T; n = 'Mano_Escudo' if IZQ else 'Mano_Espada'; T.padres[n] = ('hand_L', espejo(mano)) if IZQ else ('hand_R', mano)
-    T.montar('Daga_Asesino' + ('_I' if IZQ else ''), igual, distancia_ao=.03, px=u); T.pintar(tinta=TINTAS); T.exportar({n: (espejo(loc), True) if IZQ else (loc, False)})
+    T.montar('Daga_Asesino' + L.SUF + ('_I' if IZQ else ''), igual, distancia_ao=.03, px=u); T.pintar(tinta=TINTAS); T.exportar({n: (espejo(loc), True) if IZQ else (loc, False)})

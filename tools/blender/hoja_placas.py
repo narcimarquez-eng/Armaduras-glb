@@ -267,12 +267,14 @@ class Taller:
         s.anadir(nombre, lambda p: s.tira(f, *(lo if p == s.PASO_LO else hi), R), 0)
 
     # ------------------------------------------------------------------ Blender: mallas y horneado
+    antes = staticmethod(lambda: None)             # lo último que se añade antes de montar (cristales, plumas... de cada tema)
+
     def montar(s, nombre, deformar, muestras=(16, 40), distancia_ao=0.07, cuerpo=None, px=0.00055, espejo=False):
         """espejo: `deformar` cambia de mano (hay que dar la vuelta a las caras)."""
         if espejo:
             for p in s.piezas:
                 for k in ('lo', 'hi'): p[k] = (p[k][0], p[k][1][:, ::-1], p[k][2])
-        s.deformar = deformar; s.nombre = nombre
+        s.deformar = deformar; s.nombre = nombre; s.antes()
         bpy.ops.wm.read_factory_settings(use_empty=True); esc = bpy.context.scene; esc.render.engine = 'CYCLES'; esc.cycles.device = 'CPU'
         s.mat = bpy.data.materials.new(nombre); s.mat.use_nodes = True; nt = s.mat.node_tree; nodo = nt.nodes.new('ShaderNodeTexImage'); otro = bpy.data.materials.new('detalle')
         for p in s.piezas:

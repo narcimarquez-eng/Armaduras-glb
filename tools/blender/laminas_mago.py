@@ -11,6 +11,9 @@ from hoja_placas import suave
 VIOLETA, NOCHE, MARFIL, LILA = (np.array(c) for c in ((.088, .030, .180), (.036, .022, .085), (.62, .53, .41), (.42, .22, .62)))
 
 
+LARGO, BAJO = 1.0, None                            # falda: qué parte del largo cubre y, si se da, el perfil de su orilla (un tema puede cambiarlos)
+
+
 class Lienzo(Dibujo):
     """Dibujo con telas: fondo de color, damasco, pliegues y cenefas."""
 
@@ -18,10 +21,14 @@ class Lienzo(Dibujo):
         g = np.random.default_rng(9).random((s.AL, s.AN)); hilo = .94 + .06 * np.sin(s.C * 2.1) * np.sin(s.F * 2.1) + .06 * (g - .5); c = np.asarray(col) * hilo[..., None]; h = 0
         if damasco:
             p = float(damasco); v = s.F / (p * 1.5); fila = np.round(v); u = s.C / p + .5 * (fila % 2); du, dv = (u - np.round(u)) * 2, (v - fila) * 2; r, a = np.hypot(du, dv), np.arctan2(du, -dv)
-            flor = suave(.05, -.02, r - (.46 + .20 * np.cos(4 * a) + .10 * np.cos(8 * a))) * suave(.10, .16, r); red = suave(.10, .05, np.abs(np.abs(du) + np.abs(dv) - 1.0)); k = np.clip(flor + red, 0, 1); c = c * (1 + (contra - 1) * k)[..., None]; h = 1.1 * k
+            k = np.clip(s.trama(du, dv, r, a), 0, 1); c = c * (1 + (contra - 1) * k)[..., None]; h = 1.1 * k
         s.placa(m, nivel, bisel, caida, 'tela', c); b = m > .5
         if pliegue: s.h += np.where(b, pliegue * np.sin(s.C / s.AN * 2 * np.pi * 7 + 1.5 * np.sin(s.F / 160)), 0)
         s.h += np.where(b, h, 0)
+
+    def trama(s, du, dv, r, a):
+        """Dibujo del damasco dentro de su casilla (du, dv de -1 a 1; r, a en polares)."""
+        return suave(.05, -.02, r - (.46 + .20 * np.cos(4 * a) + .10 * np.cos(8 * a))) * suave(.10, .16, r) + suave(.10, .05, np.abs(np.abs(du) + np.abs(dv) - 1.0))
 
     def cenefa(s, m, w=12, banda=34, alto=6, fondo=NOCHE, donde=None, paso=46):
         """Ribete de oro y, por dentro, una banda oscura con puntadas en rombo y su filete."""
@@ -151,11 +158,11 @@ def faja():
 def falda():
     """Sobrefalda (media, de 0 a 180°), delantal de seda y picos de cadera. 0,9 mm por fila."""
     V, M = {}, {}; D = Lienzo(1200, 1240, 73); g = 1150 / 180.0; th = lambda t: t * g
-    borde = [(th(np.interp(q, [0, .25, 1], [16, 27, 40])), q * 1150) for q in np.linspace(0, 1, 30)]; P = D.poli([(1400, 0)] + borde + bez(borde[-1], (th(70), 1150), (th(130), 1190), (th(180), 1222), 30) + [(1400, 1222)]); D.pano(P, VIOLETA, damasco=92)
-    D.cenefa(P, 16, 62, 8, NOCHE, 1.0 * (D.F > 14), 74); X = np.interp(np.arange(0, 1150, 1), [q[1] for q in borde], [q[0] for q in borde]); I = 1.0 * (dentro(P) > 84)
-    for i, y in enumerate(range(180, 1080, 150)): Q = D.voluta(X[y] + 104, y + 60, -60, 300, (1 if i % 2 else -1) * 330, 7, 5, donde=I); D.hojas(Q, .3, 1, 36, 5, I)
-    for i in range(5): x = th(58) + i * (th(166) - th(58)) / 5; y = 1090 + 8 * i; Q = D.voluta(x, y, -30, 330, (-1 if i % 2 else 1) * 330, 8, 5, donde=I); D.hojas(Q, .3, -1, 40, 6, I); D.hojas(Q, .45, 1, 34, 5, I)
-    D.runas([(th(52), 846), (th(176), 890)], 46, w=3.2, donde=I); x = th(180); D.media_luna(x, 640, 118, I); D.volutas(x, 850, 34, -40, 380, -330, 10, I, ((.25, 1, 50), (.45, -1, 40))); D.trazo([(x, 220), (x, 420)], [2, 6], 5, I); D.trazo([(x, 800), (x, 1040)], [6, 2], 5, I); D.joya(x, 1000, 22, 40, 10)
+    borde = [(th(np.interp(q, [0, .25, 1], [16, 27, 40])), q * 1150) for q in np.linspace(0, LARGO, 30)]; P = D.poli([(1400, 0)] + borde + ([(th(t), BAJO(t) * LARGO) for t in np.linspace(42, 182, 400)] if BAJO else bez(borde[-1], (th(70), 1150), (th(130), 1190), (th(180), 1222), 30)) + [(1400, 1222 * LARGO)]); D.pano(P, VIOLETA, damasco=92)
+    D.cenefa(P, 16, 62, 8, NOCHE, 1.0 * (D.F > 14), 74); X = np.interp(np.arange(0, int(1150 * LARGO), 1), [q[1] for q in borde], [q[0] for q in borde]); I = 1.0 * (dentro(P) > 84)
+    for i, y in enumerate(range(180, int(1080 * LARGO), 150)): Q = D.voluta(X[y] + 104, y + 60, -60, 300, (1 if i % 2 else -1) * 330, 7, 5, donde=I); D.hojas(Q, .3, 1, 36, 5, I)
+    for i in range(5): x = th(58) + i * (th(166) - th(58)) / 5; y = (1090 + 8 * i) * LARGO; Q = D.voluta(x, y, -30, 330, (-1 if i % 2 else 1) * 330, 8, 5, donde=I); D.hojas(Q, .3, -1, 40, 6, I); D.hojas(Q, .45, 1, 34, 5, I)
+    D.runas([(th(52), 846 * LARGO), (th(176), 890 * LARGO)], 46, w=3.2, donde=I); x = th(180); D.media_luna(x, 640, 118, I); D.volutas(x, 850, 34, -40, 380, -330, 10, I, ((.25, 1, 50), (.45, -1, 40))); D.trazo([(x, 220), (x, 420)], [2, 6], 5, I); D.trazo([(x, 800), (x, 1040)], [6, 2], 5, I); D.joya(x, 1000, 22, 40, 10)
     V['s'], M['s'] = D, (P > .5) & (D.C < th(180.3))
     H = Lienzo(1200, 1240, 74); cx = 260; K = H.poli(espejar([(0, 0), (150, 0)] + bez((150, 0), (160, 400), (190, 700), (214, 930)) + [(214, 930), (120, 1010), (0, 1130)], cx)); H.pano(K, MARFIL, damasco=80, contra=.74); H.cenefa(K, 15, 40, 8, VIOLETA, 1.0 * (H.F > 10), 58); I = 1.0 * (dentro(K) > 58)
     H.media_luna(cx, 260, 92, I); H.volutas(cx, 430, 24, -50, 250, -330, 8, I, ((.25, 1, 40), (.45, -1, 32))); H.volutas(cx, 450, 22, 50, 250, 330, 8, I, ((.3, -1, 38),)); H.trazo([(cx, 400), (cx, 600), (cx, 720)], [5, 4, 1.5], 5, I)
