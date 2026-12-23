@@ -9039,6 +9039,7 @@
     }
     function updateClothSimulation(delta) {
       if (!exportBusy) asentarHombreras();
+      mideMuslos(exportBusy || STATE.currentAnim === 'none');
       if (!CLOTH_SIM_ENTRIES.length) return;
       if (exportBusy || STATE.currentAnim === 'none') {
         restoreAllClothRestPose();
@@ -29530,6 +29531,31 @@
         sh.fragmentShader = 'uniform float fundeBrazo;\nvarying float vBorde;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n if (fundeBrazo > .5) { diffuseColor.a *= vBorde; if (vBorde < .02) discard; }'); };
       mat.customProgramCacheKey = () => c() + 'funde'; return mat;
     }
+    // El bajo de chaquetas y camisetas se apoya en el muslo cuando la pierna sube, en vez de dejarse atravesar
+    const MUSLOS = { on: { value: 0 }, atras: { value: new THREE.Vector2() }, tronco: { value: new THREE.Vector3() }, a: { value: [new THREE.Vector4(), new THREE.Vector4()] }, d: { value: [new THREE.Vector4(), new THREE.Vector4()] }, dcha: { value: new THREE.Vector3(1, 0, 0) }, fr: { value: new THREE.Vector3(0, 0, 1) } }, _mu = [new THREE.Vector3(), new THREE.Vector3()];
+    function mideMuslos(quieto) {
+      const T = bonesMap.Torso, C = slotArmorMeshes.cuisses || []; MUSLOS.on.value = 0; if (quieto || !T || !pantalonHoy() || (slotArmorMeshes.tassets || []).some(m => m.isMesh && m.visible)) return;
+      T.updateWorldMatrix(true, false); MUSLOS.tronco.value.setFromMatrixPosition(T.matrixWorld); MUSLOS.dcha.value.set(1, 0, 0).transformDirection(T.matrixWorld); MUSLOS.fr.value.set(0, 0, 1).transformDirection(T.matrixWorld);
+      for (const [i, l] of ['L', 'R'].entries()) {
+        const A = bonesMap['Thigh_' + l], B = bonesMap['Shin_' + l], m = C.find(o => o.isMesh && o.parent === A); if (!A || !B || !m) return; B.updateWorldMatrix(true, false); const g = m.geometry; if (!g.boundingBox) g.computeBoundingBox();
+        const a = _mu[0].setFromMatrixPosition(A.matrixWorld), b = _mu[1].setFromMatrixPosition(B.matrixWorld).sub(a), L = b.length(), k = L / (A.position && B.position.length() || L); MUSLOS.a.value[i].set(a.x, a.y, a.z, g.boundingBox.max.z * m.scale.z * k); MUSLOS.atras.value.setComponent(i, -g.boundingBox.min.z * m.scale.z * k); b.divideScalar(L); MUSLOS.d.value[i].set(b.x, b.y, b.z, L);
+      }
+      MUSLOS.on.value = 1;
+    }
+    function sobreMuslo(mat) {
+      if (!mat || mat.userData.sobreMuslo) return mat; mat.userData.sobreMuslo = true; const f = mat.onBeforeCompile, c = mat.customProgramCacheKey, cl = mat.clone;
+      mat.clone = function () { const m = cl.call(this); m.userData.sobreMuslo = false; return sobreMuslo(m); };
+      mat.onBeforeCompile = sh => { f.call(mat, sh); Object.assign(sh.uniforms, { mOn: MUSLOS.on, mA: MUSLOS.a, mD: MUSLOS.d, mB: MUSLOS.atras, mT: MUSLOS.tronco, mX: MUSLOS.dcha, mZ: MUSLOS.fr });
+        sh.vertexShader = 'uniform float mOn; uniform vec4 mA[2]; uniform vec4 mD[2]; uniform vec2 mB; uniform vec3 mT; uniform vec3 mX; uniform vec3 mZ;\n' + sh.vertexShader.replace('#include <project_vertex>', `
+          if (mOn > .5) { vec3 p0 = (modelMatrix * vec4(transformed, 1.)).xyz, pw = p0; float del = dot(p0 - mT, mZ), s = del > 0. ? 1. : -1., borde = del > 0. ? smoothstep(.0, .045, del) : smoothstep(.0, .10, -del);
+            for (int i = 0; i < 2; i++) { vec3 d = mD[i].xyz, n = normalize(cross(d, mX)), q = pw - mA[i].xyz; float R = s > 0. ? mA[i].w + .022 : (i == 0 ? mB.x : mB.y) - .004, t = dot(q, d), lat = dot(q, mX) / (mA[i].w * (s > 0. ? 1.6 : 2.0)), lr = dot(q, mX) / R, dobla = smoothstep(.05, .28, length(cross(d, cross(mX, mZ)))), H = R * max(1. - smoothstep(.25, 1., abs(lat)), sqrt(max(0., 1. - lr * lr))) * smoothstep(s > 0. ? -.17 : -.09, s > 0. ? -.06 : .12, t), falta = max(0., H - s * dot(q, n)) * .84 * step(.001, H) * borde;
+              falta *= smoothstep(.0, .05, H) * dobla; pw += n * s * falta + d * falta * (s > 0. ? .28 : .0);
+              vec3 fuera = i == 0 ? mX : -mX; q = pw - mA[i].xyz; float o = dot(q, fuera), hh = dot(q, n), Rl = mA[i].w * .95, sale = sqrt(max(0., Rl * Rl - hh * hh)) - o;
+              pw += fuera * max(0., sale) * .85 * dobla * smoothstep(-.06, .0, del) * smoothstep(Rl * .45, Rl * .8, o) * smoothstep(-.17, -.06, dot(q, d)); }
+            transformed += inverse(mat3(modelMatrix)) * (pw - p0); }
+          #include <project_vertex>`); };
+      mat.customProgramCacheKey = () => c.call(mat) + 'muslo'; return mat;
+    }
     // Devuelve true mientras falte alguna por llegar: así se hornea una sola vez, con todo puesto
     // Trozo de una malla que queda delante (s = 1) o detrás (s = -1) del eje del cuerpo
     function mediaMalla(g, s) {
@@ -29666,7 +29692,7 @@
           // El estudio trabaja sin conversión de color: las texturas se muestran tal como están pintadas
           ['map', 'emissiveMap'].forEach(t => {
             if (!m.material[t]) return;
-            capaDe(m.material); const tn = tintePieza(k), kt = t + k + (tn ? '#' + tn : ''); m.material[t] = PETO_BLENDER.cache[kt] || (PETO_BLENDER.cache[kt] = tn ? (tn.startsWith('a|') ? tenirAldea(m.material[t], tn) : tenirTextura(m.material[t], k, tn)) : m.material[t].clone());
+            capaDe(m.material); if (/^(Camisa_Aldea_(Camiseta|Tirantes|Sudadera|Vaquera|Bomber|Motera|Plumifero|Americana|Franela|Obra)|Cint[a-z]*_Aldea_(Piel|Obra))/.test(m.name || '')) sobreMuslo(m.material); const tn = tintePieza(k), kt = t + k + (tn ? '#' + tn : ''); m.material[t] = PETO_BLENDER.cache[kt] || (PETO_BLENDER.cache[kt] = tn ? (tn.startsWith('a|') ? tenirAldea(m.material[t], tn) : tenirTextura(m.material[t], k, tn)) : m.material[t].clone());
             m.material[t].colorSpace = THREE.NoColorSpace; m.material[t].anisotropy = 4;
           });
           if (!m.material.map) m.material.color.set('#c8143c');
