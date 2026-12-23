@@ -30,18 +30,45 @@
 
   window.iniciarSencillo = function (M) {
     const app = $('s-app'), S = M.STATE; if (!app) return;
-    const E = { pestana: 'personaje', persona: null, conjunto: null, azar: { quien: '', clase: '', grado: '', fijo: {} }, plegado: false };
+    const E = { pestana: 'personaje', persona: null, conjunto: null, azar: { quien: '', clase: '', grado: '', piezas: '', color: '', fijo: {} }, plegado: false };
     const nombreConjunto = (cp) => cp.name.replace(/^★\s*|^\d+\.\s*|\s*\((Blender|Lineage II)\)\s*/g, '').trim();
     const CONJUNTOS = M.CHARACTER_PRESETS.filter(cp => cp.grado).map(cp => ({ cp, id: `${cp.grado}_${cp.clase}`, nombre: nombreConjunto(cp), grado: cp.grado, clase: cp.clase }));
     const aldeanos = () => S.fit.villagerOutfit;
 
     /* ---------------- Acciones ---------------- */
     // El peinado que trae un conjunto no cambia el del personaje: aquí manda quien lo crea
-    function vestirConjunto(c) {
+    function vestirConjunto(c, sinPintar) {
       const par = (window.__tarjetasConjunto || []).find(q => q[1] === c.cp); if (!par) return;
       const f = c.cp.fit || {}, p = f.peinado; if (p) delete f.peinado;
       try { par[0].click(); } finally { if (p) f.peinado = p; }
-      E.conjunto = c.id; if (window.syncVillagerUI) window.syncVillagerUI(); armaNueva(); pintar();
+      E.conjunto = c.id; if (window.syncVillagerUI) window.syncVillagerUI(); if (sinPintar) return; armaNueva(); pintar();
+    }
+    /* Partes que se pueden cambiar sueltas: qué ajustes y qué huecos del equipo trae cada una */
+    const PARTES = [
+      ['casco', 'Casco', ['blenderHelmet'], ['helmet']], ['peto', 'Peto', ['blenderTorso', 'gemColor'], ['torso', 'underlayer']], ['hombreras', 'Hombreras', ['blenderShoulders', 'halfArmPauldron', 'shoulderUserScale'], ['shoulders']],
+      ['guantes', 'Guantes', ['blenderGloves'], ['gloves']], ['cintura', 'Cintura', ['blenderBelt', 'blenderTassets', 'beltDrop'], ['belt', 'tassets']], ['piernas', 'Piernas', ['blenderCuisses', 'blenderKnees', 'blenderBoots'], ['cuisses', 'knees', 'boots']],
+      ['arma', 'Arma', ['blenderWeapon', 'blenderShield', 'blenderBow', 'blenderQuiver', 'dosArmas'], ['weapon', 'shield']]
+    ];
+    const MEZCLABLES = CONJUNTOS.filter(c => c.cp.fit.blenderBoots);      // el Paladín sólo tiene el peto suelto: va entero
+    const copia = (v) => (v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v);
+    function ponerParte(parte, c) {                // c = null: sin esa parte
+      const [, , ajustes, huecos] = PARTES.find(p => p[0] === parte), f = c ? c.cp.fit : {};
+      ajustes.forEach(k => { if (k in f) S.fit[k] = copia(f[k]); else if (k in M.FIT_DEFAULTS) S.fit[k] = copia(M.FIT_DEFAULTS[k]); else delete S.fit[k]; }); huecos.forEach(h => { if (c && h === 'shield' && !(h in c.cp.gear)) delete S.equipment[h]; else S.equipment[h] = c ? c.cp.gear[h] || 0 : 0; });   // sin dato de escudo, el arma trae el suyo
+      if (c && parte === 'peto') { Object.assign(S, c.cp.colors || {}); S.glowColor = c.cp.glow; }
+    }
+    // El tinte cubre toda la ropa puesta; la malla interior sale del conjunto del peto
+    function ponerTinte(t) { S.fit.tinte = t || null; const c = CONJUNTOS.find(q => q.id === origen().peto); if (c && c.cp.colors) S.clothColor = M.tenirHex(c.cp.colors.clothColor, t); }
+    // De qué conjunto viene cada parte puesta
+    const origen = () => { const o = {}; if (aldeanos() || !S.fit.paintedLook) return o; PARTES.forEach(([p, , aj]) => { const v = aj.filter(k => /^blender/.test(k)), puesto = v.some(k => S.fit[k]); const c = puesto && MEZCLABLES.find(q => v.every(k => ((q.cp.fit[k] || {}).idx) === ((S.fit[k] || {}).idx))); o[p] = c ? c.id : null; }); return o; };
+    // Parejas de conjuntos cuyos colores casan solos; las demás se unifican con un tinte
+    const CASAN = { pesada: ['D_C', 'C_B', 'B_SR', 'D_SR'], ligera: ['D_C', 'B_A', 'A_SR'], mago: ['B_A', 'A_SR', 'B_SR'] };
+    function vestirMezcla(base, color) {
+      const g = (c) => GRADOS.indexOf(c.grado), otros = MEZCLABLES.filter(c => c.clase === base.clase && c !== base && Math.abs(g(c) - g(base)) <= (base.clase === 'pesada' ? 2 : 1)), otro = el1(otros);
+      vestirConjunto(base, true); if (!otro) return;
+      const tiene = (p) => PARTES.find(q => q[0] === p)[2].some(k => /^blender/.test(k) && otro.cp.fit[k]), partes = PARTES.map(p => p[0]).filter(tiene).sort(() => Math.random() - .5), n = 2 + Math.floor(Math.random() * 2);
+      partes.slice(0, n).forEach(p => ponerParte(p, otro));
+      const casan = CASAN[base.clase].some(p => p === `${base.grado}_${otro.grado}` || p === `${otro.grado}_${base.grado}`); if (!casan && !color) color = el1(Object.keys(M.TINTES)); if (color) ponerTinte(color);
+      M.updateWardrobePieces(); armaNueva();
     }
     function limpiarRopa() { const v = JSON.parse(JSON.stringify(M.FIT_DEFAULTS)); Object.keys(S.fit).forEach(k => { if (!(k in v)) delete S.fit[k]; }); Object.assign(S.fit, v); S.fit.paintedLook = false; S.fit.villagerOutfit = null; Object.keys(S.equipment).forEach(k => { S.equipment[k] = 0; }); E.conjunto = null; }
     function desvestir() { limpiarRopa(); M.updateWardrobePieces(); if (window.syncVillagerUI) window.syncVillagerUI(); armaNueva(); pintar(); }
@@ -100,7 +127,11 @@
       if (esperando) return;
       const A = E.azar, f = A.fijo, o = f.cara && f.pelo && f.cuerpo ? null : pensarPersona(A.quien, f); luego(() => {
         if (o) crearPersona(o);
-        if (!f.armadura) { let l = CONJUNTOS.filter(c => (!A.clase || c.clase === A.clase) && (!A.grado || c.grado === A.grado)); if (l.length > 1) l = l.filter(c => c.id !== E.conjunto); vestirConjunto(el1(l)); }
+        if (!f.armadura) {
+          let l = CONJUNTOS.filter(c => (!A.clase || c.clase === A.clase) && (!A.grado || c.grado === A.grado)); if (l.length > 1) l = l.filter(c => c.id !== E.conjunto);
+          const c = el1(l), color = A.color && c.cp.fit.blenderBoots && azar(.85) ? el1(Object.keys(M.TINTES)) : null;
+          if (A.piezas && MEZCLABLES.includes(c)) vestirMezcla(c, color); else { vestirConjunto(c, true); if (color) { ponerTinte(color); M.updateWardrobePieces(); } armaNueva(); }
+        }
       }, o && o.corte);
     }
     function aldeanoAlAzar() {
@@ -130,7 +161,11 @@
       plegable('Ajustar el cuerpo', hueco('cuerpo-panel')));
 
     // --- Armaduras: la tabla de grados y clases
-    const tArmaduras = el('div', { clase: 's-tab', id: 's-tab-armaduras' },
+    const tintes = seccion('Color de la tela', el('div', { clase: 's-muestras' }, el('button', { type: 'button', clase: 's-sec-b s-orig', 'data-s-tinte': '', alPulsar: () => luego(() => { ponerTinte(null); M.updateWardrobePieces(); }) }, 'Original'),
+      Object.entries(M.TINTES).map(([k, t]) => el('button', { type: 'button', clase: 's-muestra', 'data-s-tinte': k, title: t[0], 'aria-label': t[0], style: `background:${t[4]}`, alPulsar: () => luego(() => { ponerTinte(k); M.updateWardrobePieces(); }) }))));
+    const filasMezcla = PARTES.map(([p, n]) => { const s = el('select', { 'aria-label': n, 'data-s-parte': p }); s.addEventListener('change', () => { const c = MEZCLABLES.find(q => q.id === s.value) || null; luego(() => { ponerParte(p, c); if (S.fit.tinte && p === 'peto') ponerTinte(S.fit.tinte); M.updateWardrobePieces(); if (p === 'arma') armaNueva(); }); }); return [p, n, s, el('label', { clase: 's-mez' }, n, s)]; });
+    const mezclar = plegable('Mezclar piezas', ...filasMezcla.map(f => f[3]), el('p', { clase: 's-nota' }, 'Piezas de los conjuntos de la misma clase. Si los colores chocan, elige un color de tela y se igualan.'));
+    const tArmaduras = el('div', { clase: 's-tab', id: 's-tab-armaduras' }, tintes, mezclar,
       el('div', { clase: 's-tabla' }, el('span', { clase: 's-esq' }), CLASES.map(([, n]) => el('span', { clase: 's-clase' }, n)),
         GRADOS.flatMap(g => [el('span', { clase: 's-grado s-g-' + g, title: 'Grado ' + g }, g), ...CLASES.map(([c]) => { const q = CONJUNTOS.find(x => x.grado === g && x.clase === c); return q ? foto('c_' + q.id, q.nombre, { 'data-s-conjunto': q.id, title: q.cp.desc }, () => luego(() => vestirConjunto(q))) : el('span'); })])),
       el('button', { type: 'button', clase: 's-sec-b s-ancho', alPulsar: () => luego(desvestir) }, 'Quitar la armadura'));
@@ -167,6 +202,8 @@
       el('label', {}, 'Quién', opciones('Quién', [['', 'Cualquiera'], ['mujer', 'Mujer'], ['hombre', 'Hombre'], ['elfo', 'Elfo o elfa'], ['orco', 'Orco']], '', v => { E.azar.quien = v; })),
       el('label', {}, 'Armadura', opciones('Armadura', [['', 'Cualquier clase'], ...CLASES], '', v => { E.azar.clase = v; })),
       el('label', {}, 'Grado', opciones('Grado', [['', 'Cualquier grado'], ...GRADOS.map(g => [g, 'Grado ' + g])], '', v => { E.azar.grado = v; })),
+      el('label', {}, 'Piezas', opciones('Piezas', [['', 'Conjunto completo'], ['mezcla', 'Mezcladas']], '', v => { E.azar.piezas = v; })),
+      el('label', {}, 'Color', opciones('Color', [['', 'El del conjunto'], ['azar', 'Al azar']], '', v => { E.azar.color = v; })),
       el('fieldset', {}, el('legend', {}, 'No cambiar'), candado('cara', 'Cara'), candado('pelo', 'Pelo'), candado('cuerpo', 'Cuerpo'), candado('armadura', 'Ropa')));
     const opBajar = el('div', { clase: 's-menu s-der', id: 's-menu-bajar', hidden: true },
       el('button', { type: 'button', clase: 's-op', alPulsar: () => { menu(null); M.exportLightweightGLB(false); } }, el('b', {}, 'Ligero'), el('span', {}, 'De 5 a 10 MB. Para juegos y web.')),
@@ -204,7 +241,9 @@
       app.classList.toggle('s-plegado', E.plegado && estrecho());
       PESTANAS.forEach(([k, , t]) => { t.hidden = k !== E.pestana; }); nav.querySelectorAll('[data-s-nav]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.sNav === E.pestana)));
       const marca = (dato, v) => app.querySelectorAll(`[${dato}]`).forEach(b => b.setAttribute('aria-pressed', String(v !== null && v !== undefined && b.getAttribute(dato) === String(v))));
-      const C = window.CreadorHumano && window.CreadorHumano.CONFIG, v = aldeanos(), bt = S.fit.blenderTorso, q = !v && S.fit.paintedLook && bt && CONJUNTOS.find(c => c.cp.fit && c.cp.fit.blenderTorso && c.cp.fit.blenderTorso.idx === bt.idx); E.conjunto = q ? q.id : null;
+      const C = window.CreadorHumano && window.CreadorHumano.CONFIG, v = aldeanos(), bt = S.fit.blenderTorso, O = origen(), puestos = [...new Set(Object.values(O).filter(Boolean))], entero = (c) => c.cp.fit.blenderBoots ? puestos.length === 1 && PARTES.every(([p, , aj]) => Boolean(O[p]) === aj.some(k => /^blender/.test(k) && c.cp.fit[k])) : true, q = !v && S.fit.paintedLook && bt && CONJUNTOS.find(c => c.cp.fit.blenderTorso && c.cp.fit.blenderTorso.idx === bt.idx && entero(c)); E.conjunto = q ? q.id : null;
+      const peto = MEZCLABLES.find(c => c.id === O.peto); tintes.hidden = mezclar.hidden = !peto; marca('data-s-tinte', peto ? S.fit.tinte || '' : null);
+      if (peto) filasMezcla.forEach(([p, n, s]) => { const f = PARTES.find(q => q[0] === p)[2], l = MEZCLABLES.filter(c => c.clase === peto.clase && f.some(k => /^blender/.test(k) && c.cp.fit[k])), firma = p + peto.clase; if (s.dataset.firma !== firma) { s.dataset.firma = firma; s.textContent = ''; if (p !== 'peto') s.append(el('option', { value: '' }, p === 'cintura' ? 'Sin nada' : 'Sin ' + n.toLowerCase())); l.forEach(c => s.append(el('option', { value: c.id }, `${c.nombre} (${c.grado})`))); } s.value = O[p] || ''; });
       marca('data-s-persona', E.persona); marca('data-s-conjunto', E.conjunto); marca('data-s-aldeano', v && v.professionId); marca('data-s-pelo', M.corte); marca('data-s-anim', S.currentAnim); marca('data-s-cam', camActual);
       marca('data-s-color', Object.keys(PELOS).find(k => PELOS[k][1] === M.HAIR_CONFIG.colorRoot && PELOS[k][2] === M.HAIR_CONFIG.colorTip)); if (C) { marca('data-s-piel', String(C.colors.skin).toLowerCase()); marca('data-s-ojos', String(C.colors.eyes).toLowerCase()); }
       const clase = v ? 'none' : M.getWeaponClassId(S.equipment.weapon || 0), activa = S.activeWeaponSkill && S.activeWeaponSkill.id; secSuyas.hidden = clase === 'none';
@@ -216,7 +255,7 @@
     /* ---------------- Arranque ---------------- */
     app.addEventListener('click', (e) => { if (e.target.closest('[data-hueco]')) setTimeout(pintar, 60); });
     window.addEventListener('resize', pintar); colocar(); pintar(); encajar();
-    window.__sencillo = { E, CONJUNTOS, PELOS, vestirConjunto, vestirAldeano, desvestir, todoAlAzar, crearPersona, pensarPersona, personaAzar, vista, pintar, camara };
+    window.__sencillo = { E, CONJUNTOS, PELOS, vestirConjunto, vestirAldeano, desvestir, todoAlAzar, crearPersona, pensarPersona, PARTES, MEZCLABLES, ponerParte, ponerTinte, vestirMezcla, origen, personaAzar, vista, pintar, camara };
     if (sencilla()) {
       const primero = CONJUNTOS.find(c => c.id === 'SR_pesada') || CONJUNTOS[0]; vestirConjunto(primero);
       const t0 = Date.now(), mira = () => {

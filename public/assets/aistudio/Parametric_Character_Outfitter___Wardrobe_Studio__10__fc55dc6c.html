@@ -20,7 +20,7 @@
     .glass-btn.active { background: linear-gradient(135deg, rgba(79,70,229,0.88), rgba(124,58,237,0.88)); border-color: rgba(199,210,254,0.85); box-shadow: 0 0 14px rgba(99,102,241,0.5); }
     .canvas-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; }
   </style>
-  <link rel="stylesheet" href="sencillo/estudio.css?v=1">
+  <link rel="stylesheet" href="sencillo/estudio.css?v=2">
   <script>try { if (localStorage.getItem('estudio_vista') !== 'completa') document.documentElement.classList.add('sencillo'); } catch (e) { document.documentElement.classList.add('sencillo'); }</script>
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans overflow-hidden select-none h-screen w-screen">
@@ -29,7 +29,7 @@
 
   <!-- Pantalla sencilla (la que se ve al abrir) -->
   <div id="s-app"></div>
-  <script src="sencillo/estudio.js?v=1"></script>
+  <script src="sencillo/estudio.js?v=2"></script>
 
   <!-- Header Superior -->
   <header class="absolute top-0 left-0 right-0 z-20 flex items-center justify-between px-3 sm:px-6 py-2.5 sm:py-3.5 pointer-events-none">
@@ -1487,6 +1487,7 @@
         paintedDye: false,         // cuero teñido y sin brillantitos sueltos (conjuntos ya adaptados)
         shoulderUserScale: 1.00,
         blenderTorso: null,        // { idx: pieza de piezas/torso hecha en Blender, torso: índice al que sustituye }
+        tinte: null,              // color de la tela (ver TINTES); null = el del conjunto
         gemColor: null,            // color común para las gemas pequeñas del conjunto
         blenderShoulders: null,    // lo mismo con las hombreras (piezas/shoulders)
         blenderGloves: null,       // guanteletes (piezas/gloves)
@@ -29344,6 +29345,44 @@
       { fit: 'blenderBow', slot: 'weapon', carpeta: 'weapon', letra: 'w', huesos: ['ArcoCentro', 'ArcoArriba', 'ArcoAbajo'], mano: 1, arco: true },
       { fit: 'blenderQuiver', slot: 'torso', carpeta: 'shield', letra: 's', huesos: ['Torso'], quita: /^$/ }
     ];
+    // [nombre, tono, saturación, brillo, muestra]
+    const TINTES = { carmesi: ['Carmesí', 354, 1, 1, '#a3182a'], vino: ['Vino', 334, .9, .78, '#6e1c42'], violeta: ['Violeta', 270, 1, 1, '#5b2a9c'], azul: ['Azul real', 220, 1.05, 1, '#2450b0'], turquesa: ['Turquesa', 182, .95, .92, '#12797f'], bosque: ['Verde bosque', 140, .8, .85, '#256b3c'], negro: ['Negro', 225, .16, .46, '#23252c'], marfil: ['Marfil', 40, .16, 1.9, '#ddd6c6'] };
+    // Tono de la tela de cada conjunto; los de cuero o lino claro se tratan aparte (modo 1 y 2)
+    const TELA = { SR_mago: 258, B_pesada: 215, A_ligera: 230, SR_ligera: 350, B_ligera: 356, A_mago: 212, SR_pesada: 354, C_mago: 338, B_mago: 228, C_ligera: 184, D_mago: 98, D_pesada: 7, D_ligera: [24, 1], C_pesada: [36, 2] };
+    let TINTOR = null; const telaDe = {};
+    function telaPieza(k) {
+      if (!Object.keys(telaDe).length) CHARACTER_PRESETS.forEach(cp => { const t = TELA[cp.grado + '_' + cp.clase]; if (t) PIEZAS_BLENDER.forEach(d => { const c = cp.fit[d.fit]; if (c) telaDe[d.letra + c.idx] = [].concat(t); }); });
+      return telaDe[k] || null;
+    }
+    function tenirTextura(tex, k, tn) {
+      const tela = telaPieza(k), T = TINTES[tn], im = tex.image; if (!tela || !T || !im) return tex.clone();
+      if (!TINTOR) {
+        const cv = document.createElement('canvas'), gl = cv.getContext('webgl', { premultipliedAlpha: false, preserveDrawingBuffer: true }); if (!gl) return tex.clone();
+        const P = gl.createProgram(), sh = (t, src) => { const q = gl.createShader(t); gl.shaderSource(q, src); gl.compileShader(q); gl.attachShader(P, q); };
+        sh(gl.VERTEX_SHADER, 'attribute vec2 p; varying vec2 u; void main() { u = vec2(p.x + 1., 1. - p.y) * .5; gl_Position = vec4(p, 0., 1.); }');
+        sh(gl.FRAGMENT_SHADER, `precision highp float; varying vec2 u; uniform sampler2D t; uniform vec3 d; uniform vec2 q;
+          vec3 aHsv(vec3 c) { float M = max(c.r, max(c.g, c.b)), m = min(c.r, min(c.g, c.b)), k = M - m, h = 0.; if (k > 1e-4) h = M == c.r ? mod((c.g - c.b) / k, 6.) : M == c.g ? 2. + (c.b - c.r) / k : 4. + (c.r - c.g) / k; return vec3(h * 60., M > 0. ? k / M : 0., M); }
+          vec3 aRgb(vec3 c) { vec3 k = mod(vec3(5., 3., 1.) + c.x / 60., 6.); return c.z * (1. - c.y * clamp(min(k, 4. - k), 0., 1.)); }
+          void main() { vec4 c = texture2D(t, u); vec3 h = aHsv(c.rgb); float dif = mod(h.x - q.x + 540., 360.) - 180., w;
+            if (q.y < .5) w = (1. - smoothstep(10., 17., h.x) * (1. - smoothstep(48., 58., h.x))) * (1. - smoothstep(55., 80., abs(dif))) * smoothstep(.22, .40, h.y);
+            else if (q.y < 1.5) w = (1. - smoothstep(16., 26., abs(dif))) * smoothstep(.20, .34, h.y);
+            else w = (1. - smoothstep(16., 30., abs(dif))) * smoothstep(.16, .24, h.y) * (1. - smoothstep(.36, .45, h.y)) * smoothstep(.10, .17, h.z);
+            vec3 n = vec3(mod(d.x + dif * .35 + 360., 360.), clamp(h.y * d.y, 0., 1.), h.z * d.z);
+            if (q.y > 1.5) { n.y = clamp(d.y * .78, 0., .9); n.z = h.z * min(d.z, 1.) * 1.25; }
+            if (d.z > 1.) n.z = q.y > 1.5 ? h.z : 1. - pow(1. - min(h.z, 1.), d.z);
+            gl_FragColor = vec4(mix(c.rgb, aRgb(n), w), c.a); }`);
+        gl.linkProgram(P); gl.useProgram(P); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+        const a = gl.getAttribLocation(P, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+        [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([x, y]) => gl.texParameteri(gl.TEXTURE_2D, x, y));
+        TINTOR = { cv, gl, d: gl.getUniformLocation(P, 'd'), q: gl.getUniformLocation(P, 'q') };
+      }
+      const { cv, gl } = TINTOR; cv.width = im.width; cv.height = im.height; gl.viewport(0, 0, im.width, im.height);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.uniform3f(TINTOR.d, T[1], T[2], T[3]); gl.uniform2f(TINTOR.q, tela[0], tela[1] || 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      const sal = document.createElement('canvas'); sal.width = im.width; sal.height = im.height; sal.getContext('2d').drawImage(cv, 0, 0);
+      const n = new THREE.CanvasTexture(sal); ['wrapS', 'wrapT', 'flipY', 'magFilter', 'minFilter', 'channel'].forEach(p => { if (tex[p] !== undefined) n[p] = tex[p]; }); n.repeat.copy(tex.repeat); n.offset.copy(tex.offset); return n;
+    }
+    // La malla interior va a juego con la tela
+    const tenirHex = (hex, tn) => { const T = TINTES[tn]; if (!T) return hex; const c = new THREE.Color(hex), h = { h: 0, s: 0, l: 0 }; c.getHSL(h); return '#' + c.setHSL(T[1] / 360, Math.min(1, Math.max(h.s, .35) * T[2]), T[3] > 1 ? .55 : h.l * T[3]).getHexString(); };
     const pideBlender = d => { const c = STATE.fit[d.fit]; return c && STATE.fit.paintedLook && Object.keys(c).every(k => k === 'idx' || STATE.equipment[k] === c[k]) ? c : null; };
     function petoBlenderActivo() {
       const c = pideBlender(PIEZAS_BLENDER[0]);
@@ -29485,7 +29524,7 @@
           // El estudio trabaja sin conversión de color: las texturas se muestran tal como están pintadas
           ['map', 'emissiveMap'].forEach(t => {
             if (!m.material[t]) return;
-            const kt = t + k; m.material[t] = PETO_BLENDER.cache[kt] || (PETO_BLENDER.cache[kt] = m.material[t].clone());
+            const tn = STATE.fit.tinte, kt = t + k + (tn ? '#' + tn : ''); m.material[t] = PETO_BLENDER.cache[kt] || (PETO_BLENDER.cache[kt] = tn ? tenirTextura(m.material[t], k, tn) : m.material[t].clone());
             m.material[t].colorSpace = THREE.NoColorSpace; m.material[t].anisotropy = 4;
           });
           if (!m.material.map) m.material.color.set('#c8143c');
@@ -29933,9 +29972,10 @@
     function soltarBlender() {
       const ahora = PIEZAS_BLENDER.map(d => { const c = pideBlender(d); return c && d.letra + c.idx; }).filter(Boolean), firma = ahora.join(), B = PETO_BLENDER; if (!ahora.length) return;
       B.usos = [{ firma, ahora }, ...(B.usos || []).filter(u => u.firma !== firma)].slice(0, 2);
+      const tn = STATE.fit.tinte ? '#' + STATE.fit.tinte : ''; Object.keys(B.cache).forEach(k => { const v = B.cache[k]; if (v.isTexture && k.slice((k + '#').indexOf('#')) !== tn) { v.dispose(); delete B.cache[k]; } });
       const quedan = new Set(B.usos.flatMap(u => u.ahora)), vivas = new Set(), CAPAS = ['map', 'emissiveMap', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'alphaMap'];
       const capas = (m, f) => [].concat(m.material || []).forEach(x => CAPAS.forEach(t => { if (x[t]) f(x[t]); }));
-      const fuera = Object.keys(B.cache).filter(k => !quedan.has(k.replace(/^(map|emissiveMap)/, ''))); if (!fuera.length) return;
+      const fuera = Object.keys(B.cache).filter(k => !quedan.has(k.replace(/^(map|emissiveMap)/, '').replace(/#.*/, ''))); if (!fuera.length) return;
       scene.traverse(o => { if (o.isMesh) capas(o, t => vivas.add(t.image)); });
       const suelta = (t) => { t.dispose(); if (t.image && t.image.close && !vivas.has(t.image)) t.image.close(); };
       fuera.forEach(k => { const v = B.cache[k]; if (v.isTexture) suelta(v); else v.traverse(o => { if (o.isMesh) { o.geometry.dispose(); capas(o, suelta); [].concat(o.material).forEach(x => x.dispose()); } }); delete B.cache[k]; delete B.cargando[k]; });
@@ -52106,7 +52146,7 @@ function resetCharacter() {
       get corte() { return hairGlbKey; }, get camera() { return camera; }, get listo() { return CABEZA.grupo || CABEZA.fallo; }, // el peinado se trae antes de enseñar a la persona, para que no aparezca calva
       cargarPeinado(k) { const d = HAIR_GLB_STYLES[k]; return !d || _hairGlbCache[d.url] ? Promise.resolve() : new THREE.GLTFLoader().loadAsync(d.url).then(g => { _hairGlbCache[d.url] = _hairGlbCache[d.url] || g.scene; }).catch(() => {}); },
       ponerPersona, ponerPersonaje, ponerCara, aplicarRostro, sincronizarPanelRostro, applyVillagerOutfit, applyHairCutPreset, setHairPresetColor, updateWardrobePieces, getWeaponClassId,
-      switchCameraView, animateCamera(a, b) { animateCamera(new THREE.Vector3(...a), new THREE.Vector3(...b)); }, onWindowResize, exportLightweightGLB, exportSlotToGLB, faltanBlender, showToast, takeSnapshot
+      TINTES, tenirHex, switchCameraView, animateCamera(a, b) { animateCamera(new THREE.Vector3(...a), new THREE.Vector3(...b)); }, onWindowResize, exportLightweightGLB, exportSlotToGLB, faltanBlender, showToast, takeSnapshot
     };
     window.addEventListener('DOMContentLoaded', () => {
       try {
