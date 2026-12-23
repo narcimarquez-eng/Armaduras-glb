@@ -73,7 +73,7 @@ html.sencillo body > header, html.sencillo body > aside, html.sencillo body > di
 /* Mezcla */
 .s-mez { display: grid; grid-template-columns: 84px 1fr; align-items: center; color: var(--tenue); }
 .s-prest > .s-mez + .s-mez { margin-top: -6px; }
-#s-app [data-s-tinte] { min-height: 29px; height: 29px; } #s-app .s-muestra[data-s-tinte] { width: 29px; }
+#s-app .s-muestras [data-s-tinte] { flex: none; min-height: 0; height: 29px; } #s-app .s-muestra[data-s-tinte] { width: 29px; }
 .s-muestras:has(.s-orig) { gap: 7px; }
 #s-app .s-orig { padding: 0 9px; border-radius: 15px; font-size: 13px; }
 #s-app .s-orig[aria-pressed=true] { border-color: var(--laton); color: var(--laton); }
