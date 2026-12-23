@@ -261,7 +261,10 @@ class Taller:
         return P, q, np.stack(s.rect(R)(U, V), -1).reshape(-1, 2)
 
     def anadir(s, nombre, hacer, tris):
-        s.piezas.append(dict(nombre=nombre, lo=hacer(s.PASO_LO), hi=hacer(s.PASO_HI), tris=tris))
+        lo = hacer(s.PASO_LO)
+        if tris:                                   # las caras sin área (telas que acaban en un punto) estropean la simplificación
+            P, Q, U = lo; ar = np.linalg.norm(np.cross(P[Q[:, 2]] - P[Q[:, 0]], P[Q[:, 3]] - P[Q[:, 1]]), axis=1); Q = Q[ar > 1e-10]; us = np.unique(Q); inv = np.zeros(len(P), int); inv[us] = np.arange(len(us)); lo = (P[us], inv[Q], U[us])
+        s.piezas.append(dict(nombre=nombre, lo=lo, hi=hacer(s.PASO_HI), tris=tris))
 
     def anadir_tira(s, nombre, f, lo, hi, R):
         s.anadir(nombre, lambda p: s.tira(f, *(lo if p == s.PASO_LO else hi), R), 0)
