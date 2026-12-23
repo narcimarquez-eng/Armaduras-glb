@@ -29,7 +29,7 @@
 
   <!-- Pantalla sencilla (la que se ve al abrir) -->
   <div id="s-app"></div>
-  <script src="sencillo/estudio.js?v=3"></script>
+  <script src="sencillo/estudio.js?v=4"></script>
 
   <!-- Header Superior -->
   <header class="absolute top-0 left-0 right-0 z-20 flex items-center justify-between px-3 sm:px-6 py-2.5 sm:py-3.5 pointer-events-none">
@@ -1299,10 +1299,12 @@
                 <optgroup label="Aldea Medieval">
                   <option value="peasant_tunic">Túnica con Cordones</option>
                   <option value="blacksmith_apron">Mandil de Herrero</option>
-                  <option value="leather_jerkin">Jubón de Cuero</option>
-                  <option value="tavern_bodice">Corpiño y Delantal</option>
-                  <option value="merchant_doublet">Doblete y Manto</option>
-                  <option value="woodcutter_fur_vest">Chaleco Cuero y Piel</option>
+                  <option value="leather_jerkin">Coleto de Cuero</option>
+                  <option value="tavern_bodice">Corpiño Bordado</option>
+                  <option value="tavern_vest">Chaleco de Tabernero</option>
+                  <option value="herb_robe">Sayo de Herbolario</option>
+                  <option value="merchant_doublet">Jubón de Terciopelo</option>
+                  <option value="woodcutter_fur_vest">Zamarra de Borrego</option>
                 </optgroup>
               </select>
             </label>
@@ -1323,6 +1325,7 @@
                   <option value="wool_trousers">Pantalón de Lana Holgado</option>
                   <option value="leather_trousers">Pantalón de Cuero Curtido</option>
                   <option value="work_breeches">Pantalón Trabajo + Rodilleras</option>
+                  <option value="velvet_breeches">Calzón de Terciopelo</option>
                   <option value="puttees_breeches">Pantalón con Vendas</option>
                   <option value="tunic_skirt">Faldón de Túnica (Tela Viva)</option>
                   <option value="peasant_skirt">Falda Larga y Delantal (Tela Viva)</option>
@@ -1365,7 +1368,8 @@
                   <option value="blacksmith_tools">Forja (Martillo/Tenaza)</option>
                   <option value="herbalist_satchel">Bandolera y Frascos</option>
                   <option value="waterskin_knife">Odre y Cuchillo</option>
-                  <option value="tavern_towel">Paño de Tabernero</option>
+                  <option value="tavern_towel">Paño y Llaves</option>
+                  <option value="wool_sash">Cinta de Lana con Lazo</option>
                 </optgroup>
               </select>
             </label>
@@ -1384,6 +1388,9 @@
                   <option value="cuff_boot">Botas con Vuelta</option>
                   <option value="laced_boot">Botas con Cordones</option>
                   <option value="legwraps">Vendas y Calzado Piel</option>
+                  <option value="blue_hose">Zapatos con Medias</option>
+                  <option value="fleece_boot">Botas de Borrego</option>
+                  <option value="merchant_boot">Botas de Mercader</option>
                 </optgroup>
               </select>
             </label>
@@ -1404,7 +1411,8 @@
                   <option value="straw_hat">Sombrero de Paja</option>
                   <option value="merchant_beret">Boina de Mercader</option>
                   <option value="cloth_cowl">Capucha Caída (Cowl)</option>
-                  <option value="kerchief">Pañuelo Anudado</option>
+                  <option value="kerchief">Pañuelo de Flores</option>
+                  <option value="work_kerchief">Pañuelo de Faena</option>
                 </optgroup>
               </select>
             </label>
@@ -19554,13 +19562,11 @@
         era: 'medieval',
         name: 'Campesino / Granjero',
         tag: 'Medieval',
-        desc: 'Túnica de lino con cordones, pantalones de lana con vendas, cuerda de cáñamo con bolsa y sombrero de paja',
+        desc: 'Túnica de lino bordada con remiendos, calzón de lana, vendas en las piernas, soga con bolsa y sombrero de paja',
         prefGender: 'any',
         prefBuild: 'esbelto',
         outfit: {
-          torso: 'peasant_tunic', lower: 'puttees_breeches', sleeves: 'rolled',
-          belt: 'rope_pouch', boots: 'legwraps', head: 'straw_hat',
-          shirtColor: '#d9ceb9', leatherColor: '#6b472e', pantsColor: '#4c4134', accentColor: '#7a684a'
+          torso: 'peasant_tunic', lower: 'wool_trousers', sleeves: 'rolled', belt: 'rope_pouch', boots: 'legwraps', head: 'straw_hat', shirtColor: '#c6bbaa', leatherColor: '#806752', pantsColor: '#968576', accentColor: '#975954'
         }
       },
       {
@@ -19568,14 +19574,12 @@
         era: 'medieval',
         name: 'Herrero de Forja',
         tag: 'Medieval',
-        desc: 'Camisa arremangada, mandil flexible de cuero engrasado con tirantes, pantalón de trabajo con rodilleras y guantes',
+        desc: 'Camisa parda, mandil de cuero con tirantes, guantes de fragua, cinto con martillo y tenazas y pañuelo de faena',
         prefGender: 'hombre',
         prefBuild: 'esbelto',
         forearmBoost: 1.06,
         outfit: {
-          torso: 'blacksmith_apron', lower: 'work_breeches', sleeves: 'forge_gloves',
-          belt: 'blacksmith_tools', boots: 'cuff_boot', head: 'kerchief',
-          shirtColor: '#a89f93', leatherColor: '#482b1d', pantsColor: '#36302c', accentColor: '#5c3422'
+          torso: 'blacksmith_apron', lower: 'work_breeches', sleeves: 'forge_gloves', belt: 'blacksmith_tools', boots: 'cuff_boot', head: 'work_kerchief', shirtColor: '#918c84', leatherColor: '#806752', pantsColor: '#6b6b6b', accentColor: '#955b4d'
         }
       },
       {
@@ -19583,13 +19587,11 @@
         era: 'medieval',
         name: 'Tabernero / Panadero',
         tag: 'Medieval',
-        desc: 'Camisa cruda arremangada, chaleco de ante acordonado, pantalón de lana, delantal móvil de lino y paño al cinto',
+        desc: 'Camisa blanca arremangada, chaleco de ante con botones, pañuelo al cuello, delantal de lino, llaves y paño',
         prefGender: 'any',
         prefBuild: 'esbelto',
         outfit: {
-          torso: 'tavern_bodice', lower: 'wool_trousers', sleeves: 'rolled',
-          belt: 'tavern_towel', boots: 'turnshoe', head: 'none',
-          shirtColor: '#e7dfd0', leatherColor: '#683b28', pantsColor: '#453a32', accentColor: '#dfd6c4'
+          torso: 'tavern_vest', lower: 'wool_trousers', sleeves: 'rolled', belt: 'tavern_towel', boots: 'turnshoe', head: 'none', shirtColor: '#cec6b8', leatherColor: '#735b4a', pantsColor: '#968576', accentColor: '#707a63'
         }
       },
       {
@@ -19597,13 +19599,11 @@
         era: 'medieval',
         name: 'Mercader de Aldea',
         tag: 'Medieval',
-        desc: 'Doblete de lana con botones de latón, manto móvil sobre hombros, pantalón holgado de paño, bandolera y boina',
+        desc: 'Jubón de terciopelo con alamares dorados y cuello de piel, mangas acuchilladas, puños de encaje y boina con pluma',
         prefGender: 'any',
         prefBuild: 'natural',
         outfit: {
-          torso: 'merchant_doublet', lower: 'wool_trousers', sleeves: 'long_linen',
-          belt: 'herbalist_satchel', boots: 'cuff_boot', head: 'merchant_beret',
-          shirtColor: '#e3d9c6', leatherColor: '#533022', pantsColor: '#3b3230', accentColor: '#6f292e'
+          torso: 'merchant_doublet', lower: 'velvet_breeches', sleeves: 'long_linen', belt: 'leather_pouch', boots: 'merchant_boot', head: 'merchant_beret', shirtColor: '#cec6b8', leatherColor: '#5b4f47', pantsColor: '#5d5659', accentColor: '#7e3d41'
         }
       },
       {
@@ -19611,13 +19611,11 @@
         era: 'medieval',
         name: 'Herbolario / Boticario',
         tag: 'Medieval',
-        desc: 'Túnica verdosa con faldón flexible, jubón de cuero curtido, bandolera con frascos, capucha caída y botas',
+        desc: 'Sayo de lana verde bordado con hojas, capucha caída, morral, frascos y manojos de hierbas',
         prefGender: 'any',
         prefBuild: 'esbelto',
         outfit: {
-          torso: 'leather_jerkin', lower: 'tunic_skirt', sleeves: 'long_linen',
-          belt: 'herbalist_satchel', boots: 'laced_boot', head: 'cloth_cowl',
-          shirtColor: '#c7ccb5', leatherColor: '#5b3f2b', pantsColor: '#393d33', accentColor: '#485d44'
+          torso: 'herb_robe', lower: 'wool_trousers', sleeves: 'long_linen', belt: 'herbalist_satchel', boots: 'laced_boot', head: 'cloth_cowl', shirtColor: '#657056', leatherColor: '#7b634f', pantsColor: '#968576', accentColor: '#59654d'
         }
       },
       {
@@ -19625,14 +19623,12 @@
         era: 'medieval',
         name: 'Leñador / Carpintero',
         tag: 'Medieval',
-        desc: 'Chaleco de cuero crudo con cuello de borrego, pantalón grueso de lana, hombrera de carga, brazales y odre',
+        desc: 'Camisa de franela a cuadros, zamarra de cuero con borrego, botas forradas, odre y cuchillo de monte',
         prefGender: 'hombre',
         prefBuild: 'esbelto',
         forearmBoost: 1.05,
         outfit: {
-          torso: 'woodcutter_fur_vest', lower: 'wool_trousers', sleeves: 'leather_bracers',
-          belt: 'waterskin_knife', boots: 'laced_boot', head: 'none',
-          shirtColor: '#cbbda7', leatherColor: '#5e3b25', pantsColor: '#443a2e', accentColor: '#7a5233'
+          torso: 'woodcutter_fur_vest', lower: 'work_breeches', sleeves: 'rolled', belt: 'waterskin_knife', boots: 'fleece_boot', head: 'none', shirtColor: '#975954', leatherColor: '#8d725d', pantsColor: '#6b6b6b', accentColor: '#bab1a0'
         }
       },
       {
@@ -19640,13 +19636,11 @@
         era: 'medieval',
         name: 'Cazador / Curtidor',
         tag: 'Medieval',
-        desc: 'Jubón y pantalones de cuero curtido con costuras, brazales atados, odre con cuchillo, capucha caída y botas altas',
+        desc: 'Coleto de cuero acordonado, brazales, pantalón de cuero, capucha verde caída, cuchillo y odre',
         prefGender: 'any',
         prefBuild: 'esbelto',
         outfit: {
-          torso: 'leather_jerkin', lower: 'leather_trousers', sleeves: 'leather_bracers',
-          belt: 'waterskin_knife', boots: 'laced_boot', head: 'cloth_cowl',
-          shirtColor: '#b7bda5', leatherColor: '#523825', pantsColor: '#423629', accentColor: '#415239'
+          torso: 'leather_jerkin', lower: 'leather_trousers', sleeves: 'leather_bracers', belt: 'waterskin_knife', boots: 'laced_boot', head: 'cloth_cowl', shirtColor: '#979782', leatherColor: '#826954', pantsColor: '#786554', accentColor: '#59654d'
         }
       },
       {
@@ -19654,26 +19648,26 @@
         era: 'medieval',
         name: 'Aldeana / Tejedora',
         tag: 'Medieval',
-        desc: 'Blusa de lino arremangada, corpiño de ante acordonado, falda larga de lana con física de tela, delantal y pañuelo',
+        desc: 'Camisa de lino, corpiño bordado con cordones, falda larga con cenefa, delantal bordado y pañuelo de flores',
         prefGender: 'mujer',
         prefBuild: 'esbelto',
         outfit: {
-          torso: 'tavern_bodice', lower: 'peasant_skirt', sleeves: 'rolled',
-          belt: 'leather_pouch', boots: 'turnshoe', head: 'kerchief',
-          shirtColor: '#eae2d3', leatherColor: '#69402b', pantsColor: '#5c464d', accentColor: '#d9ceba'
+          torso: 'tavern_bodice', lower: 'peasant_skirt', sleeves: 'rolled', belt: 'wool_sash', boots: 'turnshoe', head: 'kerchief', shirtColor: '#cec6b8', leatherColor: '#846954', pantsColor: '#525f75', accentColor: '#8b4f52'
         }
       }
     ];
 
     const VILLAGER_PALETTES = [
-      { name: 'Trigo y Nogal',    shirt: '#dfd5c0', leather: '#5b3924', pants: '#453b31', accent: '#7c6244' },
-      { name: 'Fragua y Carbón',  shirt: '#b6aca0', leather: '#472c1f', pants: '#36312e', accent: '#5a3625' },
-      { name: 'Salvia del Bosque',shirt: '#cfd4be', leather: '#583c28', pants: '#3e4539', accent: '#485d44' },
-      { name: 'Borgoña Gremial',  shirt: '#e6dcc9', leather: '#543023', pants: '#3a3134', accent: '#6d2a30' },
-      { name: 'Añil Campesino',   shirt: '#ddd8cd', leather: '#63412b', pants: '#344050', accent: '#3d5169' },
-      { name: 'Ocre y Cuero Vivo',shirt: '#e3d6be', leather: '#6f4528', pants: '#4d4033', accent: '#9b6b34' },
-      { name: 'Ciruela de Aldea', shirt: '#e8dfd1', leather: '#5e3a2b', pants: '#4f3d46', accent: '#684552' },
-      { name: 'Pardo de Montaña', shirt: '#cbc1b0', leather: '#503626', pants: '#443c32', accent: '#5e503d' }
+      { name: 'Trigo y Nogal', shirt: '#d3c4a6', leather: '#6f4a30', pants: '#6b5542', accent: '#a8622a' },
+      { name: 'Fragua y Carbón', shirt: '#a69a8c', leather: '#58402f', pants: '#4e4c4e', accent: '#8a3a2a' },
+      { name: 'Salvia del Bosque', shirt: '#bcc3a0', leather: '#6d4a33', pants: '#56624a', accent: '#4c7044' },
+      { name: 'Borgoña Gremial', shirt: '#dccfb6', leather: '#5f3a2c', pants: '#574650', accent: '#86283a' },
+      { name: 'Añil Campesino', shirt: '#d3d2c8', leather: '#74503a', pants: '#3d5078', accent: '#416a94' },
+      { name: 'Ocre y Cuero Vivo', shirt: '#dcc48c', leather: '#8a5a38', pants: '#6d5a42', accent: '#b47c34' },
+      { name: 'Ciruela de Aldea', shirt: '#dccdc2', leather: '#684438', pants: '#5e4460', accent: '#824478' },
+      { name: 'Pardo de Montaña', shirt: '#b8a892', leather: '#5c4232', pants: '#5c5044', accent: '#74704c' },
+      { name: 'Mar y Arena', shirt: '#dccfae', leather: '#7a5038', pants: '#42696c', accent: '#388288' },
+      { name: 'Teja y Crema', shirt: '#e2d4b8', leather: '#805038', pants: '#6e5044', accent: '#b45a34' }
     ];
 
     const VILLAGER_MODERN_PALETTES = [
@@ -22028,7 +22022,7 @@
 
       // Modo Aldeano: construir ropa medieval de lino, lana y cuero curtido (sin placas de caballero)
       if (STATE.fit.villagerOutfit) {
-        buildVillagerWardrobe(STATE.fit.villagerOutfit);
+        if (!aldeaNueva()) buildVillagerWardrobe(STATE.fit.villagerOutfit);
         return;
       }
 
@@ -25528,7 +25522,7 @@
 
       // Materiales de capa base de Aldeano / Civil Moderno (textura real + piel natural en mangas cortas, shorts y faldas)
       let vShirtUnderMat = null, vPantsUnderMat = null, vSleeveUnderMat = null;
-      if (vCfg) {
+      if (vCfg && !aldeaNueva()) {
         const maxAnisoU = (typeof renderer !== 'undefined' && renderer && renderer.capabilities)
           ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 4;
         const tSt = vCfg.torso || '';
@@ -25617,9 +25611,10 @@
           return;
         }
         if (part === 'cloth_detail') {
-          mesh.visible = mesh.userData.ropaInterior ? !(mode > 0 || vCfg) : !hideShortsForLowerArmor;
+          mesh.visible = mesh.userData.ropaInterior ? (mesh.userData.alta ? Boolean(vCfg && aldeaNueva()) : !(mode > 0 || (vCfg && !(aldeaNueva() && !mesh.userData.arriba)))) : !hideShortsForLowerArmor;
           const orig = originalSkinMaterials.get(mesh.uuid);
           if (orig) mesh.material = orig;
+          if (mesh.userData.ropaInterior) { const n = vCfg && aldeaNueva(); const k = n ? (mesh.userData.alta ? 1.0 : .955) : 1; mesh.scale.set(k, 1, k); if (n) mesh.material = matCalzas(); }
           return;
         }
         // Cuando hay botas puestas, el pie interior lleva forro oscuro de cuero/calcetín protector (cero piel descalza)
@@ -25634,6 +25629,7 @@
             return;
           }
         }
+        if (vCfg && aldeaNueva()) { const orig = originalSkinMaterials.get(mesh.uuid); if (/^(pelvis|thigh|shin)/.test(part)) mesh.material = matCalzas(); else if (orig) mesh.material = orig; return; }
         // Capa base diferenciada de Aldeano / Civil Moderno (respetando piel natural en mangas cortas, sin mangas, bermudas y faldas modernas)
         if (vCfg && vShirtUnderMat && vPantsUnderMat) {
           const sSt = vCfg.sleeves || 'rolled';
@@ -29395,10 +29391,88 @@
     }
     // La malla interior va a juego con la tela
     const tenirHex = (hex, tn) => { const T = TINTES[tn]; if (!T) return hex; const c = new THREE.Color(hex), h = { h: 0, s: 0, l: 0 }; c.getHSL(h); return '#' + c.setHSL(T[1] / 360, Math.min(1, Math.max(h.s, .35) * T[2]), T[3] > 1 ? .55 : h.l * T[3]).getHexString(); };
-    const pideBlender = d => { const c = STATE.fit[d.fit]; return c && STATE.fit.paintedLook && Object.keys(c).every(k => k === 'idx' || STATE.equipment[k] === c[k]) ? c : null; };
+    const pideBlender = d => { const c = STATE.fit[d.fit]; return c && STATE.fit.paintedLook && Object.keys(c).every(k => k === 'idx' || k === 'aldea' || STATE.equipment[k] === c[k]) ? c : null; };
     function petoBlenderActivo() {
       const c = pideBlender(PIEZAS_BLENDER[0]);
       return Boolean(c && PETO_BLENDER.cache[c.idx]);
+    }
+    // ---- Ropa de aldea modelada en Blender (tela simulada). Cada prenda elegida pide sus piezas; con ropa actual sigue el taller de siempre.
+    const ALDEA = {
+      torso: { peasant_tunic: 41, blacksmith_apron: 42, tavern_vest: 43, tavern_bodice: 44, merchant_doublet: 45, herb_robe: 46, woodcutter_fur_vest: 47, leather_jerkin: 48 },
+      faldon: { 41: 31, 42: 34, 43: 35, 44: 31, 45: 36, 46: 32, 47: 37, 48: 38 },
+      lower: { wool_trousers: 23, puttees_breeches: 23, tunic_skirt: 23, work_breeches: 24, leather_trousers: 25, velvet_breeches: 26, peasant_skirt: 0 },
+      sleeves: { rolled: 26, long_linen: 28, leather_bracers: 31, forge_gloves: 32 },
+      belt: { rope_pouch: 29, blacksmith_tools: 30, tavern_towel: 31, leather_pouch: 32, herbalist_satchel: 33, waterskin_knife: 34, wool_sash: 35 },
+      boots: { turnshoe: 33, blue_hose: 34, legwraps: 35, cuff_boot: 36, laced_boot: 37, fleece_boot: 38, merchant_boot: 39 },
+      head: { none: 0, cloth_cowl: 0, straw_hat: 27, kerchief: 28, work_kerchief: 29, merchant_beret: 30 },
+      claves: ['blenderTorso', 'blenderShoulders', 'blenderGloves', 'blenderCuisses', 'blenderTassets', 'blenderBelt', 'blenderBoots', 'blenderHelmet', 'blenderQuiver'],
+      // [muestra que la tiñe (s camisa, l cuero, p pantalón, a adorno, - nada), color de la pieza]
+      col: {"41": [["s", "#695d4b"], ["a", "#3a1210"], ["-", "#3a2c20"]], "42": [["s", "#35312b"], ["l", "#28190f"], ["-", "#5a4422"]], "43": [["s", "#73695a"], ["a", "#1e2417"], ["l", "#20130c"], ["-", "#4c1512"], ["-", "#5a4422"]], "44": [["s", "#73695a"], ["a", "#300e0f"], ["-", "#4a3518"], ["-", "#1d2a12"]], "45": [["a", "#270809"], ["-", "#5a4422"], ["-", "#30251a"]], "46": [["s", "#181e11"], ["-", "#414026"], ["-", "#4a2030"], ["l", "#281a10"]], "47": [["s", "#3a1210"], ["-", "#140e0e"], ["l", "#321f14"], ["-", "#5c5242"]], "48": [["s", "#3a3a2a"], ["l", "#2a1a10"], ["a", "#12180d"]], "h32": [["s", "#73695a"]], "h33": [["s", "#3a1210"], ["-", "#140e0e"], ["-", "#6a5c48"]], "h34": [["a", "#270809"], ["-", "#6d5229"]], "g26": [["s", "#73695a"]], "g27": [["s", "#3a1210"], ["-", "#140e0e"], ["-", "#6a5c48"]], "g28": [["s", "#73695a"], ["-", "#3a2a1c"]], "g29": [["s", "#3a1210"], ["-", "#140e0e"], ["-", "#6a5c48"]], "g30": [["a", "#270809"], ["-", "#928775"], ["-", "#5a4422"]], "g31": [["s", "#73695a"], ["l", "#29190f"]], "g32": [["l", "#27180f"], ["s", "#73695a"]], "m23": [["p", "#392c22"], ["-", "#38352a"]], "m24": [["p", "#1b1b1b"], ["l", "#382315"]], "m25": [["p", "#231810"]], "m26": [["p", "#141112"], ["-", "#503815"]], "e31": [["s", "#695d4b"], ["a", "#3a1210"], ["-", "#432c24"]], "e32": [["s", "#181e11"], ["-", "#414026"], ["-", "#4a2030"], ["l", "#281a10"]], "e33": [["p", "#0f1521"], ["s", "#73695a"], ["a", "#3f1210"], ["-", "#1d2a12"], ["-", "#4a3518"]], "e34": [["l", "#28190f"]], "e35": [["s", "#73695a"], ["-", "#1a2338"]], "e36": [["a", "#270809"], ["-", "#5a4422"]], "e37": [["l", "#321f14"], ["-", "#5c5242"]], "e38": [["l", "#2a1a10"]], "c29": [["l", "#28190f"], ["-", "#68573b"]], "c30": [["l", "#25170f"], ["-", "#17191b"], ["-", "#5a4422"]], "c31": [["l", "#20130c"], ["-", "#212b41"], ["-", "#686869"], ["-", "#5a4422"]], "c32": [["l", "#1b100b"], ["a", "#270809"], ["-", "#5a4422"], ["-", "#6c6048"]], "c33": [["l", "#20130c"], ["-", "#1d2b14"], ["-", "#221827"], ["-", "#57743c"], ["-", "#3d2a1a"]], "c34": [["l", "#20130c"], ["-", "#17191b"], ["-", "#5a4422"]], "c35": [["a", "#2b0d0e"], ["-", "#402f19"], ["-", "#5f564a"]], "b33": [["l", "#2b1a10"], ["s", "#655e50"], ["a", "#401210"]], "b34": [["l", "#2b1a10"], ["s", "#6e6759"], ["-", "#13192d"]], "b35": [["s", "#4e4538"], ["l", "#2a1b11"]], "b36": [["l", "#20140c"], ["-", "#181818"]], "b37": [["l", "#25170e"], ["-", "#201d16"]], "b38": [["l", "#2a1b11"], ["-", "#544a3b"], ["-", "#1d1915"]], "b39": [["l", "#130e0b"], ["-", "#3a2717"], ["-", "#131010"]], "y27": [["-", "#6d552f"], ["a", "#3a1210"], ["-", "#1d2a12"]], "y28": [["a", "#360e10"], ["-", "#5f564a"], ["-", "#3b3a20"], ["-", "#5a4422"]], "y29": [["a", "#38130d"], ["-", "#5f564a"]], "y30": [["a", "#270809"], ["-", "#5a4422"], ["-", "#5f584a"]], "s29": [["a", "#12180d"], ["l", "#281a10"]]}, camisa: {"41": "#695d4b", "42": "#35312b", "43": "#73695a", "44": "#73695a", "46": "#181e11", "48": "#3a3a2a"}
+    };
+    const aldeaNueva = () => Boolean(STATE.fit.villagerOutfit && STATE.fit.blenderTorso && STATE.fit.blenderTorso.aldea);
+    function piezasAldea(v) {
+      if (!v || !(v.torso in ALDEA.torso) || ['lower', 'sleeves', 'belt', 'boots', 'head'].some(k => !(v[k] in ALDEA[k]))) return null;
+      const CH = window.CreadorHumano, fem = Boolean(CH && CH.CONFIG && (CH.CONFIG.cara.feminine || 0) > .5), falda = v.lower === 'peasant_skirt'; let t = ALDEA.torso[v.torso];
+      if (t === 44 && !falda && !fem) t = 43; if (t === 48 && v.lower === 'tunic_skirt') t = 46;      // el corpiño es de mujer; el jubón con faldón es el sayo
+      if (PETO_BLENDER.cargando[t] === 'fallo') return null;
+      const larga = v.sleeves === 'long_linen', cuadros = t === 47, P = { blenderTorso: t, blenderShoulders: cuadros ? 33 : t === 45 ? 34 : 32, blenderGloves: larga && t === 45 ? 30 : ALDEA.sleeves[v.sleeves] + (cuadros && (larga || v.sleeves === 'rolled') ? 1 : 0), blenderCuisses: ALDEA.lower[v.lower], blenderTassets: falda ? 33 : ALDEA.faldon[t], blenderBelt: ALDEA.belt[v.belt], blenderBoots: ALDEA.boots[v.boots], blenderHelmet: ALDEA.head[v.head] };
+      if (v.head === 'cloth_cowl' && ![45, 46, 48].includes(t)) P.blenderQuiver = 29; return P;
+    }
+    function vestirAldea() {
+      const P = piezasAldea(STATE.fit.villagerOutfit), F = STATE.fit; SESGO_PIEL.value = P ? .175 : 0; if (P) F.paintedLook = true; else if (F.villagerOutfit) F.paintedLook = false;
+      ALDEA.claves.forEach(k => { if (P && P[k]) F[k] = { idx: P[k], aldea: 1 }; else if (P || F.villagerOutfit || (F[k] && F[k].aldea)) { if (FIT_DEFAULTS && k in FIT_DEFAULTS) F[k] = FIT_DEFAULTS[k]; else delete F[k]; } });
+    }
+    // Colores elegidos: sólo se tiñe lo que se aparta del color propio de la prenda
+    const MUESTRAS = { s: 'shirtColor', l: 'leatherColor', p: 'pantsColor', a: 'accentColor' };
+    // Las texturas se guardan en luz, no en pantalla: paso del color elegido al de la textura y al revés
+    const pasaHex = (h, f) => '#' + [1, 3, 5].map(i => Math.max(0, Math.min(255, Math.round(255 * f(parseInt(h.slice(i, i + 2), 16) / 255)))).toString(16).padStart(2, '0')).join('');
+    const aTextura = h => pasaHex(h, v => Math.pow(v, 2.2) * .72);
+    function colorAldea(q, base) {
+      const v = STATE.fit.villagerOutfit, c = v[MUESTRAS[q]], of = VILLAGER_PROFESSIONS.find(p => p.id === v.professionId), d = of && of.outfit[MUESTRAS[q]];
+      return !c || (d && d.toLowerCase() === c.toLowerCase()) ? base : aTextura(c.toLowerCase());
+    }
+    function tinteAldea(k) {
+      const B = aldeaNueva() && ALDEA.col[k]; if (!B) return '';
+      const T = B.map(([q, b]) => q === '-' ? b : colorAldea(q, q === 's' && /^[hg]/.test(k) ? ALDEA.camisa[STATE.fit.blenderTorso.idx] || b : b));
+      return B.every((x, i) => x[1] === T[i]) ? '' : 'a|' + B.map((x, i) => x[1] + '>' + T[i]).join('|');
+    }
+    const tintePieza = k => tinteAldea(k) || STATE.fit.tinte || '';
+    let TINTOR_ALDEA = null;
+    function tenirAldea(tex, orden) {
+      const im = tex.image, pares = orden.slice(2).split('|').map(p => p.split('>').map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255))); if (!im) return tex.clone();
+      if (!TINTOR_ALDEA) {
+        const cv = document.createElement('canvas'), gl = cv.getContext('webgl', { premultipliedAlpha: false, preserveDrawingBuffer: true }); if (!gl) return tex.clone();
+        const P = gl.createProgram(), sh = (t, src) => { const q = gl.createShader(t); gl.shaderSource(q, src); gl.compileShader(q); gl.attachShader(P, q); };
+        sh(gl.VERTEX_SHADER, 'attribute vec2 p; varying vec2 u; void main() { u = vec2(p.x + 1., 1. - p.y) * .5; gl_Position = vec4(p, 0., 1.); }');
+        sh(gl.FRAGMENT_SHADER, `precision highp float; varying vec2 u; uniform sampler2D t; uniform vec3 b[6], d[6]; uniform int n;
+          vec3 tono(vec3 c) { return c / (c.r + c.g + c.b + .06); }
+          void main() { vec4 c = texture2D(t, u); vec3 q = tono(c.rgb), m = vec3(0.); float s = 1e-5, l = c.r + c.g + c.b;
+            for (int i = 0; i < 6; i++) { if (i >= n) break; vec3 e = q - tono(b[i]); float g = log((l + .10) / (b[i].r + b[i].g + b[i].b + .10)), w = exp(-dot(e, e) * 260. - g * g * .8) + 1e-6; w *= w;
+              vec3 r = d[i] / max(b[i], vec3(.02)); s += w; m += w * r; }
+            vec3 o = c.rgb * m / s; float M = max(o.r, max(o.g, o.b)); if (M > .9) o *= (.9 + .1 * (1. - exp((.9 - M) * 4.))) / M; gl_FragColor = vec4(o, c.a); }`);
+        gl.linkProgram(P); gl.useProgram(P); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+        const a = gl.getAttribLocation(P, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+        [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([x, y]) => gl.texParameteri(gl.TEXTURE_2D, x, y));
+        TINTOR_ALDEA = { cv, gl, b: gl.getUniformLocation(P, 'b'), d: gl.getUniformLocation(P, 'd'), n: gl.getUniformLocation(P, 'n') };
+      }
+      const { cv, gl } = TINTOR_ALDEA, W = i => { const o = new Float32Array(18); pares.slice(0, 6).forEach((p, j) => o.set(p[i], j * 3)); return o; }; cv.width = im.width; cv.height = im.height; gl.viewport(0, 0, im.width, im.height);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.uniform3fv(TINTOR_ALDEA.b, W(0)); gl.uniform3fv(TINTOR_ALDEA.d, W(1)); gl.uniform1i(TINTOR_ALDEA.n, Math.min(6, pares.length)); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      const sal = document.createElement('canvas'); sal.width = im.width; sal.height = im.height; sal.getContext('2d').drawImage(cv, 0, 0);
+      const n = new THREE.CanvasTexture(sal); ['wrapS', 'wrapT', 'flipY', 'magFilter', 'minFilter', 'channel'].forEach(p => { if (tex[p] !== undefined) n[p] = tex[p]; }); n.repeat.copy(tex.repeat); n.offset.copy(tex.offset); return n;
+    }
+    // Orden de capas: cinto > falda > pantalón > calzas > piel. La capa de dentro se dibuja unos centímetros más atrás para que no asome al moverse
+    const SESGO_PIEL = { value: 0 };
+    function capaAldea(mat, u, alto) {
+      if (!mat || Object.hasOwn(mat, 'clone')) return mat; const cl = mat.clone; mat.clone = function () { return capaAldea(cl.call(this), u, alto); }; const v = typeof u === 'number' ? { value: u } : u;
+      mat.onBeforeCompile = sh => { sh.uniforms.sesgoCapa = v; sh.vertexShader = 'uniform float sesgoCapa;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n { vec4 qc = projectionMatrix * vec4(mvPosition.xy, mvPosition.z - sesgoCapa' + (alto || '') + ', 1.); gl_Position.z = qc.z / qc.w * gl_Position.w; }'); };
+      mat.customProgramCacheKey = () => 'capa' + (alto || ''); return mat;
+    }
+    const capaDe = m => { const n = m.name || ''; if (/^Calzon_Aldea/.test(n)) capaAldea(m, .09, ' * smoothstep(-.36, -.24, position.y)'); else if (/^Falda_Aldea/.test(n)) capaAldea(m, .012); else if (/^Camisa_Aldea/.test(n)) capaAldea(m, .024); };
+    // Lo que se ve por las aberturas: calzas del color del pantalón
+    let CALZAS = null;
+    function matCalzas() {
+      const v = STATE.fit.villagerOutfit, k = STATE.fit.blenderCuisses ? 'm' + STATE.fit.blenderCuisses.idx : 'e33', b = (ALDEA.col[k] || [['p', '#3a2f26']]).find(q => q[0] === 'p') || ['p', '#3a2f26'];
+      if (!CALZAS) CALZAS = new THREE.MeshStandardMaterial({ name: 'Calzas_Aldea', roughness: .95, metalness: 0 }), capaAldea(CALZAS, .16); const h = colorAldea('p', b[1]); CALZAS.color.setRGB(...[1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255 * .8)); return CALZAS;
     }
     // Devuelve true mientras falte alguna por llegar: así se hornea una sola vez, con todo puesto
     // Trozo de una malla que queda delante (s = 1) o detrás (s = -1) del eje del cuerpo
@@ -29536,7 +29610,7 @@
           // El estudio trabaja sin conversión de color: las texturas se muestran tal como están pintadas
           ['map', 'emissiveMap'].forEach(t => {
             if (!m.material[t]) return;
-            const tn = STATE.fit.tinte, kt = t + k + (tn ? '#' + tn : ''); m.material[t] = PETO_BLENDER.cache[kt] || (PETO_BLENDER.cache[kt] = tn ? tenirTextura(m.material[t], k, tn) : m.material[t].clone());
+            capaDe(m.material); const tn = tintePieza(k), kt = t + k + (tn ? '#' + tn : ''); m.material[t] = PETO_BLENDER.cache[kt] || (PETO_BLENDER.cache[kt] = tn ? (tn.startsWith('a|') ? tenirAldea(m.material[t], tn) : tenirTextura(m.material[t], k, tn)) : m.material[t].clone());
             m.material[t].colorSpace = THREE.NoColorSpace; m.material[t].anisotropy = 4;
           });
           if (!m.material.map) m.material.color.set('#c8143c');
@@ -29554,7 +29628,7 @@
           if (/^Falda/.test(m.name)) {      // tela: la mueve la simulación del estudio, con las piernas dentro
             const g = new THREE.Group(); g.name = 'Tela_' + m.name; g.userData = { isArmorShell: true, slot: d.slot, horneadoBlender: true }; g.add(m); bone.add(g);
             generatedArmorShells.push(g); slotArmorMeshes[d.slot].push(g);
-            registerFlexibleClothGroup(g, [m], { kind: 'full_skirt', uMode: 'polar', wrapU: true, nu: 18, nv: 14, pinFraction: /Asesino|Arquero|Orco/.test(m.name) ? 0.16 : 0.06, pinPow: 0.18, restReturn: 13, damping: 0.945, windAmp: 0.42, footKickBoost: 1.35, extraMargin: 0.010 }); CLOTH_SIM_ENTRIES[CLOTH_SIM_ENTRIES.length - 1].porDelante = true;
+            registerFlexibleClothGroup(g, [m], { kind: 'full_skirt', uMode: 'polar', wrapU: true, nu: 18, nv: 14, pinFraction: /_Aldea_(?!Larga)/.test(m.name) ? 0.30 : /Asesino|Arquero|Orco/.test(m.name) ? 0.16 : 0.06, pinPow: 0.18, ...(/_Aldea_(?!Larga)/.test(m.name) ? { restReturn: 40, damping: 0.90, windAmp: 0.10, footKickBoost: 0.5 } : { restReturn: 13, damping: 0.945, windAmp: 0.42, footKickBoost: 1.35 }), extraMargin: /_Aldea_/.test(m.name) ? 0.024 : 0.010 }); CLOTH_SIM_ENTRIES[CLOTH_SIM_ENTRIES.length - 1].porDelante = true;
             return;
           }
           bone.add(m); if (enMano) return;
@@ -29984,7 +30058,7 @@
     function soltarBlender() {
       const ahora = PIEZAS_BLENDER.map(d => { const c = pideBlender(d); return c && d.letra + c.idx; }).filter(Boolean), firma = ahora.join(), B = PETO_BLENDER; if (!ahora.length) return;
       B.usos = [{ firma, ahora }, ...(B.usos || []).filter(u => u.firma !== firma)].slice(0, 2);
-      const tn = STATE.fit.tinte ? '#' + STATE.fit.tinte : ''; Object.keys(B.cache).forEach(k => { const v = B.cache[k]; if (v.isTexture && k.slice((k + '#').indexOf('#')) !== tn) { v.dispose(); delete B.cache[k]; } });
+      Object.keys(B.cache).forEach(k => { const v = B.cache[k], tn = v.isTexture && tintePieza(k.replace(/^(map|emissiveMap)/, '').replace(/#.*/, '')); if (v.isTexture && k.slice((k + '#').indexOf('#')) !== (tn ? '#' + tn : '')) { v.dispose(); delete B.cache[k]; } });
       const quedan = new Set(B.usos.flatMap(u => u.ahora)), vivas = new Set(), CAPAS = ['map', 'emissiveMap', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'alphaMap'];
       const capas = (m, f) => [].concat(m.material || []).forEach(x => CAPAS.forEach(t => { if (x[t]) f(x[t]); }));
       const fuera = Object.keys(B.cache).filter(k => !quedan.has(k.replace(/^(map|emissiveMap)/, '').replace(/#.*/, ''))); if (!fuera.length) return;
@@ -29993,6 +30067,7 @@
       fuera.forEach(k => { const v = B.cache[k]; if (v.isTexture) suelta(v); else v.traverse(o => { if (o.isMesh) { o.geometry.dispose(); capas(o, suelta); [].concat(o.material).forEach(x => x.dispose()); } }); delete B.cache[k]; delete B.cargando[k]; });
     }
     function updateWardrobePieces() {
+      vestirAldea();
       if (faltanBlender()) { applyBlenderPieces(); avisoCargaBlender(); refreshActiveItemButtons(); return; }
       avisoCargaBlender();
       // Restaurar pose base del rig antes de calcular matrices de mundo para ornamentos articulados
@@ -37620,7 +37695,8 @@
     function ropaForma(c, mat, rig) {
       const pon = (g, en) => { const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; m.userData.zone = 'items'; m.userData.ropaInterior = true; en.add(m); };
       pon(mallaForma(c, 'tronco', 1, .0035, -9, .27), rig.torso); pon(mallaForma(c, 'muslo', 1, .0035, -9, .24), rig.thighL); pon(mallaForma(c, 'muslo', -1, .0035, -9, .24), rig.thighR);
-      if (femCuerpo(c) > .3) pon(mallaForma(c, 'tronco', 1, .0035, .46, 1.075), rig.torso);
+      pon(mallaForma(c, 'tronco', 1, .0035, .20, .43), rig.torso); { const a = rig.torso.children[rig.torso.children.length - 1]; a.userData.alta = true; a.visible = false; }      // calzas hasta la cintura, sólo con ropa de aldea
+      if (femCuerpo(c) > .3) { pon(mallaForma(c, 'tronco', 1, .0035, .46, 1.075), rig.torso); rig.torso.children[rig.torso.children.length - 1].userData.arriba = true; }
     }
 
 
@@ -37716,7 +37792,9 @@
         // bajo la falda larga el muslo se afina hasta la rodilla, para dejar sitio a la tela
         if (bajoFalda) for (let i = 0; i < P.length; i += 3) { const k = .80 + .20 * svz(-P[i + 1], .26, .42); P[i] *= k; P[i + 2] *= k; toca++; }
         // bajo una túnica con mangas el cuerpo no se ve: se recoge entero para que no asome al mover los brazos
-        if (cu.parent.children.some(o => o.isMesh && /^(Tunica|Hombrera)_Mago|^Hombrera_(Asesino|Arquero|Orco|Halcon|Dragon)/.test(o.name))) for (let i = 0; i < P.length; i += 3) { const k = tr ? 1 - .10 * (1 - svz(P[i + 1], .06, .14)) : .70; P[i] *= k; P[i + 2] *= k; toca++; }
+        if (cu.parent.children.some(o => o.isMesh && /^(Tunica|Hombrera)_Mago|^Hombrera_(Asesino|Arquero|Orco|Halcon|Dragon)|^Manga_Aldea_(Lino|Cuadros|Mercader)/.test(o.name))) for (let i = 0; i < P.length; i += 3) { const k = tr ? 1 - .10 * (1 - svz(P[i + 1], .06, .14)) : .70; P[i] *= k; P[i + 2] *= k; if (!tr && P[i + 1] > 0 && n.startsWith('UpperArm') && aldeaNueva()) P[i + 1] *= .45; toca++; }
+        if (tr && cu.parent.children.some(o => /^Camisa_Aldea/.test(o.name))) for (let i = 0; i < P.length; i += 3) { const a = Math.abs(P[i]); if (a > .15) { P[i] = Math.sign(P[i]) * (.15 + (a - .15) * .4); toca++; } }
+        if (tr) { const al = cu.parent.children.find(o => o.userData.alta); if (al && al.visible) { al.geometry.computeBoundingBox(); const b = al.geometry.boundingBox, yt = b.max.y - .015, cz = (b.max.z + b.min.z) / 2; for (let i = 0; i < P.length; i += 3) { const k = Math.min(1, Math.max(0, (yt - P[i + 1]) / .03)) * .13; if (k > 0) { P[i] *= 1 - k; P[i + 2] = cz + (P[i + 2] - cz) * (1 - k); toca++; } } } }
         if (toca) { HUNDIDO.set(cu, O); at.needsUpdate = true; }
       });
     }
@@ -37736,7 +37814,7 @@
     function materialPiel(parte) {
       if (PIEL_CUERPO.mats[parte]) return PIEL_CUERPO.mats[parte]; const [c, d] = texturasPiel(), [u, v] = { torso: [8, 6], cuello: [3, 2], brazo: [3, 3], antebrazo: [2, 3], muslo: [4, 5], espinilla: [3, 4] }[parte];
       const T = (q, cs) => { const t = new THREE.CanvasTexture(q); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(u, v); t.colorSpace = cs; t.anisotropy = 4; return t; };
-      return (PIEL_CUERPO.mats[parte] = new THREE.MeshStandardMaterial({ name: 'Piel_' + parte, map: T(c, THREE.SRGBColorSpace), normalMap: T(d, THREE.NoColorSpace), normalScale: new THREE.Vector2(.35, .35), roughness: .62, metalness: 0, envMapIntensity: .25, vertexColors: true, userData: { lineal: true } }));
+      return (PIEL_CUERPO.mats[parte] = (parte === 'torso' ? m => capaAldea(m, SESGO_PIEL, ' * (1. - .68 * smoothstep(-.10, -.02, position.y))') : /brazo/.test(parte) ? m => capaAldea(m, SESGO_PIEL, ' * .17') : m => m)(new THREE.MeshStandardMaterial({ name: 'Piel_' + parte, map: T(c, THREE.SRGBColorSpace), normalMap: T(d, THREE.NoColorSpace), normalScale: new THREE.Vector2(.35, .35), roughness: .62, metalness: 0, envMapIntensity: .25, vertexColors: true, userData: { lineal: true } })));
     }
     function sincronizarPielCuerpo(cfg) {
       const h = tonoPiel(cfg); Object.values(PIEL_CUERPO.mats).forEach(m => { m.color.set(h); m.userData.lineal = usaRostro(cfg.cara); }); pintarExtremos(h); if (EXTREMOS.datos) EXTREMOS.datos.mat.userData.lineal = usaRostro(cfg.cara);
@@ -37791,11 +37869,11 @@
       g.setIndex(new THREE.BufferAttribute(J.slice(0, m), 1));
     }
     function peloTrasTocado(o) {
-      const cas = slotArmorMeshes.helmet || [], ala = cas.some(q => /^Sombrero/.test(q.name)), halo = cas.some(q => q.name === 'Tiara_MagoVitral'), P = o.geometry.attributes.position; if (!ala && !halo) return;
+      const cas = slotArmorMeshes.helmet || [], toca = cas.find(q => /^(Sombrero|Panuelo|Boina)/.test(q.name)), ala = Boolean(toca), [t0, t1] = /Aldea_Paja/.test(ala && toca.name) ? [1.956, 0] : /Boina/.test(ala && toca.name) ? [1.952, 0] : /Aldea_Flores/.test(ala && toca.name) ? [1.950, .050] : /Aldea_Forja/.test(ala && toca.name) ? [1.948, .0375] : [1.951, .012], halo = cas.some(q => q.name === 'Tiara_MagoVitral'), P = o.geometry.attributes.position; if (!ala && !halo) return;
       const H = findBoneFlexible(['Head']); o.updateWorldMatrix(true, false); H.updateWorldMatrix(true, false); const M = new THREE.Matrix4().copy(H.matrixWorld).invert().multiply(o.matrixWorld), R = M.clone().invert(), v = new THREE.Vector3();
       for (let i = 0; i < P.count; i++) {
         v.fromBufferAttribute(P, i).applyMatrix4(M); const y = v.y * .9 + 1.786, z = v.z * .9 + .023;
-        if (ala) { const th = Math.atan2(v.x, z - .03), b = 1.951 - .012 * (1 - Math.cos(th)), w = THREE.MathUtils.smoothstep(y, b - .040, b), e = 1 - .45 * w; if (!w) continue; v.x *= e; v.z = (.03 + (z - .03) * e - .023) / .9; }
+        if (ala) { const th = Math.atan2(v.x, z - .03), b = t0 - t1 * (1 - Math.cos(th)), w = THREE.MathUtils.smoothstep(y, b - .040, b), cine = /^Panuelo/.test(toca.name), e = 1 - (cine ? .60 : .45) * w; if (cine) v.y -= .045 * THREE.MathUtils.smoothstep(y, 1.96, 2.03); if (!w) continue; v.x *= e; v.z = (.03 + (z - .03) * e - .023) / .9; }
         else { const t = -.098 + .012 - (y - 2.010) * .1405, w = THREE.MathUtils.smoothstep(y, 1.78, 1.85); if (z >= t || !w || y > 2.20) continue; v.z = (z + (t + (z - t) * .06 - z) * w - .023) / .9; }
         v.applyMatrix4(R); P.setXYZ(i, v.x, v.y, v.z);
       }
@@ -37849,11 +37927,11 @@
       g.setIndex(new THREE.BufferAttribute(J.slice(0, m), 1));
     }
     const peloViejoEnCapucha = () => { const c = llevaCapucha(); if (hairMeshGroup) hairMeshGroup.children.forEach(o => { if (!/ScalpCap/.test(o.name) && !(o.userData && o.userData.tarjetas)) { if (c) { o.visible = false; o.userData.bajoCapucha = true; } else if (o.userData.bajoCapucha) { o.visible = true; o.userData.bajoCapucha = false; } } }); };
-    const orejasTapadas = () => { const vo = STATE.fit && STATE.fit.villagerOutfit; return llevaCapucha() || Boolean(vo && /hood|beanie|kerchief/.test(vo.head || '')); };
+    const orejasTapadas = () => { const vo = STATE.fit && STATE.fit.villagerOutfit; return llevaCapucha() || Boolean(vo && !aldeaNueva() && /hood|beanie|kerchief/.test(vo.head || '')); };
     function ajustarMelena(forzar) {
       peloViejoEnCapucha(); if (((ROSTRO.formas.oreja_elfo || 0) > 0 || ROSTRO.piel.aros) && CABEZA.orejasBajo !== orejasTapadas()) { moldearRostro(); plegarOrejas(); }
       if (!hairGlbObj || !hairGlbObj.userData.tarjetas) return;
-      const forma = formaMelena(), arm = peloArmado(), ropa = !arm && Boolean(STATE.fit && STATE.fit.villagerOutfit); let peso = 0; if (arm || ropa) mallasPeto().forEach(o => { peso += o.geometry.attributes.position.count + o.geometry.id * .001; }); const capucha = llevaCapucha(), firma = forma + capucha + arm + ropa + peso.toFixed(3) + ((slotArmorMeshes.helmet || []).find(q => /^Sombrero|^Tiara_MagoVitral/.test(q.name)) || {}).name; if (!forzar && hairGlbObj.userData.forma === firma) return;
+      const forma = formaMelena(), arm = peloArmado(), ropa = !arm && Boolean(STATE.fit && STATE.fit.villagerOutfit); let peso = 0; if (arm || ropa) mallasPeto().forEach(o => { peso += o.geometry.attributes.position.count + o.geometry.id * .001; }); const capucha = llevaCapucha(), firma = forma + capucha + arm + ropa + peso.toFixed(3) + ((slotArmorMeshes.helmet || []).find(q => /^Sombrero|^Panuelo|^Boina|^Tiara_MagoVitral/.test(q.name)) || {}).name; if (!forzar && hairGlbObj.userData.forma === firma) return;
       hairGlbObj.userData.forma = firma; let C = null;
       hairGlbObj.traverse(o => {
         const q = o.userData.formas; if (!q) return;
@@ -40519,7 +40597,7 @@
         if (inp) inp.addEventListener('input', (e) => {
           const cfg = ensureVillagerConfig();
           cfg[prop] = e.target.value;
-          updateWardrobePieces();
+          clearTimeout(window.__tinteAldea); window.__tinteAldea = setTimeout(updateWardrobePieces, aldeaNueva() ? 180 : 0);
         });
       });
 
@@ -51907,15 +51985,15 @@ function resetCharacter() {
 
       const pal = pick(VILLAGER_PALETTES);
       const torsos = isFem
-        ? ['tavern_bodice', 'peasant_tunic', 'leather_jerkin', 'merchant_doublet']
-        : ['peasant_tunic', 'blacksmith_apron', 'leather_jerkin', 'tavern_bodice', 'merchant_doublet', 'woodcutter_fur_vest'];
+        ? ['tavern_bodice', 'tavern_bodice', 'peasant_tunic', 'leather_jerkin', 'merchant_doublet', 'herb_robe', 'tavern_vest']
+        : ['peasant_tunic', 'blacksmith_apron', 'leather_jerkin', 'tavern_vest', 'merchant_doublet', 'woodcutter_fur_vest', 'herb_robe'];
       const lowers = isFem
         ? ['peasant_skirt', 'peasant_skirt', 'tunic_skirt', 'wool_trousers', 'leather_trousers', 'work_breeches']
         : ['wool_trousers', 'wool_trousers', 'leather_trousers', 'work_breeches', 'puttees_breeches', 'tunic_skirt'];
       const sleeves = ['rolled', 'long_linen', 'leather_bracers', 'forge_gloves'];
-      const belts = ['leather_pouch', 'rope_pouch', 'blacksmith_tools', 'herbalist_satchel', 'waterskin_knife', 'tavern_towel'];
-      const boots = ['turnshoe', 'cuff_boot', 'laced_boot', 'legwraps'];
-      const heads = ['none', 'none', 'straw_hat', 'merchant_beret', 'cloth_cowl', 'kerchief'];
+      const belts = ['leather_pouch', 'rope_pouch', 'herbalist_satchel', 'waterskin_knife', 'tavern_towel', isFem ? 'wool_sash' : 'blacksmith_tools'];
+      const boots = ['turnshoe', 'cuff_boot', 'laced_boot', 'legwraps', 'blue_hose', 'fleece_boot', 'merchant_boot'];
+      const heads = ['none', 'none', 'straw_hat', 'merchant_beret', 'cloth_cowl', isFem ? 'kerchief' : 'work_kerchief'];
 
       const torso = pick(torsos);
       const cfg = {

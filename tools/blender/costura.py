@@ -151,7 +151,7 @@ class Costura:
     """Reúne las capas de una prenda y la hornea."""
 
     def __init__(s, salida, rapido=False, u=.0005):
-        s.salida, s.rapido, s.u, s.vistas, s.pend = salida, rapido, u, {}, []
+        s.salida, s.rapido, s.media, s.u, s.vistas, s.pend = salida, rapido, False, u, {}, []
 
     def capa(s, k, D, M, sup, x, y, e, caja, tris, canto=4, grupo='', forro=None, espejo=False):
         """k: letra; sup(c, f, h) → metros (h en metros); x, y, e, caja: sitio en el atlas (a 2048). forro: rectángulo del atlas para la cara de dentro."""
@@ -164,7 +164,7 @@ class Costura:
         AL, AN = max(d.AL for d, _ in s.vistas.values()), max(d.AN for d, _ in s.vistas.values()); cr = lambda A: np.pad(A, [(0, AL - A.shape[0]), (0, AN - A.shape[1])] + [(0, 0)] * (A.ndim - 2), mode='edge' if A.dtype != bool else 'constant')
         V, s.H, s.M = {}, {}, {}
         for k, (d, m) in s.vistas.items(): v = d.V(); v['col'] = ajusta(v['col']); v['al'] = v['al'].astype(bool) & m; V[k] = ({c: (cr(q) if isinstance(q, np.ndarray) and q.ndim >= 2 else q) for c, q in v.items()}, 0); s.H[k], s.M[k] = cr(d.h), cr(m & d.al.astype(bool))
-        T = s.T = Taller('', V, 0, s.salida, s.rapido); T.puentes = True; T.METAL = .7
+        T = s.T = Taller('', V, 0, s.salida, s.rapido or s.media); T.rapido = s.rapido; T.puentes = True; T.METAL = .7
         T.ORO_R = [(0, '#1c0f05'), (.3, '#4f3312'), (.58, '#8d6426'), (.8, '#c79a48'), (.94, '#f0d08a'), (1, '#fff3cf')]; T.GEMA_R = [(0, '#021a0c'), (.5, '#0d6a36'), (.85, '#36c877'), (1, '#c8ffdc')]; return T
 
     def rect(s, R, dibujar):

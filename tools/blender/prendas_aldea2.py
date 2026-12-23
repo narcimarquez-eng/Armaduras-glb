@@ -45,7 +45,7 @@ def falda_aldeana(k):
     for q in (1, -1): A.rama(900 + q * 16, 1060, -90 + q * 84, 300, -q * 100, 6, (.22, .36, .16), I, (.70, .16, .14), 8); A.rama(900 + q * 10, 990, -90 + q * 50, 220, q * 40, 5, (.22, .36, .16), I, (.20, .28, .55), 5); A.rama(900 + q * 262, 960, -90 - q * 2, 420, -q * 8, 4, (.22, .36, .16), I, (.70, .16, .14), 8)
     A.flor(900, 1000, 40, (.70, .16, .14), ri * 1.3, 6, I); A.raya([(700, 1088), (1100, 1088)], 2, (.40, .08, .09), 2, a)
     s = lambda p, sep, al: (lambda c, f, h: p(ang(c) / 360., f / al, h + sep)); q = Pano(p.F, fino=2.2)
-    k.capa('s', D, m > .5, s(p, 0, 1400), 8, 8, 1.06, (0, 0, 1800, 1340), 7000, 3); k.capa('a', A, a > .5, s(q, .011, 1400), 8, 1440, .53, (590, 0, 1210, 1130), 3200, 5); k.capa('e', E, n > .5, s(p, -.008, 1400), 380, 1440, .9, (0, 1235, 1800, 1400), 1600, 2)
+    k.capa('s', D, m > .5, s(p, 0, 1400), 8, 8, 1.06, (0, 0, 1800, 1340), 7000, 3); k.capa('a', A, a > .5, s(q, .017, 1400), 8, 1440, .53, (590, 0, 1210, 1130), 3200, 5); k.capa('e', E, n > .5, s(p, -.008, 1400), 380, 1440, .9, (0, 1235, 1800, 1400), 1600, 2)
     k.abrir(); k.cocer('Falda_Aldea_Larga', exportar_torso(), malla_cuerpo(cuerpo(N['falda']), .10, 1.3, C0, 40), ao=.06)
 
 
@@ -221,7 +221,7 @@ def _bulto(k, nombre, a, y, w, h, d, R, sep=.010, perfil=((0, .15), (.05, .55), 
     """Bolsa en volumen colgada del cinto. perfil: (de arriba abajo, anchura)."""
     p, n, t = _en(a, y, sep); f = Pch(*zip(*perfil))
     def g(U, V):
-        q = 2 * np.pi * V; s, c = np.sin(q), np.cos(q); w_ = f(U); sq = lambda x: np.sign(x) * np.abs(x)**.8; r = 1 + arr * np.sin(q * 9) * np.interp(U, [0, .1, .3, .5], [1, 1, .4, 0]); dd = np.interp(U, [0, .15, .5, .8, 1], [.35, .55, 1, 1, .3]); return p + t * (w / 2 * w_ * sq(s) * r)[..., None] + n * (d / 2 + d / 2 * dd * sq(c) * r)[..., None] + np.array([0, 0, -1]) * (h * U)[..., None]
+        q = 2 * np.pi * V + np.pi; s, c = np.sin(q), np.cos(q); w_ = f(U); sq = lambda x: np.sign(x) * np.abs(x)**.8; r = 1 + arr * np.sin(q * 9) * np.interp(U, [0, .1, .3, .5], [1, 1, .4, 0]); dd = np.interp(U, [0, .15, .5, .8, 1], [.35, .55, 1, 1, .3]); return p + t * (w / 2 * w_ * sq(s) * r)[..., None] + n * (d / 2 + d / 2 * dd * sq(c) * r)[..., None] + np.array([0, 0, -1]) * (h * U)[..., None]
     k.tira(nombre, g, fino, (101, 121), R)
 
 
@@ -278,7 +278,7 @@ def cinto_taberna(k):
 def cinto_mercader(k):
     """Cinto labrado con gran hebilla, escarcela de monedas, pergamino y daga."""
     D = Tela(1800, 140, 357); m = _cinto(D, np.array([.12, .07, .05]), 92, None); [D.boton(x, 70, 15, LATON) for x in range(75, 1800, 150) if abs(x - 900) > 100]; [D.trazo(bez((x - 40, 70), (x - 20, 36), (x + 20, 104), (x + 40, 70), 14), 3, 3, None, LATON, 'oro') for x in range(0, 1800, 150) if abs(x - 900) > 110]
-    h = D.poli([(810, 14), (990, 14), (1006, 70), (990, 126), (810, 126), (794, 70)]); D.placa(h, 14, 9, 7, 'oro', LATON * np.ones((140, 1800, 1))); D.ribete(h, 9, 5); D.joya(900, 70, 26, 26, 7); _aro(k, D, m, 92); k.abrir(); k.T.GEMA_R = [(0, '#1c0204'), (.5, '#6d0c16'), (.85, '#c8323c'), (1, '#ffc0b8')]; z = np.array([0, 0, 1.])
+    h = D.poli([(810, 14), (990, 14), (1006, 70), (990, 126), (810, 126), (794, 70)]); D.placa(h, 14, 9, 7, 'oro', LATON * np.ones((140, 1800, 1))); D.ribete(h, 9, 5); D.joya(900, 70, 26, 26, 7); _aro(k, D, m, 92); k.abrir(); k.T.GEMA_R = [(0, '#0a0102'), (.5, '#2c0408'), (.85, '#6b1218'), (1, '#c07068')]; z = np.array([0, 0, 1.])
     R, P_, M_, H = _r_cuero(k, (8, 200, 900, 480), np.array([.33, .05, .06])), k.rect((940, 200, 500, 200), lambda d, m: d.tejido(m, np.array([.74, .64, .44]), 'ante', 0, 1, 0)), _r_cuero(k, (940, 430, 500, 200), NOGAL), _r_metal(k, (1480, 200, 400, 300), LATON); _bulto(k, 'escarcela', -50, 1.214, .115, .135, .064, R, arr=.10); p, n, t = _en(-50, 1.190, .010); k.tira('frunce', cordon([p + n * .032 + t * .040 * np.sin(b) + n * .026 * np.cos(b) for b in np.linspace(0, 2 * np.pi, 22)], .0045), (21, 7), (81, 17), H)
     [k.tira(f'borla{i}', cordon([p + n * (.062 + .004 * u) + t * s * (.008 + .010 * u) - z * (.004 + .060 * u) for u in np.linspace(0, 1, 7)], [.003, .003, .003, .006, .0075, .008, .009]), (7, 9), (31, 33), H) for i, s in enumerate((1, -1))]
     p, n, t = _en(62, 1.200, .030); e = (-z * .96 + t * .28); _palo(k, 'pergamino', [p - e * .055, p + e * .11], .0175, P_, 13, 6); [k.tira(f'cinta{i}', cordon([p + e * d + n * .0185 * np.cos(b) + np.cross(e, n) * .0185 * np.sin(b) for b in np.linspace(0, 2 * np.pi, 18)], .003), (17, 6), (61, 13), R) for i, d in enumerate((-.01, .05))]
@@ -290,7 +290,7 @@ def morral(k):
     D = Tela(1800, 130, 359); m = _cinto(D, CUE * .9, 74, .5); _aro(k, D, m, 74)
     E = Tela(420, 420, 360); [E.rama(210 + 8 * (i - 4), 46, 90 - 11 * (i - 4), 300 - 40 * (i % 2), 14 * (i - 4), 10, tuple(np.array([.20, .30, .11]) * (.75 + .5 * ((i * 5) % 9) / 9)), None, (.42, .26, .50) if i % 2 else (.70, .58, .26), 7) for i in (0, 8, 2, 6, 1, 7, 3, 5, 4)]; E.cordon_([(166, 60), (254, 60)], 12, HILO * .8, 9); q = ndi.binary_closing(E.al, iterations=3)
     for i, a in enumerate((38, -30)): k.vistas[f'h{i}'] = (E, q); k.capa(f'h{i}', E, q, lambda c, f, h, a=a: polar(a + (c - 210) * .072, _rc(a + (c - 210) * .072, 1.21) + .026 + h * .9 + .01 * f / 420, 1.226 - (f - 40) * .00042, C0), 8 + 620 * i, 200, 1.4, (0, 0, 420, 420), 1100, 6)
-    k.abrir(); k.T.GEMA_R = [(0, '#0a1208'), (.5, '#27421f'), (.85, '#5d7f3c'), (1, '#c9dca0')]; z = np.array([0, 0, 1.]); R = k.rect((8, 820, 1000, 560), lambda d, m: (d.piel(m, CUE * 1.1, 0, 1, 0, 0, 0), d.piel(d.poli([(0, 380), (560, 380), (640, 420), (640, 560), (0, 560)]) + d.poli([(0, 0), (640, 0), (640, 140), (560, 180), (0, 180)]), CUE * .8, 8, 9, 7, 12, .6), [d.boton(580, y, 14) for y in (60, 500)]))
+    k.abrir(); k.T.GEMA_R = [(0, '#030603'), (.5, '#0c1809'), (.85, '#263a17'), (1, '#74844e')]; z = np.array([0, 0, 1.]); R = k.rect((8, 820, 1000, 560), lambda d, m: (d.piel(m, CUE * 1.1, 0, 1, 0, 0, 0), d.piel(d.poli([(0, 110), (540, 110), (640, 160), (640, 400), (540, 450), (0, 450)]), CUE * .8, 8, 9, 7, 12, .6), d.boton(590, 280, 14)))
     G, K_, C_ = k.rect((1040, 820, 300, 300), lambda d, m: d.placa(m, 0, 1, 0, 'gema', np.array([.25, .5, .3]) * (.8 + .5 * d.C / d.AN)[..., None])), k.rect((1380, 820, 200, 200), lambda d, m: d.tejido(m, np.array([.60, .44, .27]), 'ante', 0, 1, 0)), _r_cuero(k, (1040, 1150, 600, 200), NOGAL)
     _bulto(k, 'morral', -82, 1.226, .165, .160, .070, R, .012, ((0, .82), (.04, .94), (.3, 1), (.75, 1), (.94, .92), (1, .10)))
     for i, a in enumerate((62, 76, 90)): p, n, t = _en(a, 1.196, .028); _palo(k, f'frasco{i}', [p + z * .024, p + z * .014, p, p - z * .036, p - z * .052], [.0065, .008, .0145, .0165, .012], G, 13, 12); _palo(k, f'corcho{i}', [p + z * .020, p + z * .036], .0072, K_, 9, 4); k.tira(f'asa{i}', cordon([p - n * .010 + t * .0165 * np.cos(b) + n * .0265 * np.sin(b) * (np.sin(b) > -.2) - z * .006 for b in np.linspace(0, 2 * np.pi, 18)], .0042), (17, 7), (61, 13), C_)
@@ -342,9 +342,9 @@ def sombrero_paja(k):
     k.abrir(); k.cocer('Sombrero_Aldea_Paja', exportar_cabeza(), malla_cuerpo(CAB, 1.87, 2.0, CC), ao=.05)
 
 
-def _tela_cabeza(baja=lambda t: 1.945 - .11 * (1 - np.cos(rad(t))) / 2, hol=.018, A=1.08, B=1.10, semilla=61, alto=2.030):
+def _tela_cabeza(baja=lambda t: 1.945 - .11 * (1 - np.cos(rad(t))) / 2, hol=.018, A=1.06, B=1.04, semilla=61, alto=2.034):
     """Pañuelo ceñido: de la coronilla (fila 0) a la frente y la nuca."""
-    nv, nu = 70, 120; th = np.arange(nu) * 3.; fin = baja(th)[None]; ec = np.minimum(1.940, fin + .012); q = np.linspace(0, 1, 160)[:, None]; a = rad(3 + 87 * np.clip(q / .72, 0, 1)); d = np.clip((q - .72) / .28, 0, 1); Y = ec + (alto - ec) * np.cos(a); Y = np.where(d > 0, ec + (fin - ec) * d, Y); T_ = np.broadcast_to(th[None], Y.shape)
+    nv, nu = 70, 120; th = np.arange(nu) * 3.; fin = baja(th)[None]; hol = hol + .013 * (1 - np.cos(rad(th)))[None] / 2; ec = np.minimum(1.940, fin + .012); q = np.linspace(0, 1, 160)[:, None]; a = rad(3 + 87 * np.clip(q / .72, 0, 1)); d = np.clip((q - .72) / .28, 0, 1); Y = ec + (alto - ec) * np.cos(a); Y = np.where(d > 0, ec + (fin - ec) * d, Y); T_ = np.broadcast_to(th[None], Y.shape)
     R = np.where(d > 0, CAB(T_, np.clip(Y, 1.865, 1.940)) + hol - .010 * d, (CAB(T_, np.broadcast_to(np.clip(ec, 1.865, 1.940), Y.shape)) + hol) * np.sin(a)**.92); G = polar(T_, R, Y, CC); l = np.concatenate([np.zeros((1, nu)), np.cumsum(np.linalg.norm(np.diff(G, axis=0), axis=2), 0)]); l /= l[-1:]; P = np.stack([np.stack([np.interp(np.linspace(0, 1, nv), l[:, i], G[:, i, k]) for i in range(nu)], 1) for k in range(3)], -1); P = ndi.gaussian_filter1d(ndi.gaussian_filter1d(P, 1.2, axis=0, mode='nearest'), 1.0, axis=1, mode='wrap')
     s = np.zeros((nv, 1)); s[-3:] = 1; s[:4] = 1; n = Pano(P).n[:, 3:-3]; return Pano(simular(P, A, B, s, [solido(P[2:] - n[2:] * .010)], pasos=36, rigidez=.3, gravedad=.4, meneo=.0025, bulto=4, semilla=semilla))
 
@@ -382,7 +382,7 @@ def boina(k):
     F.raya(e, np.linspace(4, 1.2, 60), (.85, .78, .62), 4); q = q > .5; z0 = p(290 / 360., .50); d1, d2 = np.array([-.10, .62, .78]), np.array([.35, .75, -.55]); d1 /= np.linalg.norm(d1); d2 = d2 - d1 * (d1 @ d2); d2 /= np.linalg.norm(d2); nn = np.array([-1., 0, 0])
     k.capa('f', F, q, lambda c, f, h: z0 + nn * .012 + d1 * ((740 - f) * .00036)[..., None] + d2 * ((c - 150) * .00036 - .10 * ((740 - f) * .00036)**2 * -8)[..., None] + nn * (h + .02 * np.sin((740 - f) / 740 * np.pi))[..., None], 8, 1160, 1.1, (0, 0, 300, 760), 1500, 3)
     B = Tela(300, 300, 379); b = B.poli([(150 + 120 * np.cos(t), 150 + 120 * np.sin(t)) for t in np.linspace(0, 2 * np.pi, 50)[:-1]]); B.placa(b, 0, 20, 14, 'oro', LATON * np.ones((300, 300, 1))); B.ribete(b, 18, 9); B.joya(150, 150, 46, 46, 12); k.capa('b', B, b > .5, lambda c, f, h: z0 + nn * (.014 + h)[..., None] + np.array([0, 1., 0]) * ((150 - c) * .00016)[..., None] + np.array([0, 0, 1.]) * ((150 - f) * .00016)[..., None], 400, 1160, 1.6, (0, 0, 300, 300), 900, 16)
-    k.abrir(); k.T.GEMA_R = [(0, '#1c0204'), (.5, '#6d0c16'), (.85, '#c8323c'), (1, '#ffc0b8')]; k.cocer('Boina_Aldea_Mercader', exportar_cabeza(), malla_cuerpo(CAB, 1.87, 2.0, CC), ao=.05)
+    k.abrir(); k.T.GEMA_R = [(0, '#0a0102'), (.5, '#2c0408'), (.85, '#6b1218'), (1, '#c07068')]; k.cocer('Boina_Aldea_Mercader', exportar_cabeza(), malla_cuerpo(CAB, 1.87, 2.0, CC), ao=.05)
 
 
 PRENDAS = {q.__name__: q for q in (faldon_tunica, faldon_sayo, falda_aldeana, mandil_forja, delantal, faldon_jubon, faldon_zamarra, faldon_coleto, zapato_media, zapato_azul, vendas, bota_vuelta, bota_cordones, bota_borrego, bota_mercader, soga, cinto_forja, cinto_taberna, cinto_mercader, morral, cinto_monte, faja_aldeana, sombrero_paja, panuelo, bandana, boina)}

@@ -341,8 +341,8 @@ def _calzon(k, nombre, col, clase='lana', hilo=2.2, tira=.72, extra=None, p=None
     k.capa('m', D, m > .5, lambda c, f, h: p(vu(c), f / 1000., h), 8, 8, 1.84, (0, 0, 1100, 1000), 4600, 4); k.abrir(); k.cocer(nombre, par('Thigh', hueso('Thigh_L')), CUERPO_MUSLO())
 
 
-def calzon(k): _calzon(k, 'Calzon_Aldea_Lana', LANA * 1.25, extra=lambda D, m: D.remiendo(60, 760, 190, 170, 5, np.array([.25, .235, .17]), 'lana', HILO))
-def calzon_gris(k): _calzon(k, 'Calzon_Aldea_Gris', np.array([.17, .165, .17]), hilo=2.6, extra=lambda D, m: D.piel(D.poli([(-10, 690), (150, 690), (150, 900), (-10, 900)]) + D.poli([(980, 690), (1110, 690), (1110, 900), (980, 900)]), CUERO, 5, 7, 5, 11))
+def calzon(k): _calzon(k, 'Calzon_Aldea_Lana', LANA * 1.25, extra=lambda D, m: D.remiendo(520, 760, 190, 170, 5, np.array([.25, .235, .17]), 'lana', HILO))
+def calzon_gris(k): _calzon(k, 'Calzon_Aldea_Gris', np.array([.17, .165, .17]), hilo=2.6, extra=lambda D, m: D.piel(D.poli([(400, 690), (700, 690), (716, 800), (690, 905), (410, 905), (384, 800)]), CUERO, 5, 7, 5, 11))
 
 
 def calzon_cuero(k):
