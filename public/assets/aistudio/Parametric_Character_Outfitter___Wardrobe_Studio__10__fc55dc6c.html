@@ -2350,8 +2350,21 @@
         fit: { paintedLook: true, paintedDye: true,
                blenderTorso: { idx: 31, torso: 5 }, blenderShoulders: { idx: 22, torso: 5 }, blenderGloves: { idx: 16, gloves: 0 }, blenderCuisses: { idx: 17, cuisses: 0 },
                blenderBelt: { idx: 19, belt: 0 }, blenderTassets: { idx: 21, tassets: 0 }, blenderBoots: { idx: 23, boots: 0 },
-               blenderBow: { idx: 91, weapon: 71 }, blenderQuiver: { idx: 20, weapon: 71 }, gemColor: '#1f5fd0' },
+               blenderBow: { idx: 91, weapon: 71 }, blenderQuiver: { idx: 20, weapon: 71 }, gemColor: '#1547b4' },
         colors: { secondaryColor: '#b98a3c', clothColor: '#141927', surfaceTexture: 'lion_painted' }
+      },
+      {
+        name: '★ Caballero Dragón (Blender)',
+        desc: 'Armadura pesada completa hecha en Blender: coraza de obsidiana con alas plegadas y un corazón de brasa sujeto por garras, hombreras de cabeza de dragón con cuernos, brazales con espolones, cinto con el ojo del dragón, faldar de escamas y paños rojo sangre que se mueven al andar, quijotes, grebas con espolón, corona de cuernos y mandoble de fuego',
+        gear: { underlayer: 1, helmet: 0, shoulders: 0, torso: 5, gloves: 0, belt: 0, tassets: 0, cuisses: 0, knees: 0, boots: 0, weapon: 2, shield: 0 },
+        texturePreset: 'dynasty_celestial_rose',
+        glow: '#ff6a1a',
+        fit: { paintedLook: true, paintedDye: true,
+               blenderTorso: { idx: 32, torso: 5 }, blenderShoulders: { idx: 23, torso: 5 }, blenderGloves: { idx: 17, gloves: 0 }, blenderCuisses: { idx: 18, cuisses: 0 },
+               blenderBelt: { idx: 20, belt: 0 }, blenderTassets: { idx: 22, tassets: 0 }, blenderBoots: { idx: 24, boots: 0 }, blenderHelmet: { idx: 18, helmet: 0 },
+               blenderWeapon: { idx: 92, weapon: 2 },
+               gemColor: '#ff5a10' },
+        colors: { secondaryColor: '#8a4c1e', clothColor: '#2a0608', surfaceTexture: 'lion_painted' }
       },
       {
         name: '2. Paladín Solar Sagrado (Blanco & Oro)',
@@ -29403,7 +29416,7 @@
           m.scale.copy(esc); m.castShadow = m.receiveShadow = true;
           m.userData.isArmorShell = true; m.userData.slot = d.slot; m.userData.horneadoBlender = true;
           if (cintura) cenirCintura(m, bone, d.slot, cintura);
-          if (/^Falda_(Orco|Halcon)/.test(m.name)) {
+          if (/^Falda_(Orco|Halcon|Dragon)/.test(m.name)) {
             [1, -1].forEach(s => {
               const q = new THREE.Mesh(mediaMalla(m.geometry, s), m.material), g = new THREE.Group(); q.name = m.name + (s > 0 ? '' : '_Detras'); q.scale.copy(m.scale); q.position.copy(m.position); q.castShadow = q.receiveShadow = true; Object.assign(q.userData, m.userData);
               g.name = 'Tela_' + q.name; g.userData = { isArmorShell: true, slot: d.slot, horneadoBlender: true }; g.add(q); bone.add(g); generatedArmorShells.push(g); slotArmorMeshes[d.slot].push(g);
@@ -37107,7 +37120,7 @@
       mateo:   { n: 'Mateo', d: 'Juglar', q: ['esbelto', 'joven', '#c4926c', '#54351c', 'p_rizos', ['#1c0f08', '#4c2a14', '#9a6334'], {}, { barba: 'completa', barbaF: .15 }] },
       aelis:   { n: 'Aelis', d: 'Elfa de plata', q: ['mujer', 'elfa', '#f2bfaa', '#7fa3c4', 'p_elfica', ['#c2c7d3', '#eef1f7', '#ffffff'], {}, {}] },
       gromak:  { n: 'Gromak', d: 'Campeón orco', q: ['orco', 'orco', '#77824a', '#a06a22', 'p_orco', ['#0c0b0d', '#2c2b30', '#6d6e78'], {}, {}] },
-      darian:  { n: 'Darian', d: 'Explorador del halcón', q: ['hombre', 'galan', '#dba088', '#53665a', 'p_halcon', ['#2e1a10', '#6b4128', '#a87450'], {}, {}] },
+      darian:  { n: 'Darian', d: 'Explorador del halcón', q: ['hombre', 'galan', '#dba088', '#53665a', 'p_halcon', ['#21150e', '#4d3322', '#83603f'], {}, {}] },
       riven:   { n: 'Riven', d: 'Príncipe de plata', q: ['esbelto', 'elfo', '#e4bfae', '#7f9fd6', 'p_revuelto', ['#6f7688', '#dfe6f2', '#ffffff'], {}, {}] },
       aldara:  { n: 'Aldara', d: 'Anciana sabia', q: ['anciana', 'dama', '#dcae94', '#6f93a8', 'p_mono', ['#8d8f96', '#e4e6ea', '#ffffff'], { edad: .95, mejillas: -.2, ojo_grande: 0 }, { cejas: 'finas', labiosF: .15 }] }
     };
@@ -37329,7 +37342,7 @@
     // Con guantelete, la mano de dentro lleva guante de cuero
     function vestirManos() {
       if (!EXTREMOS.datos || !mannequinRoot) return; ['L', 'R'].forEach(l => {
-        const m = mannequinRoot.getObjectByName('PielMano_' + l); if (!m) return; let cubre = false, negro = false, oscuro = false, pardo = false; m.parent.traverse(o => { if (/^(Gauntlet_|GauntletFingerLame|Guantelete)/.test(o.name)) cubre = true; if (/_Asesino/.test(o.name)) negro = true; if (/_Arquero/.test(o.name)) oscuro = true; if (/_Halcon/.test(o.name)) pardo = true; });
+        const m = mannequinRoot.getObjectByName('PielMano_' + l); if (!m) return; let cubre = false, negro = false, oscuro = false, pardo = false; m.parent.traverse(o => { if (/^(Gauntlet_|GauntletFingerLame|Guantelete)/.test(o.name)) cubre = true; if (/_(Asesino|Dragon)/.test(o.name)) negro = true; if (/_Arquero/.test(o.name)) oscuro = true; if (/_Halcon/.test(o.name)) pardo = true; });
         if (cubre && pardo) m.material = EXTREMOS.guantePardo || (EXTREMOS.guantePardo = new THREE.MeshStandardMaterial({ name: 'Guante_Pardo', color: '#1f100a', roughness: .58, metalness: 0, normalMap: EXTREMOS.datos.rel, normalScale: new THREE.Vector2(.8, -.8), envMapIntensity: .55 }));
         else if (cubre && oscuro) m.material = EXTREMOS.guanteOscuro || (EXTREMOS.guanteOscuro = new THREE.MeshStandardMaterial({ name: 'Guante_Oscuro', color: '#0a0b13', roughness: .62, metalness: 0, normalMap: EXTREMOS.datos.rel, normalScale: new THREE.Vector2(.8, -.8), envMapIntensity: .5 }));
         else if (cubre && negro) m.material = EXTREMOS.guanteNegro || (EXTREMOS.guanteNegro = new THREE.MeshStandardMaterial({ name: 'Guante_Negro', color: '#0b0a0d', roughness: .62, metalness: 0, normalMap: EXTREMOS.datos.rel, normalScale: new THREE.Vector2(.8, -.8), envMapIntensity: .5 }));
@@ -37557,7 +37570,7 @@
         // bajo la falda larga el muslo se afina hasta la rodilla, para dejar sitio a la tela
         if (bajoFalda) for (let i = 0; i < P.length; i += 3) { const k = .80 + .20 * svz(-P[i + 1], .26, .42); P[i] *= k; P[i + 2] *= k; toca++; }
         // bajo una túnica con mangas el cuerpo no se ve: se recoge entero para que no asome al mover los brazos
-        if (cu.parent.children.some(o => o.isMesh && /^(Tunica|Hombrera)_Mago|^Hombrera_(Asesino|Arquero|Orco|Halcon)/.test(o.name))) for (let i = 0; i < P.length; i += 3) { const k = tr ? 1 - .10 * (1 - svz(P[i + 1], .06, .14)) : .70; P[i] *= k; P[i + 2] *= k; toca++; }
+        if (cu.parent.children.some(o => o.isMesh && /^(Tunica|Hombrera)_Mago|^Hombrera_(Asesino|Arquero|Orco|Halcon|Dragon)/.test(o.name))) for (let i = 0; i < P.length; i += 3) { const k = tr ? 1 - .10 * (1 - svz(P[i + 1], .06, .14)) : .70; P[i] *= k; P[i + 2] *= k; toca++; }
         if (toca) { HUNDIDO.set(cu, O); at.needsUpdate = true; }
       });
     }
@@ -37645,7 +37658,7 @@
         if (r < .27 && r > R[i]) R[i] = r; if (r < .36 && p.y > alto[k]) alto[k] = p.y;
       };
       mallasPeto().forEach(o => {
-        guarda = /^Hombrera_(Orco|Halcon)/.test(o.name); o.updateWorldMatrix(true, false); if (o.userData.soloMedida || !o.geometry.attributes.position) return; const g = o.geometry, P = g.attributes.position, I = g.index, n = I ? I.count : P.count; M.multiplyMatrices(inv, o.matrixWorld);
+        guarda = /^Hombrera_(Orco|Halcon|Dragon)/.test(o.name); o.updateWorldMatrix(true, false); if (o.userData.soloMedida || !o.geometry.attributes.position) return; const g = o.geometry, P = g.attributes.position, I = g.index, n = I ? I.count : P.count; M.multiplyMatrices(inv, o.matrixWorld);
         for (let t = 0; t < n; t += 3) { v.set(0, 0, 0); for (let q = 0; q < 3; q++) { a.fromBufferAttribute(P, I ? I.getX(t + q) : t + q).applyMatrix4(M); mete(a); v.add(a); if (q) { b.lerp(a, .5); mete(b); } b.copy(a); } mete(v.multiplyScalar(1 / 3)); }
       });
       const al = Array.from(alto, (_, k) => Math.max(...[-1, 0, 1].map(d => alto[(k + d + NA) % NA])));

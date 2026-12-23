@@ -336,6 +336,7 @@ class Taller:
     ACERO_R = [(0, '#0b0d13'), (.35, '#151a22'), (.62, '#262e3a'), (.84, '#434f5e'), (1, '#76848f')]
     PLATA_R = [(0, '#1b2029'), (.35, '#3b4552'), (.62, '#71808f'), (.84, '#b3c1cc'), (1, '#f2f7fa')]
     CUERO_R = [(0, '#120805'), (.35, '#341a10'), (.65, '#643420'), (.88, '#99593a'), (1, '#cf9a74')]
+    BRASA = False                                  # la gema arde: su brillo es el del dibujo, no el de la luz que recibe
     GEMA_R = [(0, '#0a3a66'), (.5, '#1d8fd6'), (.85, '#7fd8ff'), (1, '#f0fdff')]
 
     def pintar(s, tinta=(0.02, 0.27)):
@@ -350,7 +351,7 @@ class Taller:
         C = C * (1 - g) + rampa(L, s.ORO_R) * (0.30 + 0.70 * to)[..., None] * g
         C = C * (1 - ma) + s.COLOR * (0.45 + 0.9 * L)[..., None] * ma
         C = C * (1 - te) + s.COLOR * (0.35 + 1.0 * L)[..., None] * te
-        C = C * (1 - ge) + rampa(np.clip(L * 1.1, 0, 1), s.GEMA_R) * ge
+        C = C * (1 - ge) + rampa(np.clip(lum / .5, 0, 1) if s.BRASA else np.clip(L * 1.1, 0, 1), s.GEMA_R) * ge
         C = C * (1 - s.BOCA[..., None]) + np.array([.20, .035, .03]) * s.BOCA[..., None]
         g, ge, cu = g[..., 0], ge[..., 0], np.maximum(cu, te)[..., 0]
         ORM = np.stack([0.35 + 0.65 * AO, np.clip(0.42 - 0.08 * g + 0.25 * (1 - np.where(g > .5, to, ta)) - .25 * ge + .28 * cu, .08, 1), np.clip(s.METAL + (0.70 - s.METAL) * g, 0, 1) * (1 - ge) * (1 - cu)], -1)
