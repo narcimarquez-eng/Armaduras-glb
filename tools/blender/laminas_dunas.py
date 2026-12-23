@@ -48,7 +48,7 @@ GRANATE, SOMBRA = TEJA * .7, TURQUESA
 
 def daga():
     """Cimitarra: hoja ancha y curva con grabados, y guarda en ese. La punta, arriba."""
-    D = Sombra(620, 1100, 114); cx = 300; t = np.linspace(0, 1, 90); L = 860; x = cx - 52 * np.sin(np.pi * np.clip(t * 1.05, 0, 1)) + 168 * t**2.6; y = 884 - L * t; iz = np.interp(t, [0, .3, .62, .80, 1], [25, 26, 31, 37, .5]); de = np.interp(t, [0, .3, .62, .72, .86, 1], [25, 27, 36, 30, 18, .5])
+    D = Sombra(620, 1100, 114); cx = 300; t = np.linspace(0, 1, 90); L = 822; x = cx - 52 * np.sin(np.pi * np.clip(t * 1.05, 0, 1)) + 168 * t**2.6; y = 884 - L * t; iz = np.interp(t, [0, .3, .62, .80, 1], [25, 26, 31, 37, 2.5]); de = np.interp(t, [0, .3, .62, .72, .86, 1], [25, 27, 36, 30, 18, 2.5])
     m = D.poli(np.concatenate([np.stack([x - iz, y], 1), np.stack([x + de, y], 1)[::-1]]).tolist()); D.placa(m, 0, 22, 12, 'plata', np.array([.64, .66, .70])); xx = np.interp(D.F, y[::-1], x[::-1]); v = np.interp(D.F, y[::-1], t[::-1]); c = np.exp(-((D.C - xx - 8) / 5.5)**2) * suave(.02, .06, v) * suave(.74, .66, v) * (m > .5); D.h -= 5 * c; D.col *= (1 - .55 * c)[..., None]
     onda = np.sin(D.F / 9 + 2.4 * np.sin(D.C / 7 + D.F / 31)) * (m > .5) * suave(4, 10, dentro(m)); D.col *= (1 + .09 * onda)[..., None]
     for k in np.linspace(.06, .30, 6): i = int(k * 89); p = (x[i] - 6, y[i]); q = D.poli([(p[0], p[1] - 13), (p[0] + 8, p[1]), (p[0], p[1] + 13), (p[0] - 8, p[1])]); D.placa(q, 9, 4, 3, 'oro', ORO * .85)
@@ -56,7 +56,7 @@ def daga():
         G = np.array(bez((cx, 904), (cx + s * 60, 900 - s * 14), (cx + s * 108, 904 + s * 4), (cx + s * 102, 904 - s * 50), 26)); T_ = np.gradient(G, axis=0); N_ = np.stack([-T_[:, 1], T_[:, 0]], 1) / np.maximum(np.hypot(*T_.T), 1e-6)[:, None] * np.linspace(17, 9, 26)[:, None]; g = D.poli(np.concatenate([G + N_, (G - N_)[::-1]]).tolist()); g = np.maximum(g, np.clip(15 - np.hypot(D.C - G[-1][0], D.F - G[-1][1]), 0, 1)); D.placa(g, 12, 12, 10, 'oro', ORO * .85)
     q = D.poli(espejar([(0, 838), (24, 872), (34, 906), (22, 938), (0, 960)], cx)); D.placa(q, 18, 14, 11, 'oro', ORO * .85); D.joya(cx, 904, 11, 20, 5)
     from scipy import ndimage as ndi
-    a = D.al.copy(); lab, n = ndi.label(a); a = lab == 1 + int(np.argmax(ndi.sum(a, lab, range(1, n + 1)))); return {'c': D}, {'c': a}
+    a = D.al.copy(); lab, n = ndi.label(a); a = lab == 1 + int(np.argmax(ndi.sum(a, lab, range(1, n + 1)))); e = dentro(a * 1.0); D.h = np.where(a, np.clip(D.h + 12, 0, None) * np.clip(e / 9, 0, 1), 0); return {'c': D}, {'c': a}      # las dos caras se cierran en el filo
 
 
 def capucha():
