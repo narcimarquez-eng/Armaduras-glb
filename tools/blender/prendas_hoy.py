@@ -82,9 +82,14 @@ def _debajo(cam, mg, mb, n=44):
     D, E, mf, me = cam; q = lambda m: ndi.binary_erosion(m > .5, iterations=n); return D, E, (np.asarray(mf) > .5) & ~q(mg), (np.asarray(me) > .5) & ~q(mb) & (E.F < 260)
 
 
-def _camiseta(col, clase='jersey', ancho=126, hondo=92, sem=281, cuello=True, sisa=None, detras=36, dibujo=None):
+def _cuello_redondo(d, ancho, hondo, baja):
+    """Escote que además baja por los lados y la nuca, con la esquina redondeada."""
+    c = escote(d, ancho, hondo); return c if not baja else 1.0 * (ndi.gaussian_filter(np.maximum(c, d.F < baja).astype(float), 30, mode='nearest') > .5)
+
+
+def _camiseta(col, clase='jersey', ancho=126, hondo=92, sem=281, cuello=True, sisa=None, detras=36, dibujo=None, baja=0):
     """Camiseta de cuello redondo: (dibujos, máscaras)."""
-    D, E = Tela(AN, AL, sem), Tela(AN, AL, sem + 1); m = contorno_torso(D); O, Q = escote(D, ancho, hondo), escote(E, ancho, detras); co = np.asarray(col); out = []
+    D, E = Tela(AN, AL, sem), Tela(AN, AL, sem + 1); m = contorno_torso(D); O, Q = (_cuello_redondo(d, ancho, h, baja) for d, h in ((D, hondo), (E, max(detras, baja + 12)))); co = np.asarray(col); out = []
     for d, c, det in ((D, O, 0), (E, Q, 1)):
         z = m * (c < .5)
         if sisa: z = z * (np.minimum(*(np.hypot((d.C - (CX + s * 441)) / sisa[0], (d.F - sisa[2]) / sisa[1]) for s in (1, -1))) > 1)
@@ -99,14 +104,14 @@ def _camiseta(col, clase='jersey', ancho=126, hondo=92, sem=281, cuello=True, si
 def camiseta(k):
     """Camiseta de algodón con cuello de canalé y un ribete de color en el pecho."""
     def f(d, m, det): d.costura([(CX + 300, 520), (CX + 306, 1240)], 4, BLANCO * .7, 2, False)
-    D, E, a, b = _camiseta(BLANCO, dibujo=f); D.tejido(D.poli([(CX + 130, 420), (CX + 176, 420), (CX + 176, 470), (CX + 153, 484), (CX + 130, 470)]), ROJO2, 'sarga', 3, 3, 2); p = tela_hoy(1.115, .015, .018, .012, 1.05, 1.04, .9, 72, suelto=True); torso_hoy(k, 'Camisa_Aldea_Camiseta', [('fb', D, E, a, b, p, (4800, 3800), 3)])
+    D, E, a, b = _camiseta(BLANCO, dibujo=f, hondo=112, baja=46); D.tejido(D.poli([(CX + 130, 420), (CX + 176, 420), (CX + 176, 470), (CX + 153, 484), (CX + 130, 470)]), ROJO2, 'sarga', 3, 3, 2); p = tela_hoy(1.115, .015, .018, .012, 1.05, 1.04, .9, 72, suelto=True); torso_hoy(k, 'Camisa_Aldea_Camiseta', [('fb', D, E, a, b, p, (4800, 3800), 3)])
 
 
 def tirantes(k):
     """Camiseta sin mangas con vivo de color y rayas en el pecho."""
     def f(d, m, det): [d.tejido(m * (np.abs(d.F - y) < w), c, 'jersey', .5, 2, 0) for y, w, c in ((650, 26, np.array([.06, .36, .55])), (712, 13, np.array([.75, .30, .08])))]
-    D, E, a, b = _camiseta(BLANCO, ancho=176, hondo=225, detras=120, cuello=False, sisa=(176, 260, 300), dibujo=f, sem=283)
-    for d, c in ((D, escote(D, 176, 225)), (E, escote(E, 176, 120))): z = 1.0 * (dentro(1 - c) < 16) * (a if d is D else b); d.tejido(z, np.array([.06, .36, .55]), 'canale', 2, 3, 2)
+    D, E, a, b = _camiseta(BLANCO, ancho=176, hondo=245, detras=140, cuello=False, sisa=(182, 205, 316), dibujo=f, sem=283, baja=62)
+    for d, c in ((D, _cuello_redondo(D, 176, 245, 62)), (E, _cuello_redondo(E, 176, 140, 62))): z = 1.0 * (dentro(1 - c) < 16) * (a if d is D else b); d.tejido(z, np.array([.06, .36, .55]), 'canale', 2, 3, 2)
     p = tela_hoy(1.115, .014, .018, .009, 1.05, 1.04, .9, 73, suelto=True); torso_hoy(k, 'Camisa_Aldea_Tirantes', [('fb', D, E, a, b, p, (4600, 3600), 3)])
 
 
@@ -320,10 +325,10 @@ def chaleco_obra(k):
 _br, _an = cuerpo(N['brazo'], liso_=1.2), cuerpo(N['antebrazo'], liso_=1.2)
 
 
-def tela_brazo(hol=.014, hasta=-.298, sobra=.5, rigidez=.6, semilla=91, bajo=None, suelto=False, bajo_codo=0.0):
+def tela_brazo(hol=.014, hasta=-.298, sobra=.5, rigidez=.6, semilla=91, bajo=None, suelto=False, bajo_codo=0.0, polo=14):
     """Manga de arriba: nace cerrada sobre el hombro y llega hasta donde se diga."""
-    bajo = hol if bajo is None else bajo; nv, nu = 80, 110; TH = np.broadcast_to(np.arange(nu) * 360 / nu, (nv, nu)); t = np.linspace(0, 1, nv); ang = rad(14 + 76 * np.clip(t / .22, 0, 1)); y = np.where(t < .22, .070 * np.cos(ang), np.interp(t, [.22, 1], [0, hasta])); Y = np.broadcast_to(y[:, None], (nv, nu)); f = lambda th, y: np.maximum(np.minimum(_br(th, np.clip(y, -.24, -.02)), .062), .048); h = np.interp(y, [hasta, hasta * .6, -.05, 0, .066], [bajo, hol, hol, .010, .008]); fin = np.interp(y, [hasta, hasta + .07], [1, 0])[:, None] * (bajo_codo > 0); P = polar(TH, ((f(TH, Y) + h[:, None]) * (1 - fin) + (.050 + bajo_codo) * fin - (.0055 * suave(hasta + .012, hasta, Y) if bajo_codo else 0)) * np.where(t < .22, np.sin(ang), 1)[:, None], Y)
-    s = np.zeros((nv, 1)); s[:8] = 1; s[-2:] = 0 if suelto else 1; A = np.interp(y, [hasta, 0], [1 + .05 * sobra, 1 + .03 * sobra]); B = np.interp(y, [hasta, hasta * .5, 0], [1 + .34 * sobra, 1 + .20 * sobra, 1 + .06 * sobra]); TH, Y = np.meshgrid(np.arange(60) * 6., np.linspace(.03, hasta - .03, 60)); return Pano(simular(P, A, B, s, [solido(polar(TH, f(TH, Y), Y))], pasos=42, rigidez=rigidez, gravedad=.12, meneo=.0022, bulto=4, semilla=semilla))
+    bajo = hol if bajo is None else bajo; nv, nu = 80, 110; TH = np.broadcast_to(np.arange(nu) * 360 / nu, (nv, nu)); t = np.linspace(0, 1, nv); ang = rad(polo + (90 - polo) * np.clip(t / .22, 0, 1)); y = np.where(t < .22, .070 * np.cos(ang), np.interp(t, [.22, 1], [0, hasta])); Y = np.broadcast_to(y[:, None], (nv, nu)); f = lambda th, y: np.maximum(np.minimum(_br(th, np.clip(y, -.24, -.02)), .062), .048); h = np.interp(y, [hasta, -.15, -.06, 0, .066], [bajo, hol, .35 * hol + .0065, .009, .007]); fin = np.interp(y, [hasta, hasta + .07], [1, 0])[:, None] * (bajo_codo > 0); P = polar(TH, ((f(TH, Y) + h[:, None]) * (1 - fin) + (.050 + bajo_codo) * fin - (.0055 * suave(hasta + .012, hasta, Y) if bajo_codo else 0)) * np.where(t < .22, np.sin(ang), 1)[:, None], Y)
+    s = np.zeros((nv, 1)); s[:20, 0] = 1; s[20:34, 0] = np.linspace(.9, .05, 14); s[-2:] = 0 if suelto else 1; A = np.interp(y, [hasta, 0], [1 + .05 * sobra, 1 + .03 * sobra]); B = np.interp(y, [hasta, min(hasta * .5, -.10), -.05, 0], [1 + .34 * sobra, 1 + .20 * sobra, 1 + .02 * sobra, 1]); TH, Y = np.meshgrid(np.arange(60) * 6., np.linspace(.03, hasta - .03, 60)); return Pano(simular(P, A, B, s, [solido(polar(TH, f(TH, Y), Y))], pasos=42, rigidez=rigidez, gravedad=.12, meneo=.0022, bulto=4, semilla=semilla))
 
 
 def tela_ante(hol=.012, puno=.007, y1=-.258, sobra=.5, rigidez=.6, semilla=92, codo=.047):
@@ -348,14 +353,24 @@ def malla_en(f, y0, y1, M):
     a, b = malla_cuerpo(f, y0, y1); return a @ M[:3, :3].T + M[:3, 3], b
 
 
+def empalma(alto, bajo, A, B, y1, escala=1.0, cae=.075):
+    """Codo y rodilla: iguala el borde de la tela de arriba (hueso A, acaba en y1) y el arranque de la de abajo (hueso B) para que se vean como una sola. escala: lo que el estudio agranda la de abajo."""
+    F, G = alto.F.copy(), bajo.F.copy(); cil = lambda P: (np.degrees(np.arctan2(P[..., 0], -P[..., 1])) % 360, np.hypot(P[..., 0], P[..., 1]), P[..., 2])
+    t, r, y = cil(F); z = (y > y1 + .012) & (y < y1 + .040); q = np.arange(120) * 3.; ordena = lambda T, V: np.interp(q, *(lambda o: (np.concatenate([T[o] - 360, T[o], T[o] + 360]), np.concatenate([V[o]] * 3)))(np.argsort(T))); R = ndi.gaussian_filter1d(np.array([r[z][abs((t[z] - a + 180) % 360 - 180) < 9].mean() for a in q]), 2, mode='wrap'); en = lambda V, T: np.interp(T, np.append(q, 360), np.append(V, V[0]))
+    w = 1 - suave(y1 + .018, y1 + .060, y); n = (r * (1 - w) + w * en(R, t)) * (1 - .10 * suave(y1 + .011, y1, y)); F[..., :2] *= (n / np.maximum(r, 1e-6))[..., None]
+    M = np.linalg.inv(B) @ A; h = polar(q, R, np.full(120, y1 + .010)); H = h @ M[:3, :3].T + M[:3, 3]; th, rh, yh = cil(H); rh, yh = ordena(th, rh) / escala, ordena(th, yh) / escala
+    t, r, y = cil(G); a, b = en(rh, t), en(yh, t); w = suave(b - cae, b - .008, y); n = np.where(y < b, r * (1 - w) + w * (a - .0004), np.minimum(r, a - .0004 - .006 * suave(b, b + .012, y))); G[..., :2] *= (n / np.maximum(r, 1e-6))[..., None]
+    return Pano(F), Pano(G)
+
+
 def _manga(k, nombre, pb, pa, brazo, ante, canto=4, tris=(4000, 3800), extra=None):
     """brazo(D, m) y ante(D, m): dibujos de las dos mitades (1100 columnas; la 550 mira al frente)."""
-    D, E = Tela(1100, 800, 341), Tela(1100, 740, 342); m, n = np.ones((800, 1100)), np.ones((740, 1100)); m, n = (lambda r, z: z if r is None else r)(brazo(D, m), m), (lambda r, z: z if r is None else r)(ante(E, n), n)
-    k.capa('m', D, m > .5, lambda c, f, h: pb(vu_(c), f / 800., h), 8, 8, 1.2, (0, 0, 1100, 800), tris[0], canto); k.capa('n', E, n > .5, lambda c, f, h: pa(vu_(c), f / 740., h), 8, 1010, 1.2, (0, 0, 1100, 740), tris[1], canto, '_ante'); k.abrir(); extra and extra(k)
+    pb, pa = empalma(pb, pa, hueso('UpperArm_L'), hueso('Forearm_L'), pb.F[..., 2].min()); D, E = Tela(1100, 800, 341), Tela(1100, 740, 342); m, n = np.ones((800, 1100)), np.ones((740, 1100)); m, n = (lambda r, z: z if r is None else r)(brazo(D, m), m), (lambda r, z: z if r is None else r)(ante(E, n), n)
+    k.capa('m', D, m > .5, lambda c, f, h: pb(vu_(c), f / 800., h), 8, 8, 1.2, (0, 0, 1100, 800), tris[0], 2); k.capa('n', E, n > .5, lambda c, f, h: pa(vu_(c), f / 740., h), 8, 1010, 1.2, (0, 0, 1100, 740), tris[1], canto, '_ante'); k.abrir(); extra and extra(k)
     A, B = hueso('UpperArm_L'), hueso('Forearm_L'); coloca(k, {'': A, '_ante': B}); a, b = malla_en(lambda t, y: np.minimum(_br(t, y), .058), -.29, .0, A); k.cocer(nombre, {**par('UpperArm', A, '', np.linalg.inv(A)), **par('Forearm', B, '_ante', np.linalg.inv(B))}, (a, b), ao=.045)
 
 
-def _sisa(d, hilo, y=170): d.costura([(0, y), (1100, y)], 6, hilo, 4); d.costura([(825, 0), (825, d.AL)], 6, hilo, 4)
+def _sisa(d, hilo): d.costura([(825, 0), (825, d.AL)], 6, hilo, 4)
 
 
 def manga_sudadera(k):
@@ -412,7 +427,7 @@ def manga_bata(k): _manga_sastre(k, 'Manga_Aldea_Bata', BLANCO * 1.02, 'sarga', 
 
 def manga_corta(k):
     """Manga de camiseta, suelta por encima del codo."""
-    p = tela_brazo(.015, -.165, .45, .4, 93, .020, True); D = Tela(1100, 520, 343); m = np.ones((520, 1100)); D.tejido(m, BLANCO, 'jersey', 0, 1, 0); _sisa(D, BLANCO * .7, 160); [D.hilvan(m, w, 11, 7, BLANCO * .7, 1.0 * (D.F > 420) * (D.C > 45) * (D.C < 1055)) for w in (26, 34)]
+    p = tela_brazo(.015, -.165, .45, .4, 93, .020, True, polo=3); D = Tela(1100, 520, 343); m = np.ones((520, 1100)); D.tejido(m, BLANCO, 'jersey', 0, 1, 0); _sisa(D, BLANCO * .7); [D.hilvan(m, w, 11, 7, BLANCO * .7, 1.0 * (D.F > 420) * (D.C > 45) * (D.C < 1055)) for w in (26, 34)]
     k.capa('m', D, m > .5, lambda c, f, h: p(vu_(c), f / 520., h), 8, 8, 1.84, (0, 0, 1100, 520), 3200, 3, forro=(8, 1100, 1000, 500)); k.abrir(); k.liso((8, 1100, 1000, 500), BLANCO * .8, 'jersey'); k.cocer('Manga_Aldea_Corta', par('UpperArm', hueso('UpperArm_L')), CUERPO_BRAZO())
 
 

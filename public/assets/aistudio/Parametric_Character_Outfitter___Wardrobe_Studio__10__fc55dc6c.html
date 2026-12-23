@@ -3417,11 +3417,11 @@
 
     // === TEXTURAS FOTOGRÁFICAS REALES PARA ROPA ACTUAL (VAQUERO DENIM, FRANELA, PUNTO, SARGA Y ALGODÓN) ===
     const MODERN_PHOTO_TEXTURES = {
-      modern_denim:         { url: '/assets/textures/modern/denim.jpg',         bumpGain: 1.55, sobel: 1.45, repeatMul: 0.95 },
-      modern_plaid_flannel: { url: '/assets/textures/modern/plaid_flannel.jpg', bumpGain: 1.25, sobel: 1.15, repeatMul: 0.72 },
-      modern_knit_rib:      { url: '/assets/textures/modern/knit_rib.jpg',      bumpGain: 1.75, sobel: 1.60, repeatMul: 0.95 },
-      modern_suit_twill:    { url: '/assets/textures/modern/suit_twill.jpg',    bumpGain: 1.35, sobel: 1.25, repeatMul: 1.05 },
-      modern_cotton_jersey: { url: '/assets/textures/modern/cotton_jersey.jpg', bumpGain: 1.20, sobel: 1.05, repeatMul: 1.05 }
+      modern_denim:         { url: '../textures/modern/denim.jpg',         bumpGain: 1.55, sobel: 1.45, repeatMul: 0.95 },
+      modern_plaid_flannel: { url: '../textures/modern/plaid_flannel.jpg', bumpGain: 1.25, sobel: 1.15, repeatMul: 0.72 },
+      modern_knit_rib:      { url: '../textures/modern/knit_rib.jpg',      bumpGain: 1.75, sobel: 1.60, repeatMul: 0.95 },
+      modern_suit_twill:    { url: '../textures/modern/suit_twill.jpg',    bumpGain: 1.35, sobel: 1.25, repeatMul: 1.05 },
+      modern_cotton_jersey: { url: '../textures/modern/cotton_jersey.jpg', bumpGain: 1.20, sobel: 1.05, repeatMul: 1.05 }
     };
     const MODERN_PHOTO_IMG_CACHE = {};
 
@@ -19392,13 +19392,11 @@
         era: 'modern',
         name: 'Urbano / Streetwear',
         tag: 'Actual',
-        desc: 'Sudadera Hoodie con capucha y bolsillo canguro, pantalón cargo multipockets, sneakers, gorra y riñonera cruzada',
+        desc: 'Sudadera gris con capucha y bolsillo de canguro, pantalón cargo, bandolera cruzada, zapatillas y gorra',
         prefGender: 'any',
         prefBuild: 'esbelto',
         outfit: {
-          torso: 'mod_hoodie', lower: 'mod_cargo_pants', sleeves: 'mod_jacket_sleeves',
-          belt: 'mod_crossbody', boots: 'mod_sneakers', head: 'mod_cap',
-          shirtColor: '#e2e8f0', leatherColor: '#1e293b', pantsColor: '#3f4a3c', accentColor: '#ef4444'
+          torso: 'mod_hoodie', lower: 'mod_cargo_pants', sleeves: 'mod_jacket_sleeves', belt: 'mod_crossbody', boots: 'mod_sneakers', head: 'mod_cap', shirtColor: '#cfd0d1', leatherColor: '#4d5465', pantsColor: '#7b7e69', accentColor: '#a24f4f'
         }
       },
       {
@@ -19406,13 +19404,11 @@
         era: 'modern',
         name: 'Casual Vaquero (Denim)',
         tag: 'Actual',
-        desc: 'Cazadora vaquera abierta sobre camiseta de algodón, jeans clásicos con pespuntes, zapatillas blancas y mochila urbana',
+        desc: 'Cazadora vaquera con pespuntes, camiseta blanca, vaqueros gastados, mochila y zapatillas',
         prefGender: 'any',
         prefBuild: 'esbelto',
         outfit: {
-          torso: 'mod_denim_jacket', lower: 'mod_jeans', sleeves: 'mod_jacket_sleeves',
-          belt: 'mod_backpack', boots: 'mod_sneakers', head: 'none',
-          shirtColor: '#f8fafc', leatherColor: '#365880', pantsColor: '#2c4a70', accentColor: '#d97706'
+          torso: 'mod_denim_jacket', lower: 'mod_jeans', sleeves: 'mod_jacket_sleeves', belt: 'mod_backpack', boots: 'mod_sneakers', head: 'none', shirtColor: '#e4e3df', leatherColor: '#65768e', pantsColor: '#61738c', accentColor: '#596b6e'
         }
       },
       {
@@ -19420,13 +19416,11 @@
         era: 'modern',
         name: 'Ejecutivo / Traje Formal',
         tag: 'Formal',
-        desc: 'Americana sastre con solapas y corbata sobre camisa de vestir, pantalón chino de pinzas, zapatos Oxford y gafas',
+        desc: 'Americana azul marino, camisa blanca, corbata de rayas, pantalón de pinzas, zapatos Oxford y gafas',
         prefGender: 'any',
         prefBuild: 'esbelto',
         outfit: {
-          torso: 'mod_blazer_suit', lower: 'mod_chinos', sleeves: 'mod_suit_cuffs',
-          belt: 'mod_modern_belt', boots: 'mod_oxford', head: 'mod_glasses',
-          shirtColor: '#f8fafc', leatherColor: '#1e293b', pantsColor: '#27303f', accentColor: '#991b1b'
+          torso: 'mod_blazer_suit', lower: 'mod_chinos', sleeves: 'mod_suit_cuffs', belt: 'mod_modern_belt', boots: 'mod_oxford', head: 'mod_glasses', shirtColor: '#ebebe7', leatherColor: '#4f5669', pantsColor: '#9b9181', accentColor: '#974a4f'
         }
       },
       {
@@ -19434,13 +19428,11 @@
         era: 'modern',
         name: 'Motero / Rockero Urbano',
         tag: 'Cuero',
-        desc: 'Chaqueta biker de cuero negro con cremallera diagonal, vaqueros oscuros, botas militares, cinturón y gafas de sol',
+        desc: 'Chupa de cuero negro con cremalleras cruzadas, vaqueros, botas militares y gafas de sol',
         prefGender: 'any',
         prefBuild: 'esbelto',
         outfit: {
-          torso: 'mod_biker_jacket', lower: 'mod_jeans', sleeves: 'mod_jacket_sleeves',
-          belt: 'mod_modern_belt', boots: 'mod_combat_boots', head: 'mod_sunglasses',
-          shirtColor: '#e5e7eb', leatherColor: '#18181b', pantsColor: '#1f2937', accentColor: '#dc2626'
+          torso: 'mod_biker_jacket', lower: 'mod_jeans', sleeves: 'mod_jacket_sleeves', belt: 'mod_modern_belt', boots: 'mod_combat_boots', head: 'mod_sunglasses', shirtColor: '#e0dfdc', leatherColor: '#565656', pantsColor: '#61738c', accentColor: '#dc2626'
         }
       },
       {
@@ -19448,13 +19440,11 @@
         era: 'modern',
         name: 'Deportivo / Fitness',
         tag: 'Sport',
-        desc: 'Camiseta técnica manga corta con muñequeras, joggers deportivos con franja lateral, zapatillas running y gorra',
+        desc: 'Camiseta de algodón, pantalón de chándal con rayas, muñequeras, zapatillas de correr y gorra',
         prefGender: 'any',
         prefBuild: 'esbelto',
         outfit: {
-          torso: 'mod_tshirt', lower: 'mod_joggers', sleeves: 'mod_sport_bands',
-          belt: 'mod_none', boots: 'mod_running', head: 'mod_cap',
-          shirtColor: '#0284c7', leatherColor: '#0f172a', pantsColor: '#1e293b', accentColor: '#38bdf8'
+          torso: 'mod_tshirt', lower: 'mod_joggers', sleeves: 'mod_sport_bands', belt: 'mod_none', boots: 'mod_running', head: 'mod_cap', shirtColor: '#e8e7e4', leatherColor: '#4d5465', pantsColor: '#4f545f', accentColor: '#4a82a7'
         }
       },
       {
@@ -19462,13 +19452,11 @@
         era: 'modern',
         name: 'Invierno / Plumífero',
         tag: 'Invierno',
-        desc: 'Chaquetón plumífero acolchado (Puffer), bufanda de punto con física de tela, jeans, botas urbanas y gorro beanie',
+        desc: 'Plumífero granate acolchado, vaqueros, bufanda de punto con flecos, botines y gorro con pompón',
         prefGender: 'any',
         prefBuild: 'esbelto',
         outfit: {
-          torso: 'mod_puffer_jacket', lower: 'mod_jeans', sleeves: 'mod_puffer_sleeves',
-          belt: 'mod_scarf', boots: 'mod_chelsea', head: 'mod_beanie',
-          shirtColor: '#e2e8f0', leatherColor: '#7f1d1d', pantsColor: '#2b3f5c', accentColor: '#cbd5e1'
+          torso: 'mod_puffer_jacket', lower: 'mod_jeans', sleeves: 'mod_puffer_sleeves', belt: 'mod_scarf', boots: 'mod_chelsea', head: 'mod_beanie', shirtColor: '#e2e8f0', leatherColor: '#8e4a4d', pantsColor: '#61738c', accentColor: '#b8b9be'
         }
       },
       {
@@ -19476,13 +19464,11 @@
         era: 'modern',
         name: 'Verano / Playero Casual',
         tag: 'Verano',
-        desc: 'Camiseta sin mangas fresca (brazos al aire), bermudas cortas (piernas naturales), zapatillas ligeras y gafas de sol',
+        desc: 'Camiseta de tirantes con rayas, bermudas, zapatillas y gafas de sol',
         prefGender: 'any',
         prefBuild: 'esbelto',
         outfit: {
-          torso: 'mod_tank_top', lower: 'mod_shorts', sleeves: 'mod_sleeveless',
-          belt: 'mod_none', boots: 'mod_sneakers', head: 'mod_sunglasses',
-          shirtColor: '#f8fafc', leatherColor: '#0ea5e9', pantsColor: '#b89f7d', accentColor: '#f97316'
+          torso: 'mod_tank_top', lower: 'mod_shorts', sleeves: 'mod_sleeveless', belt: 'mod_none', boots: 'mod_sneakers', head: 'mod_sunglasses', shirtColor: '#e8e7e4', leatherColor: '#0ea5e9', pantsColor: '#aa9d89', accentColor: '#548ea9'
         }
       },
       {
@@ -19490,13 +19476,11 @@
         era: 'modern',
         name: 'Universitario / Varsity',
         tag: 'Campus',
-        desc: 'Cazadora Bomber universitaria bicolor, vaqueros clásicos, mochila 3D, zapatillas sneakers y auriculares de diadema',
+        desc: 'Cazadora universitaria azul y crema con letra bordada, vaqueros, mochila y auriculares',
         prefGender: 'any',
         prefBuild: 'esbelto',
         outfit: {
-          torso: 'mod_bomber_jacket', lower: 'mod_jeans', sleeves: 'mod_jacket_sleeves',
-          belt: 'mod_backpack', boots: 'mod_sneakers', head: 'mod_headphones',
-          shirtColor: '#f5f5f4', leatherColor: '#1d4ed8', pantsColor: '#334e73', accentColor: '#facc15'
+          torso: 'mod_bomber_jacket', lower: 'mod_jeans', sleeves: 'mod_jacket_sleeves', belt: 'mod_backpack', boots: 'mod_sneakers', head: 'mod_headphones', shirtColor: '#e1dcd2', leatherColor: '#4a63a5', pantsColor: '#61738c', accentColor: '#ac985d'
         }
       },
       {
@@ -19504,13 +19488,11 @@
         era: 'modern',
         name: 'Moda Urbana / Falda Midi',
         tag: 'Chic',
-        desc: 'Camiseta entallada manga corta, falda midi plisada con física de tela real, bolso moderno de hombro y botines Chelsea',
+        desc: 'Camiseta blanca, falda plisada burdeos, bolso con cadena, botines y gafas de sol',
         prefGender: 'mujer',
         prefBuild: 'esbelto',
         outfit: {
-          torso: 'mod_tshirt', lower: 'mod_pleated_skirt', sleeves: 'mod_short_sleeve',
-          belt: 'mod_handbag', boots: 'mod_chelsea', head: 'mod_sunglasses',
-          shirtColor: '#faf5f0', leatherColor: '#292524', pantsColor: '#881337', accentColor: '#d4a373'
+          torso: 'mod_tshirt', lower: 'mod_pleated_skirt', sleeves: 'mod_short_sleeve', belt: 'mod_handbag', boots: 'mod_chelsea', head: 'mod_sunglasses', shirtColor: '#e8e7e4', leatherColor: '#292524', pantsColor: '#9d5d69', accentColor: '#826752'
         }
       },
       {
@@ -19518,13 +19500,11 @@
         era: 'modern',
         name: 'Gabardina / Trench Elegante',
         tag: 'Ciudad',
-        desc: 'Gabardina larga cruzada con doble botonadura y faldón de tela viva, pantalón chino, bufanda y botines Chelsea',
+        desc: 'Gabardina color camel con faldón y cinturón, bufanda de punto, pantalón de pinzas, botines y gafas',
         prefGender: 'any',
         prefBuild: 'esbelto',
         outfit: {
-          torso: 'mod_trench_coat', lower: 'mod_chinos', sleeves: 'mod_suit_cuffs',
-          belt: 'mod_scarf', boots: 'mod_chelsea', head: 'mod_glasses',
-          shirtColor: '#f5f5f4', leatherColor: '#b08968', pantsColor: '#292524', accentColor: '#5c4033'
+          torso: 'mod_trench_coat', lower: 'mod_chinos', sleeves: 'mod_suit_cuffs', belt: 'mod_scarf', boots: 'mod_chelsea', head: 'mod_glasses', shirtColor: '#e4e3df', leatherColor: '#b3a088', pantsColor: '#9b9181', accentColor: '#b8b9be'
         }
       },
       {
@@ -19532,13 +19512,11 @@
         era: 'modern',
         name: 'Obrero / Técnico Actual',
         tag: 'Laboral',
-        desc: 'Chaleco reflectante de alta visibilidad sobre camisa de franela arremangada, cargo reforzado, botas de obra y casco',
+        desc: 'Chaleco reflectante sobre camisa de franela, pantalón cargo, cinturón de herramientas, botas y casco',
         prefGender: 'any',
         prefBuild: 'natural',
         outfit: {
-          torso: 'mod_safety_vest', lower: 'mod_cargo_pants', sleeves: 'rolled',
-          belt: 'mod_modern_belt', boots: 'mod_combat_boots', head: 'mod_hardhat',
-          shirtColor: '#334155', leatherColor: '#84cc16', pantsColor: '#374151', accentColor: '#facc15'
+          torso: 'mod_safety_vest', lower: 'mod_cargo_pants', sleeves: 'rolled', belt: 'mod_modern_belt', boots: 'mod_combat_boots', head: 'mod_hardhat', shirtColor: '#a15d52', leatherColor: '#a0c05f', pantsColor: '#7b7e69', accentColor: '#debb65'
         }
       },
       {
@@ -19546,13 +19524,11 @@
         era: 'modern',
         name: 'Médico / Científico',
         tag: 'Clínica',
-        desc: 'Bata médica blanca con faldón de tela viva y estetoscopio 3D al cuello, pantalón de uniforme, gafas y calzado cómodo',
+        desc: 'Bata blanca con bolígrafos y estetoscopio, uniforme verde, pantalón de pinzas, zapatillas y gafas',
         prefGender: 'any',
         prefBuild: 'esbelto',
         outfit: {
-          torso: 'mod_lab_coat', lower: 'mod_chinos', sleeves: 'mod_suit_cuffs',
-          belt: 'mod_none', boots: 'mod_sneakers', head: 'mod_glasses',
-          shirtColor: '#f8fafc', leatherColor: '#f1f5f9', pantsColor: '#0f766e', accentColor: '#0284c7'
+          torso: 'mod_lab_coat', lower: 'mod_chinos', sleeves: 'mod_suit_cuffs', belt: 'mod_none', boots: 'mod_sneakers', head: 'mod_glasses', shirtColor: '#d9d8d5', leatherColor: '#e7e6e3', pantsColor: '#9b9181', accentColor: '#3a6567'
         }
       },
 
@@ -25629,7 +25605,7 @@
             return;
           }
         }
-        if (vCfg && aldeaNueva()) { const orig = originalSkinMaterials.get(mesh.uuid); if (/^(pelvis|thigh|shin)/.test(part)) mesh.material = matCalzas(); else if (orig) mesh.material = orig; return; }
+        if (vCfg && aldeaNueva()) { const orig = originalSkinMaterials.get(mesh.uuid); if (/^(pelvis|thigh|shin)/.test(part) && !(piernasAlAire() && /^(thigh|shin)/.test(part))) mesh.material = matCalzas(); else if (orig) mesh.material = orig; return; }
         // Capa base diferenciada de Aldeano / Civil Moderno (respetando piel natural en mangas cortas, sin mangas, bermudas y faldas modernas)
         if (vCfg && vShirtUnderMat && vPantsUnderMat) {
           const sSt = vCfg.sleeves || 'rolled';
@@ -29339,9 +29315,9 @@
     const PETO_BLENDER = { cache: {}, cargando: {} };
     const PIEZAS_BLENDER = [
       { fit: 'blenderTorso', slot: 'torso', carpeta: 'torso', letra: '', huesos: ['Torso'], quita: /^(Armor_torso_torso|Paladin_Chest_Emblem|PetoCollar|Gem_Heart_Window)/ },
-      { fit: 'blenderShoulders', slot: 'torso', carpeta: 'shoulders', letra: 'h', huesos: ['UpperArm_L', 'UpperArm_R'], quita: /(Spaulder|Pauldron|Shoulder)/i },
+      { fit: 'blenderShoulders', slot: 'torso', carpeta: 'shoulders', letra: 'h', huesos: ['UpperArm_L', 'UpperArm_R', 'Forearm_L', 'Forearm_R'], quita: /(Spaulder|Pauldron|Shoulder)/i },
       { fit: 'blenderGloves', slot: 'gloves', carpeta: 'gloves', letra: 'g', huesos: ['Forearm_L', 'Forearm_R', 'hand_L', 'hand_R'], quita: /^(Armor_gloves_(forearm|upperarm|hand)|CurvedElbowCouter|Gauntlet_[LR]$)/, forro: ['Hand_L_Palm', 'Hand_R_Palm'], dedos: true },
-      { fit: 'blenderCuisses', slot: 'cuisses', carpeta: 'cuisses', letra: 'm', huesos: ['Thigh_L', 'Thigh_R'], quita: /./, ademas: { belt: /^Armor_belt_thigh/ } },
+      { fit: 'blenderCuisses', slot: 'cuisses', carpeta: 'cuisses', letra: 'm', huesos: ['Thigh_L', 'Thigh_R', 'Shin_L', 'Shin_R', 'Torso'], quita: /./, ademas: { belt: /^Armor_belt_thigh/ } },
       { fit: 'blenderTassets', slot: 'tassets', carpeta: 'tassets', letra: 'e', huesos: ['Thigh_L', 'Thigh_R', 'Torso'], quita: /^/ },   // Torso: faldas enteras, de tela
       { fit: 'blenderBelt', slot: 'belt', carpeta: 'belt', letra: 'c', huesos: ['Torso'], quita: /^/ },
       { fit: 'blenderKnees', slot: 'knees', carpeta: 'knees', letra: 'r', huesos: ['Shin_L', 'Shin_R'], quita: /^/ },
@@ -29398,28 +29374,43 @@
     }
     // ---- Ropa de aldea modelada en Blender (tela simulada). Cada prenda elegida pide sus piezas; con ropa actual sigue el taller de siempre.
     const ALDEA = {
-      torso: { peasant_tunic: 41, blacksmith_apron: 42, tavern_vest: 43, tavern_bodice: 44, merchant_doublet: 45, herb_robe: 46, woodcutter_fur_vest: 47, leather_jerkin: 48 },
-      faldon: { 41: 31, 42: 34, 43: 35, 44: 31, 45: 36, 46: 32, 47: 37, 48: 38 },
-      lower: { wool_trousers: 23, puttees_breeches: 23, tunic_skirt: 23, work_breeches: 24, leather_trousers: 25, velvet_breeches: 26, peasant_skirt: 0 },
-      sleeves: { rolled: 26, long_linen: 28, leather_bracers: 31, forge_gloves: 32 },
-      belt: { rope_pouch: 29, blacksmith_tools: 30, tavern_towel: 31, leather_pouch: 32, herbalist_satchel: 33, waterskin_knife: 34, wool_sash: 35 },
-      boots: { turnshoe: 33, blue_hose: 34, legwraps: 35, cuff_boot: 36, laced_boot: 37, fleece_boot: 38, merchant_boot: 39 },
-      head: { none: 0, cloth_cowl: 0, straw_hat: 27, kerchief: 28, work_kerchief: 29, merchant_beret: 30 },
+      torso: { peasant_tunic: 41, blacksmith_apron: 42, tavern_vest: 43, tavern_bodice: 44, merchant_doublet: 45, herb_robe: 46, woodcutter_fur_vest: 47, leather_jerkin: 48,
+        mod_tshirt: 49, mod_tank_top: 50, mod_hoodie: 51, mod_denim_jacket: 52, mod_bomber_jacket: 53, mod_biker_jacket: 54, mod_puffer_jacket: 55, mod_blazer_suit: 56, mod_trench_coat: 57, mod_lab_coat: 58, mod_flannel_shirt: 59, mod_safety_vest: 60 },
+      faldon: { 41: 31, 42: 34, 43: 35, 44: 31, 45: 36, 46: 32, 47: 37, 48: 38, 57: 42, 58: 43 },
+      mangas: { 45: 34, 47: 33, 51: 35, 52: 36, 53: 37, 54: 38, 55: 39, 56: 40, 57: 41, 58: 42, 59: 33, 60: 33 },      // mangas de cada prenda; las de cazadora llegan hasta el puño
+      faldas: { peasant_skirt: 33, mod_pleated_skirt: 39, mod_mini_skirt: 40, mod_denim_skirt: 41 },
+      lower: { wool_trousers: 23, puttees_breeches: 23, tunic_skirt: 23, work_breeches: 24, leather_trousers: 25, velvet_breeches: 26, peasant_skirt: 0,
+        mod_jeans: 27, mod_cargo_pants: 28, mod_chinos: 29, mod_joggers: 30, mod_shorts: 31, mod_pleated_skirt: 0, mod_mini_skirt: 0, mod_denim_skirt: 0 },
+      sleeves: { rolled: 26, long_linen: 28, leather_bracers: 31, forge_gloves: 32, mod_short_sleeve: 26, mod_sleeveless: 0, mod_jacket_sleeves: 28, mod_suit_cuffs: 28, mod_puffer_sleeves: 28, mod_sport_bands: 33 },
+      belt: { rope_pouch: 29, blacksmith_tools: 30, tavern_towel: 31, leather_pouch: 32, herbalist_satchel: 33, waterskin_knife: 34, wool_sash: 35, mod_none: 0, mod_modern_belt: 36, mod_backpack: 0, mod_crossbody: 0, mod_scarf: 0, mod_handbag: 0 },
+      colgado: { mod_backpack: 30, mod_crossbody: 31, mod_handbag: 32, mod_scarf: 33 },
+      boots: { turnshoe: 33, blue_hose: 34, legwraps: 35, cuff_boot: 36, laced_boot: 37, fleece_boot: 38, merchant_boot: 39, mod_sneakers: 40, mod_running: 41, mod_oxford: 42, mod_chelsea: 43, mod_combat_boots: 44 },
+      head: { none: 0, cloth_cowl: 0, straw_hat: 27, kerchief: 28, work_kerchief: 29, merchant_beret: 30, mod_cap: 31, mod_beanie: 32, mod_bucket_hat: 33, mod_hardhat: 34, mod_glasses: 35, mod_sunglasses: 36, mod_headphones: 37 },
       claves: ['blenderTorso', 'blenderShoulders', 'blenderGloves', 'blenderCuisses', 'blenderTassets', 'blenderBelt', 'blenderBoots', 'blenderHelmet', 'blenderQuiver'],
       // [muestra que la tiñe (s camisa, l cuero, p pantalón, a adorno, - nada), color de la pieza]
-      col: {"41": [["s", "#695d4b"], ["a", "#3a1210"], ["-", "#3a2c20"]], "42": [["s", "#35312b"], ["l", "#28190f"], ["-", "#5a4422"]], "43": [["s", "#73695a"], ["a", "#1e2417"], ["l", "#20130c"], ["-", "#4c1512"], ["-", "#5a4422"]], "44": [["s", "#73695a"], ["a", "#300e0f"], ["-", "#4a3518"], ["-", "#1d2a12"]], "45": [["a", "#270809"], ["-", "#5a4422"], ["-", "#30251a"]], "46": [["s", "#181e11"], ["-", "#414026"], ["-", "#4a2030"], ["l", "#281a10"]], "47": [["s", "#3a1210"], ["-", "#140e0e"], ["l", "#321f14"], ["-", "#5c5242"]], "48": [["s", "#3a3a2a"], ["l", "#2a1a10"], ["a", "#12180d"]], "h32": [["s", "#73695a"]], "h33": [["s", "#3a1210"], ["-", "#140e0e"], ["-", "#6a5c48"]], "h34": [["a", "#270809"], ["-", "#6d5229"]], "g26": [["s", "#73695a"]], "g27": [["s", "#3a1210"], ["-", "#140e0e"], ["-", "#6a5c48"]], "g28": [["s", "#73695a"], ["-", "#3a2a1c"]], "g29": [["s", "#3a1210"], ["-", "#140e0e"], ["-", "#6a5c48"]], "g30": [["a", "#270809"], ["-", "#928775"], ["-", "#5a4422"]], "g31": [["s", "#73695a"], ["l", "#29190f"]], "g32": [["l", "#27180f"], ["s", "#73695a"]], "m23": [["p", "#392c22"], ["-", "#38352a"]], "m24": [["p", "#1b1b1b"], ["l", "#382315"]], "m25": [["p", "#231810"]], "m26": [["p", "#141112"], ["-", "#503815"]], "e31": [["s", "#695d4b"], ["a", "#3a1210"], ["-", "#432c24"]], "e32": [["s", "#181e11"], ["-", "#414026"], ["-", "#4a2030"], ["l", "#281a10"]], "e33": [["p", "#0f1521"], ["s", "#73695a"], ["a", "#3f1210"], ["-", "#1d2a12"], ["-", "#4a3518"]], "e34": [["l", "#28190f"]], "e35": [["s", "#73695a"], ["-", "#1a2338"]], "e36": [["a", "#270809"], ["-", "#5a4422"]], "e37": [["l", "#321f14"], ["-", "#5c5242"]], "e38": [["l", "#2a1a10"]], "c29": [["l", "#28190f"], ["-", "#68573b"]], "c30": [["l", "#25170f"], ["-", "#17191b"], ["-", "#5a4422"]], "c31": [["l", "#20130c"], ["-", "#212b41"], ["-", "#686869"], ["-", "#5a4422"]], "c32": [["l", "#1b100b"], ["a", "#270809"], ["-", "#5a4422"], ["-", "#6c6048"]], "c33": [["l", "#20130c"], ["-", "#1d2b14"], ["-", "#221827"], ["-", "#57743c"], ["-", "#3d2a1a"]], "c34": [["l", "#20130c"], ["-", "#17191b"], ["-", "#5a4422"]], "c35": [["a", "#2b0d0e"], ["-", "#402f19"], ["-", "#5f564a"]], "b33": [["l", "#2b1a10"], ["s", "#655e50"], ["a", "#401210"]], "b34": [["l", "#2b1a10"], ["s", "#6e6759"], ["-", "#13192d"]], "b35": [["s", "#4e4538"], ["l", "#2a1b11"]], "b36": [["l", "#20140c"], ["-", "#181818"]], "b37": [["l", "#25170e"], ["-", "#201d16"]], "b38": [["l", "#2a1b11"], ["-", "#544a3b"], ["-", "#1d1915"]], "b39": [["l", "#130e0b"], ["-", "#3a2717"], ["-", "#131010"]], "y27": [["-", "#6d552f"], ["a", "#3a1210"], ["-", "#1d2a12"]], "y28": [["a", "#360e10"], ["-", "#5f564a"], ["-", "#3b3a20"], ["-", "#5a4422"]], "y29": [["a", "#38130d"], ["-", "#5f564a"]], "y30": [["a", "#270809"], ["-", "#5a4422"], ["-", "#5f584a"]], "s29": [["a", "#12180d"], ["l", "#281a10"]]}, camisa: {"41": "#695d4b", "42": "#35312b", "43": "#73695a", "44": "#73695a", "46": "#181e11", "48": "#3a3a2a"}
+      col: {"41": [["s", "#695d4b"], ["a", "#3a1210"], ["-", "#3a2c20"]], "42": [["s", "#35312b"], ["l", "#28190f"], ["-", "#5a4422"]], "43": [["s", "#73695a"], ["a", "#1e2417"], ["l", "#20130c"], ["-", "#4c1512"], ["-", "#5a4422"]], "44": [["s", "#73695a"], ["a", "#300e0f"], ["-", "#4a3518"], ["-", "#1d2a12"]], "45": [["a", "#270809"], ["-", "#5a4422"], ["-", "#30251a"]], "46": [["s", "#181e11"], ["-", "#414026"], ["-", "#4a2030"], ["l", "#281a10"]], "47": [["s", "#3a1210"], ["-", "#140e0e"], ["l", "#321f14"], ["-", "#5c5242"]], "48": [["s", "#3a3a2a"], ["l", "#2a1a10"], ["a", "#12180d"]], "h32": [["s", "#73695a"]], "h33": [["s", "#3a1210"], ["-", "#140e0e"], ["-", "#6a5c48"]], "h34": [["a", "#270809"], ["-", "#6d5229"]], "g26": [["s", "#73695a"]], "g27": [["s", "#3a1210"], ["-", "#140e0e"], ["-", "#6a5c48"]], "g28": [["s", "#73695a"], ["-", "#3a2a1c"]], "g29": [["s", "#3a1210"], ["-", "#140e0e"], ["-", "#6a5c48"]], "g30": [["a", "#270809"], ["-", "#928775"], ["-", "#5a4422"]], "g31": [["s", "#73695a"], ["l", "#29190f"]], "g32": [["l", "#27180f"], ["s", "#73695a"]], "m23": [["p", "#392c22"], ["-", "#38352a"]], "m24": [["p", "#1b1b1b"], ["l", "#382315"]], "m25": [["p", "#231810"]], "m26": [["p", "#141112"], ["-", "#503815"]], "e31": [["s", "#695d4b"], ["a", "#3a1210"], ["-", "#432c24"]], "e32": [["s", "#181e11"], ["-", "#414026"], ["-", "#4a2030"], ["l", "#281a10"]], "e33": [["p", "#0f1521"], ["s", "#73695a"], ["a", "#3f1210"], ["-", "#1d2a12"], ["-", "#4a3518"]], "e34": [["l", "#28190f"]], "e35": [["s", "#73695a"], ["-", "#1a2338"]], "e36": [["a", "#270809"], ["-", "#5a4422"]], "e37": [["l", "#321f14"], ["-", "#5c5242"]], "e38": [["l", "#2a1a10"]], "c29": [["l", "#28190f"], ["-", "#68573b"]], "c30": [["l", "#25170f"], ["-", "#17191b"], ["-", "#5a4422"]], "c31": [["l", "#20130c"], ["-", "#212b41"], ["-", "#686869"], ["-", "#5a4422"]], "c32": [["l", "#1b100b"], ["a", "#270809"], ["-", "#5a4422"], ["-", "#6c6048"]], "c33": [["l", "#20130c"], ["-", "#1d2b14"], ["-", "#221827"], ["-", "#57743c"], ["-", "#3d2a1a"]], "c34": [["l", "#20130c"], ["-", "#17191b"], ["-", "#5a4422"]], "c35": [["a", "#2b0d0e"], ["-", "#402f19"], ["-", "#5f564a"]], "b33": [["l", "#2b1a10"], ["s", "#655e50"], ["a", "#401210"]], "b34": [["l", "#2b1a10"], ["s", "#6e6759"], ["-", "#13192d"]], "b35": [["s", "#4e4538"], ["l", "#2a1b11"]], "b36": [["l", "#20140c"], ["-", "#181818"]], "b37": [["l", "#25170e"], ["-", "#201d16"]], "b38": [["l", "#2a1b11"], ["-", "#544a3b"], ["-", "#1d1915"]], "b39": [["l", "#130e0b"], ["-", "#3a2717"], ["-", "#131010"]], "y27": [["-", "#6d552f"], ["a", "#3a1210"], ["-", "#1d2a12"]], "y28": [["a", "#360e10"], ["-", "#5f564a"], ["-", "#3b3a20"], ["-", "#5a4422"]], "y29": [["a", "#38130d"], ["-", "#5f564a"]], "y30": [["a", "#270809"], ["-", "#5a4422"], ["-", "#5f584a"]], "s29": [["a", "#12180d"], ["l", "#281a10"]], "49": [["s", "#95948f"], ["a", "#440e0f"]], "50": [["s", "#95948f"], ["a", "#10334a"], ["-", "#673014"]], "51": [["s", "#747577"], ["a", "#430f0f"]], "52": [["l", "#182233"], ["s", "#8f8e89"], ["-", "#3a2410"]], "53": [["l", "#0c1746"], ["s", "#514e45"], ["a", "#4d3b14"]], "54": [["l", "#111111"], ["s", "#8a8985"], ["-", "#4b3b1f"]], "55": [["l", "#330c0d"], ["-", "#606468"]], "56": [["l", "#0e111a"], ["s", "#9a9994"], ["a", "#3a0c0e"]], "57": [["l", "#54422e"], ["s", "#8f8e89"]], "58": [["l", "#94938e"], ["a", "#071819"], ["-", "#202328"]], "59": [["s", "#431411"], ["-", "#130f0e"]], "60": [["l", "#426215"], ["s", "#43140f"], ["-", "#696b6c"], ["-", "#6c2c0e"], ["-", "#130f0e"]], "h35": [["s", "#747577"]], "h36": [["l", "#182233"], ["-", "#3a2410"]], "h37": [["s", "#8c8578"], ["l", "#0a1334"], ["a", "#4d3b14"]], "h38": [["l", "#111111"], ["-", "#5d646b"]], "h39": [["l", "#330c0d"], ["-", "#606468"]], "h40": [["l", "#0e111a"], ["s", "#787774"]], "h41": [["l", "#5e4933"]], "h42": [["l", "#a09f9a"]], "h43": [["s", "#95948f"]], "g33": [["a", "#0c2a48"], ["-", "#6a6b69"]], "m27": [["p", "#162031"], ["-", "#302217"]], "m28": [["p", "#25271a"]], "m29": [["p", "#3d3529"]], "m30": [["p", "#0e1015"], ["-", "#8b8a86"]], "m31": [["p", "#4b3f2f"]], "e39": [["p", "#3f141a"]], "e40": [["p", "#2f2f30"]], "e41": [["p", "#182235"], ["-", "#392a19"]], "e42": [["l", "#53412d"]], "e43": [["l", "#9a9994"]], "b40": [["s", "#81807c"], ["a", "#440f0f"]], "b41": [["a", "#0e3256"], ["-", "#7f7e7a"], ["-", "#613914"]], "y31": [["a", "#440e0e"], ["l", "#0d1018"], ["-", "#8a8580"]], "y32": [["a", "#5e6064"], ["-", "#3a2614"]], "y33": [["a", "#4a483b"]], "y34": [["a", "#885d18"], ["-", "#696b6c"]], "y37": [["a", "#423310"], ["-", "#101010"]], "s30": [["a", "#121b1d"], ["-", "#422917"]], "s31": [["a", "#440e0e"], ["-", "#0e0e10"], ["-", "#422b0f"]], "s32": [["a", "#2a190f"]], "s33": [["a", "#5a5b60"]]}, camisa: {"41": "#695d4b", "42": "#35312b", "43": "#73695a", "44": "#73695a", "46": "#181e11", "48": "#3a3a2a"}
     };
     const aldeaNueva = () => Boolean(STATE.fit.villagerOutfit && STATE.fit.blenderTorso && STATE.fit.blenderTorso.aldea);
     function piezasAldea(v) {
       if (!v || !(v.torso in ALDEA.torso) || ['lower', 'sleeves', 'belt', 'boots', 'head'].some(k => !(v[k] in ALDEA[k]))) return null;
-      const CH = window.CreadorHumano, fem = Boolean(CH && CH.CONFIG && (CH.CONFIG.cara.feminine || 0) > .5), falda = v.lower === 'peasant_skirt'; let t = ALDEA.torso[v.torso];
+      const CH = window.CreadorHumano, fem = Boolean(CH && CH.CONFIG && (CH.CONFIG.cara.feminine || 0) > .5), falda = ALDEA.faldas[v.lower] || 0; let t = ALDEA.torso[v.torso];
       if (t === 44 && !falda && !fem) t = 43; if (t === 48 && v.lower === 'tunic_skirt') t = 46;      // el corpiño es de mujer; el jubón con faldón es el sayo
       if (PETO_BLENDER.cargando[t] === 'fallo') return null;
-      const larga = v.sleeves === 'long_linen', cuadros = t === 47, P = { blenderTorso: t, blenderShoulders: cuadros ? 33 : t === 45 ? 34 : 32, blenderGloves: larga && t === 45 ? 30 : ALDEA.sleeves[v.sleeves] + (cuadros && (larga || v.sleeves === 'rolled') ? 1 : 0), blenderCuisses: ALDEA.lower[v.lower], blenderTassets: falda ? 33 : ALDEA.faldon[t], blenderBelt: ALDEA.belt[v.belt], blenderBoots: ALDEA.boots[v.boots], blenderHelmet: ALDEA.head[v.head] };
-      if (v.head === 'cloth_cowl' && ![45, 46, 48].includes(t)) P.blenderQuiver = 29; return P;
+      const P = { blenderTorso: t, blenderCuisses: ALDEA.lower[v.lower], blenderTassets: ALDEA.faldon[t] > 41 ? ALDEA.faldon[t] : falda || ALDEA.faldon[t] || 0, blenderBelt: ALDEA.belt[v.belt], blenderBoots: ALDEA.boots[v.boots], blenderHelmet: ALDEA.head[v.head], blenderQuiver: ALDEA.colgado[v.belt] || 0 }, m = ALDEA.mangas[t];
+      if (m > 34) { P.blenderShoulders = m; P.blenderGloves = 0; }                                                  // cazadoras y abrigos: manga entera
+      else if (t === 49) { P.blenderShoulders = 43; P.blenderGloves = v.sleeves === 'mod_sport_bands' ? 33 : 0; }     // camiseta
+      else if (t === 50) { P.blenderShoulders = 0; P.blenderGloves = v.sleeves === 'mod_sport_bands' ? 33 : 0; }
+      else {
+        const g = ALDEA.sleeves[v.sleeves] || 26, larga = g === 28, cuadros = m === 33; P.blenderShoulders = m || 32;
+        P.blenderGloves = larga && t === 45 ? 30 : g === 33 ? 26 + cuadros : g + (cuadros && (larga || g === 26) ? 1 : 0);
+      }
+      if (P.blenderBelt === 36) P.blenderBelt = t === 60 ? 37 : [49, 50, 59].includes(t) || t < 49 ? 36 : 0;          // bajo la cazadora el cinturón no se ve; con chaleco de obra, el de herramientas
+      if (v.head === 'cloth_cowl' && ![45, 46, 48].includes(t) && !P.blenderQuiver && t < 49) P.blenderQuiver = 29; return P;
     }
+    // Pantalón corto y faldas de hoy: las piernas van al aire
+    const piernasAlAire = () => aldeaNueva() && /^mod_(shorts|pleated_skirt|mini_skirt|denim_skirt)$/.test(STATE.fit.villagerOutfit.lower);
     function vestirAldea() {
-      const P = piezasAldea(STATE.fit.villagerOutfit), F = STATE.fit; SESGO_PIEL.value = P ? .175 : 0; if (P) F.paintedLook = true; else if (F.villagerOutfit) F.paintedLook = false;
+      const P = piezasAldea(STATE.fit.villagerOutfit), F = STATE.fit; setTimeout(ajustarCalzado, 0); SESGO_PIEL.value = P ? (P.blenderTorso === 50 ? -.175 : .175) : 0; SESGO_PIERNA.value = P ? .10 : 0; if (P) F.paintedLook = true; else if (F.villagerOutfit) F.paintedLook = false;
       ALDEA.claves.forEach(k => { if (P && P[k]) F[k] = { idx: P[k], aldea: 1 }; else if (P || F.villagerOutfit || (F[k] && F[k].aldea)) { if (FIT_DEFAULTS && k in FIT_DEFAULTS) F[k] = FIT_DEFAULTS[k]; else delete F[k]; } });
     }
     // Colores elegidos: sólo se tiñe lo que se aparta del color propio de la prenda
@@ -29461,18 +29452,70 @@
       const n = new THREE.CanvasTexture(sal); ['wrapS', 'wrapT', 'flipY', 'magFilter', 'minFilter', 'channel'].forEach(p => { if (tex[p] !== undefined) n[p] = tex[p]; }); n.repeat.copy(tex.repeat); n.offset.copy(tex.offset); return n;
     }
     // Orden de capas: cinto > falda > pantalón > calzas > piel. La capa de dentro se dibuja unos centímetros más atrás para que no asome al moverse
-    const SESGO_PIEL = { value: 0 };
+    const SESGO_PIEL = { value: 0 }, SESGO_PIERNA = { value: 0 }, SESGO_CALCETIN = { value: 0 };
     function capaAldea(mat, u, alto) {
       if (!mat || Object.hasOwn(mat, 'clone')) return mat; const cl = mat.clone; mat.clone = function () { return capaAldea(cl.call(this), u, alto); }; const v = typeof u === 'number' ? { value: u } : u;
       mat.onBeforeCompile = sh => { sh.uniforms.sesgoCapa = v; sh.vertexShader = 'uniform float sesgoCapa;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n { vec4 qc = projectionMatrix * vec4(mvPosition.xy, mvPosition.z - sesgoCapa' + (alto || '') + ', 1.); gl_Position.z = qc.z / qc.w * gl_Position.w; }'); };
       mat.customProgramCacheKey = () => 'capa' + (alto || ''); return mat;
     }
-    const capaDe = m => { const n = m.name || ''; if (/^Calzon_Aldea/.test(n)) capaAldea(m, .09, ' * smoothstep(-.36, -.24, position.y)'); else if (/^Falda_Aldea/.test(n)) capaAldea(m, .012); else if (/^Camisa_Aldea/.test(n)) capaAldea(m, .024); };
+    const capaDe = m => { const n = m.name || ''; if (/^Calzon_Aldea_(Vaqueros|Cargo|Chinos|Joggers|Bermudas)/.test(n)) capaAldea(m, .055); else if (/^Calzon_Aldea/.test(n)) capaAldea(m, .09, ' * smoothstep(-.36, -.24, position.y)'); else if (/^Falda_Aldea/.test(n)) capaAldea(m, .012); else if (/^Camisa_Aldea/.test(n)) capaAldea(m, .024); };
     // Lo que se ve por las aberturas: calzas del color del pantalón
     let CALZAS = null;
     function matCalzas() {
       const v = STATE.fit.villagerOutfit, k = STATE.fit.blenderCuisses ? 'm' + STATE.fit.blenderCuisses.idx : 'e33', b = (ALDEA.col[k] || [['p', '#3a2f26']]).find(q => q[0] === 'p') || ['p', '#3a2f26'];
       if (!CALZAS) CALZAS = new THREE.MeshStandardMaterial({ name: 'Calzas_Aldea', roughness: .95, metalness: 0 }), capaAldea(CALZAS, .16); const h = colorAldea('p', b[1]); CALZAS.color.setRGB(...[1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255 * .8)); return CALZAS;
+    }
+    // Gafas: cada cara tiene los ojos en su sitio; la montura se centra en ellos y se adelanta lo justo para no hundirse
+    function ajustarGafas() {
+      const L = (slotArmorMeshes.helmet || []).filter(m => m.isMesh && /^Gafas_Aldea/.test(m.name)), G = CABEZA.grupo; if (!L.length || !G) return;
+      const ojos = [0, 1].map(i => G.getObjectByName('eye_' + i)); if (!ojos[0] || !ojos[1]) return; const v = new THREE.Vector3(), M = new THREE.Matrix4();
+      L.forEach(m => {
+        const A = m.geometry.attributes.position, O = m.userData.base || (m.userData.base = A.array.slice()), sc = m.scale; m.updateWorldMatrix(true, false); M.copy(m.matrixWorld).invert();
+        const e = ojos.map(o => { o.updateWorldMatrix(true, false); return v.setFromMatrixPosition(o.matrixWorld).applyMatrix4(M).clone(); }), ex = Math.abs(e[0].x - e[1].x) / 2, ey = (e[0].y + e[1].y) / 2;
+        let zm = -9; for (let i = 2; i < O.length; i += 3) zm = Math.max(zm, O[i]); let a = [9, -9, 9, -9]; for (let i = 0; i < O.length; i += 3) if (O[i + 2] > zm - .022 && O[i] > .012) a = [Math.min(a[0], O[i]), Math.max(a[1], O[i]), Math.min(a[2], O[i + 1]), Math.max(a[3], O[i + 1])];
+        const cx = (a[0] + a[1]) / 2, cy = (a[2] + a[3]) / 2, w = (a[1] - a[0]) / 2, h = (a[3] - a[2]) / 2, k = THREE.MathUtils.clamp(ex / cx, .85, 1.1), dy = ey - cy - .002, z0 = zm; let dz = -9;
+        G.traverse(o => { if (!o.isMesh || !o.userData.rostro || /Pestanas|Orejas/.test(o.userData.rostro)) return; o.updateWorldMatrix(true, false); const T = M.clone().multiply(o.matrixWorld), B = o.geometry.attributes.position; for (let i = 0; i < B.count; i++) { v.fromBufferAttribute(B, i).applyMatrix4(T); const x = Math.abs(v.x), u = (x - cx * k) / (w * k), q = (v.y - ey) / h; if (v.z < 0 || x < .013 || u * u + q * q > 1.1) continue; dz = Math.max(dz, v.z + 5.2 * x * x - z0 + .0045); } });
+        dz = dz < -1 ? 0 : THREE.MathUtils.clamp(dz, -.012, .030); m.userData.gafas = [k, dy, dz];
+        for (let i = 0; i < O.length; i += 3) { const f = THREE.MathUtils.smoothstep(O[i + 2], 0, zm - .03); A.array[i] = O[i] * (1 + (k - 1) * f); A.array[i + 1] = O[i + 1] + dy * (.35 + .65 * f); A.array[i + 2] = O[i + 2] + dz * f; }
+        A.needsUpdate = true; m.geometry.computeBoundingSphere();
+      });
+    }
+    // Lo que se cuelga encima (bufanda, mochila, bolsos) se aparta de la prenda que lleve debajo, por gorda que sea
+    function ajustarColgado() {
+      const T = slotArmorMeshes.torso || [], L = T.filter(m => m.isMesh && /^(Bufanda|Mochila|Bandolera|Bolso)_Aldea/.test(m.name)); if (!L.length) return;
+      const nt = 90, nf = 45, Y0 = 1.58, v = new THREE.Vector3(), c = [0, 0, 0], cel = () => { const r = Math.hypot(v.x, v.y, v.z), t = (Math.atan2(v.x, v.z) / (2 * Math.PI) + 1) % 1, f = Math.acos(v.y / r) / Math.PI; c[0] = Math.min(nt - 1, t * nt | 0); c[1] = Math.min(nf - 1, f * nf | 0); c[2] = r; };
+      L.forEach(m => {
+        m.updateWorldMatrix(true, false); const A = m.geometry.attributes.position, O = m.userData.base || (m.userData.base = A.array.slice()), inv = m.parent.matrixWorld.clone().invert(), F = new Float32Array(nt * nf), D = new Float32Array(nt * nf).fill(9), y0 = Y0 - v.setFromMatrixPosition(m.parent.matrixWorld).y;
+        T.filter(o => o.isMesh && o.parent === m.parent && !L.includes(o)).forEach(o => { const B = o.geometry.attributes.position; for (let i = 0; i < B.count; i++) { v.fromBufferAttribute(B, i).multiply(o.scale).add(o.position); v.y -= y0; cel(); const j = c[1] * nt + c[0]; F[j] = Math.max(F[j], c[2]); } });
+        for (let i = 0; i < O.length; i += 3) { v.set(O[i] * m.scale.x, O[i + 1] * m.scale.y - y0, O[i + 2] * m.scale.z); cel(); const j = c[1] * nt + c[0]; D[j] = Math.min(D[j], c[2]); }
+        let E = D.map((d, j) => d > 8 ? 0 : THREE.MathUtils.clamp(F[j] - d - (/^Bufanda/.test(m.name) ? .006 : 0), 0, .09)); const pasa = (g, r, fn) => { for (const [a, b] of [[1, 0], [0, 1]]) { const q = g.slice(); for (let y = 0; y < nf; y++) for (let x = 0; x < nt; x++) { let s = 0, n = 0; for (let k = -r; k <= r; k++) { const w = q[Math.min(nf - 1, Math.max(0, y + b * k)) * nt + (x + a * k + nt) % nt]; s = fn ? Math.max(s, w) : s + w; n++; } g[y * nt + x] = fn ? s : s / n; } } return g; };
+        E = pasa(pasa(E, 2, true), 2, false); m.userData.aparta = Math.max(...E);
+        for (let i = 0; i < O.length; i += 3) {
+          v.set(O[i] * m.scale.x, O[i + 1] * m.scale.y - y0, O[i + 2] * m.scale.z); const r = Math.hypot(v.x, v.y, v.z), t = ((Math.atan2(v.x, v.z) / (2 * Math.PI) + 1) % 1) * nt - .5, f = Math.acos(v.y / r) / Math.PI * nf - .5, t0 = Math.floor(t), f0 = Math.max(0, Math.floor(f)), a = t - t0, b = Math.max(0, f - f0), g = (x, y) => E[Math.min(nf - 1, y) * nt + (x + nt) % nt];
+          const e = 1 + ((g(t0, f0) * (1 - a) + g(t0 + 1, f0) * a) * (1 - b) + (g(t0, f0 + 1) * (1 - a) + g(t0 + 1, f0 + 1) * a) * b) / r; A.array[i] = v.x * e / m.scale.x; A.array[i + 1] = (v.y * e + y0) / m.scale.y; A.array[i + 2] = v.z * e / m.scale.z;
+        }
+        A.needsUpdate = true; m.geometry.computeBoundingSphere();
+      });
+    }
+    // Calcetines y cañas bajas, por dentro del pantalón largo
+    function ajustarCalzado() {
+      const f = STATE.fit.blenderCuisses, largo = f && [27, 28, 29].includes(f.idx); SESGO_CALCETIN.value = largo ? .068 : 0; const bajo = largo && (slotArmorMeshes.boots || []).some(m => /^Bota_Aldea_(Zapatillas|Deportivas|Oxford|Botines)/.test(m.name)); ['Foot_L_AnkleBridge', 'Foot_R_AnkleBridge', 'PielPie_L', 'PielPie_R'].forEach(q => { const o = mannequinRoot.getObjectByName(q); if (!o) return; const e = o.userData.escala0 || (o.userData.escala0 = o.scale.clone()); o.scale.copy(e).multiplyScalar(bajo ? .3 : 1); }); (slotArmorMeshes.boots || []).forEach(m => {
+        if (!m.isMesh || !/^Bota_Aldea_(Zapatillas|Deportivas|Oxford|Botines)/.test(m.name) ) return; const pie = /_pie/.test(m.name); if (!m.userData.capa) { capaAldea(m.material, SESGO_CALCETIN, pie ? ' * smoothstep(-.02, .03, position.y)' : ''); m.material.needsUpdate = true; m.userData.capa = true; } const A = m.geometry.attributes.position, O = m.userData.base || (m.userData.base = A.array.slice()); let a = 9, b = -9; for (let i = 1; i < O.length; i += 3) { a = Math.min(a, O[i]); b = Math.max(b, O[i]); }
+        for (let i = 0; i < O.length; i += 3) { const k = !largo ? 1 : pie ? 1 - .22 * THREE.MathUtils.smoothstep(O[i + 1], -.005, .04) : 1 - .30 * THREE.MathUtils.smoothstep(O[i + 1], a + .01, a + .06); A.array[i] = O[i] * k; A.array[i + 2] = O[i + 2] * k; } A.needsUpdate = true;
+      });
+      // con bota alta, el bajo del pantalón va por dentro
+      const alta = (slotArmorMeshes.boots || []).find(m => m.isMesh && /^Bota_Aldea_Militares/.test(m.name) && !/_pie/.test(m.name)); let tope = 0; if (alta) { alta.geometry.computeBoundingBox(); tope = alta.geometry.boundingBox.max.y; }
+      (slotArmorMeshes.cuisses || []).forEach(m => {
+        if (!m.isMesh || !/_pernera/.test(m.name)) return; const A = m.geometry.attributes.position, O = m.userData.base || (m.userData.base = A.array.slice());
+        for (let i = 0; i < O.length; i += 3) { const r = Math.hypot(O[i], O[i + 2]), q = alta ? THREE.MathUtils.smoothstep(tope - O[i + 1], -.03, .05) : 0, k = q && r > .040 ? 1 + ((.040 + (r - .040) * .25) / r - 1) * q : 1; A.array[i] = O[i] * k; A.array[i + 2] = O[i + 2] * k; } A.needsUpdate = true;
+      });
+    }
+
+    const TRAMOS = { Thigh: ['Shin', .548], Shin: ['Ankle', .522], UpperArm: ['Forearm', .297], Forearm: ['Wrist', .276] };
+    function tallaTramo(nombre, esc, tpl) {
+      const [h, q] = nombre.split('_'), t = TRAMOS[h]; if (!t) return; if (h === 'Thigh') tpl.userData.muslo = esc.x; const ref = h === 'Shin' ? 1.035 : 1; if (h === 'Shin' && tpl.userData.muslo) esc.x = esc.z = tpl.userData.muslo * ref;
+      const a = findBoneFlexible([nombre]), b = findBoneFlexible([t[0] + '_' + q].concat(h === 'Forearm' ? ['Hand_' + q] : [])); if (!a || !b) return; a.updateWorldMatrix(true, false); b.updateWorldMatrix(true, false);
+      const y = -new THREE.Vector3().setFromMatrixPosition(b.matrixWorld).applyMatrix4(a.matrixWorld.clone().invert()).y; if (y > .1) esc.y = y / t[1] * ref;
     }
     // Devuelve true mientras falte alguna por llegar: así se hornea una sola vez, con todo puesto
     // Trozo de una malla que queda delante (s = 1) o detrás (s = -1) del eje del cuerpo
@@ -29509,7 +29552,7 @@
     const ejesMundo = () => new THREE.Matrix4().makeTranslation(0, mannequinRoot.position.y, 0).multiply(new THREE.Matrix4().copy(mannequinRoot.matrixWorld).invert());   // quieto y con el suelo en y = 0
     function medirCintura(slot) {        // radio de lo que queda debajo (cuerpo, peto, musleras y, para el cinturón, lo que cuelga de él) por ángulo y altura, en ejes del maniquí
       const { n, dy, y0, ny } = CINTURA, R = new Float32Array(n * ny), V = [0, 1, 2].map(() => new THREE.Vector3()), v = new THREE.Vector3(), M = new THREE.Matrix4(), inv = new THREE.Matrix4(); mannequinRoot.updateMatrixWorld(true); inv.copy(ejesMundo());
-      const mira = ['Torso_Chest_Mesh', 'Thigh_L_Mesh', 'Thigh_R_Mesh'].map(q => mannequinRoot.getObjectByName(q)); const nc = mira.length; (slot === 'torso' ? [] : slot === 'belt' ? ['torso', 'tassets'] : ['torso', 'cuisses']).forEach(s => (slotArmorMeshes[s] || []).forEach(q => q.traverse(o => { if (o.isMesh && o.userData.horneadoBlender && !/Hombrera/.test(o.name)) mira.push(o); }))); let C = null;
+      const mira = slot === 'abrigo' ? [] : ['Torso_Chest_Mesh', 'Thigh_L_Mesh', 'Thigh_R_Mesh'].map(q => mannequinRoot.getObjectByName(q)); const nc = mira.length || -1; (slot === 'torso' ? [] : slot === 'belt' ? ['torso', 'tassets'] : slot === 'abrigo' ? ['torso'] : ['torso', 'cuisses']).forEach(s => (slotArmorMeshes[s] || []).forEach(q => q.traverse(o => { if (o.isMesh && o.userData.horneadoBlender && !/Hombrera|^Manga|^(Bufanda|Mochila|Bandolera|Bolso)_Aldea/.test(o.name)) mira.push(o); }))); let C = null;
       const pon = () => { const j = Math.round((v.y - y0) / dy); if (j < 0 || j >= ny) return; const r = Math.hypot(v.x, v.z - .03), i = Math.round((Math.atan2(v.x, v.z - .03) / Math.PI + 1) * n / 2) % n, k = j * n + i; if (r > R[k]) R[k] = C ? Math.max(R[k], Math.min(r, C[k] + (slot === 'belt' ? .085 : .042))) : r; }, alto = y0 + ny * dy;
       mira.forEach((o, io) => {
         if (io === nc) { C = R.slice(); for (let k = 0; k < C.length; k++) if (!C[k]) C[k] = .12; }      // cuernos y salientes de la armadura no cuentan
@@ -29534,7 +29577,7 @@
         if (D.every(q => q === null)) { bandas.push(bandas[b - 1] || new Array(n).fill(0)); continue; }
         D = D.map((q, i) => { for (let k = 0; q === null && k < n; k++) q = gira(D, i + k) ?? gira(D, i - k); return q; });
         for (let k = 0; k < 3; k++) D = D.map((q, i) => Math.max(q, (gira(D, i - 1) + 2 * q + gira(D, i + 1)) / 4));
-        if (peto) D = D.map(q => Math.max(0, q - .006)); else if (!cinto && b) D = D.map((q, i) => { const s = bandas[0][i]; return Math.max(q, s < 0 ? s * (1 - _sstep(.03, .22, b * paso)) : s); });      // sólo la cintura estrecha: lo de abajo conserva el vuelo
+        if (peto) D = D.map(q => Math.max(0, q - .006)); else if (/^Falda_Aldea_(Bata|Gabardina)/.test(m.name) && b < 3) D = D.map(q => q - (b < 2 ? .016 : .008)); else if (!cinto && b) D = D.map((q, i) => { const s = bandas[0][i]; return Math.max(q, s < 0 ? s * (1 - _sstep(.03, .22, b * paso)) : s); });      // sólo la cintura estrecha: lo de abajo conserva el vuelo
         bandas.push(D);
       }
       let hebilla = -9; if (cinto) bandas.forEach(D => { for (let i = -3; i <= 3; i++) hebilla = Math.max(hebilla, D[n / 2 + i]); });
@@ -29559,7 +29602,7 @@
         o.traverse(m => { if (m.isMesh) { m.geometry.dispose(); if (m.material && m.material !== _armorLeatherMat) [].concat(m.material).forEach(x => x.dispose()); } });
         return false;
       }); };
-      if (d.slot === 'gloves') setTimeout(vestirManos, 0); if (d.slot === 'torso' || d.slot === 'helmet') setTimeout(ajustarMelena, 0);
+      if (d.slot === 'gloves') setTimeout(vestirManos, 0); if (d.slot === 'torso' || d.slot === 'helmet') setTimeout(() => { ajustarMelena(); ajustarGafas(); ajustarColgado(); }, 0); if (d.slot === 'boots' || d.slot === 'cuisses') setTimeout(ajustarCalzado, 0);
       if (enMano) {        // se conserva el grupo, que lleva la forma del puño
         const rig = d.arco && enMano.userData.archery; if (d.arco && !rig) return;
         const cuerda = rig ? [rig.stringTop, rig.stringBot, rig.serving, rig.arrow] : [];
@@ -29592,7 +29635,7 @@
         m.castShadow = m.receiveShadow = true; m.userData.isArmorShell = true; m.userData.slot = d.slot; m.userData.horneadoBlender = true;
         palma.parent.add(m); generatedArmorShells.push(m); slotArmorMeshes[d.slot].push(m);
       });
-      tpl.updateMatrixWorld(true); const cintura = d.slot === 'belt' || d.slot === 'tassets' || d.fit === 'blenderTorso' ? medirCintura(d.slot) : null;
+      tpl.updateMatrixWorld(true); const cintura = d.slot === 'belt' || d.slot === 'tassets' || d.fit === 'blenderTorso' ? medirCintura(/^e4[23]$/.test(k) ? 'abrigo' : d.slot) : null;
       d.huesos.forEach(nombre => {
         const rigA = d.arco && enMano.userData.archery, pala = rigA && { ArcoArriba: rigA.limbs.up.pivot, ArcoAbajo: rigA.limbs.lo.pivot }[nombre];
         const bone = pala || (rigA ? rigA.bow : enMano) || findBoneFlexible([nombre]), hueso = tpl.getObjectByName(nombre); if (!hueso) return;
@@ -29600,7 +29643,7 @@
         let ref = null; try { ref = JSON.parse(hueso.userData.caja_torso); } catch (e) { }
         const esc = new THREE.Vector3(1, 1, 1);
         if (ref) ['x', 'y', 'z'].forEach((a, i) => { esc[a] = THREE.MathUtils.clamp((tBox.max[a] - tBox.min[a]) / (ref.max[i] - ref.min[i]), 0.7, 1.4); });
-        if (d.huesos.length > 1 && nombre !== 'Torso' && !d.arco) esc.setScalar((esc.x + esc.y + esc.z) / 3);      // en el brazo los ejes van girados: escala pareja
+        if (d.huesos.length > 1 && nombre !== 'Torso' && !d.arco) { esc.setScalar((esc.x + esc.y + esc.z) / 3); if (/^(m(2[7-9]|3[01])|h(3[5-9]|4[0-3]))$/.test(k)) tallaTramo(nombre, esc, tpl); }      // en el brazo los ejes van girados: escala pareja
         const inv = new THREE.Matrix4().copy(hueso.matrixWorld).invert(), M = new THREE.Matrix4();
         hueso.traverse(o => {
           if (!o.isMesh) return;
@@ -37174,6 +37217,7 @@
         const e = D.ojos.base[i].slice(); for (const k in w) { const q = D.ojos.formas[k]; if (q) for (let c = 0; c < 4; c++) e[c] += q[i][c] * w[k]; }
         const p = G.getObjectByName('eye_' + i); if (p) { p.position.set(e[0], e[1], e[2]); p.scale.setScalar(e[3] / D.ojos.base[i][3]); if (p.userData.bindPos) p.userData.bindPos.copy(p.position); }
       });
+      setTimeout(ajustarGafas, 0);
     }
 
     const A_SRGB = new Uint8ClampedArray(1025).map((_, i) => { const x = i / 1024; return 255 * (x <= 0.0031308 ? x * 12.92 : 1.055 * Math.pow(x, 1 / 2.4) - 0.055); });
@@ -37787,13 +37831,14 @@
           for (let p = -1; p < 2; p++) for (let q = -1; q < 2; q++) for (let r = -1; r < 2; r++) { const L = M.get(claveCelda(a + p, b + q, d + r)); if (L) for (const j of L) {
             const dx = x - A[j], dy = y - A[j + 1], dz = z - A[j + 2], dn = dx * A[j + 3] + dy * A[j + 4] + dz * A[j + 5], q2 = dx * dx + dy * dy + dz * dz, lat = Math.sqrt(Math.max(0, q2 - dn * dn)); if (lat > .022) continue;
             const w = Math.exp(-lat * lat / 8e-5); sw += w; sd += w * dn; nx += w * A[j + 3]; ny += w * A[j + 4]; nz += w * A[j + 5]; cerca = Math.min(cerca, lat); } }
-          if (sw < 1e-4) continue; const h = sd / sw + .007; if (h <= 0) continue; const e = Math.min(h, .045) * (1 - svz(cerca, .008, .02)), l = Math.hypot(nx, ny, nz) || 1; if (e <= 0) continue; P[i] -= nx / l * e; P[i + 1] -= ny / l * e; P[i + 2] -= nz / l * e; toca++;
+          if (sw < 1e-4) continue; const h = sd / sw + .007; if (h <= 0) continue; const e = Math.min(h, .045) * (1 - svz(cerca, .008, .02)) * (tr && z > 0 && y > .16 && SESGO_PIEL.value < 0 ? Math.max(svz(Math.abs(x), .055, .09), 1 - svz(y, .16, .23)) : 1), l = Math.hypot(nx, ny, nz) || 1; if (e <= 0) continue; P[i] -= nx / l * e; P[i + 1] -= ny / l * e; P[i + 2] -= nz / l * e; toca++;
         }
         // bajo la falda larga el muslo se afina hasta la rodilla, para dejar sitio a la tela
         if (bajoFalda) for (let i = 0; i < P.length; i += 3) { const k = .80 + .20 * svz(-P[i + 1], .26, .42); P[i] *= k; P[i + 2] *= k; toca++; }
         // bajo una túnica con mangas el cuerpo no se ve: se recoge entero para que no asome al mover los brazos
-        if (cu.parent.children.some(o => o.isMesh && /^(Tunica|Hombrera)_Mago|^Hombrera_(Asesino|Arquero|Orco|Halcon|Dragon)|^Manga_Aldea_(Lino|Cuadros|Mercader)/.test(o.name))) for (let i = 0; i < P.length; i += 3) { const k = tr ? 1 - .10 * (1 - svz(P[i + 1], .06, .14)) : .70; P[i] *= k; P[i + 2] *= k; if (!tr && P[i + 1] > 0 && n.startsWith('UpperArm') && aldeaNueva()) P[i + 1] *= .45; toca++; }
-        if (tr && cu.parent.children.some(o => /^Camisa_Aldea/.test(o.name))) for (let i = 0; i < P.length; i += 3) { const a = Math.abs(P[i]); if (a > .15) { P[i] = Math.sign(P[i]) * (.15 + (a - .15) * .4); toca++; } }
+        if (cu.parent.children.some(o => o.isMesh && /^(Tunica|Hombrera)_Mago|^Hombrera_(Asesino|Arquero|Orco|Halcon|Dragon)|^Manga_Aldea_(Lino|Cuadros|Mercader|Sudadera|Vaquera|Bomber|Motera|Plumas|Traje|Gabardina|Bata)/.test(o.name))) for (let i = 0; i < P.length; i += 3) { const k = tr ? 1 - .10 * (1 - svz(P[i + 1], .06, .14)) : .70; P[i] *= k; P[i + 2] *= k; if (!tr && P[i + 1] > 0 && n.startsWith('UpperArm') && aldeaNueva()) P[i + 1] *= .45; toca++; }
+        if (n.startsWith('UpperArm') && cu.parent.children.some(o => /^Manga_Aldea_Corta/.test(o.name))) for (let i = 0; i < P.length; i += 3) { const k = 1 - .24 * svz(P[i + 1], -.13, -.06); P[i] *= k; P[i + 2] *= k; if (P[i + 1] > 0) P[i + 1] *= .5; toca++; }
+        if (tr && cu.parent.children.some(o => /^Camisa_Aldea_(?!Tirantes)/.test(o.name))) for (let i = 0; i < P.length; i += 3) { const a = Math.abs(P[i]); if (a > .15) { P[i] = Math.sign(P[i]) * (.15 + (a - .15) * .4); toca++; } }
         if (tr) { const al = cu.parent.children.find(o => o.userData.alta); if (al && al.visible) { al.geometry.computeBoundingBox(); const b = al.geometry.boundingBox, yt = b.max.y - .015, cz = (b.max.z + b.min.z) / 2; for (let i = 0; i < P.length; i += 3) { const k = Math.min(1, Math.max(0, (yt - P[i + 1]) / .03)) * .13; if (k > 0) { P[i] *= 1 - k; P[i + 2] = cz + (P[i + 2] - cz) * (1 - k); toca++; } } } }
         if (toca) { HUNDIDO.set(cu, O); at.needsUpdate = true; }
       });
@@ -37814,7 +37859,7 @@
     function materialPiel(parte) {
       if (PIEL_CUERPO.mats[parte]) return PIEL_CUERPO.mats[parte]; const [c, d] = texturasPiel(), [u, v] = { torso: [8, 6], cuello: [3, 2], brazo: [3, 3], antebrazo: [2, 3], muslo: [4, 5], espinilla: [3, 4] }[parte];
       const T = (q, cs) => { const t = new THREE.CanvasTexture(q); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(u, v); t.colorSpace = cs; t.anisotropy = 4; return t; };
-      return (PIEL_CUERPO.mats[parte] = (parte === 'torso' ? m => capaAldea(m, SESGO_PIEL, ' * (1. - .68 * smoothstep(-.10, -.02, position.y))') : /brazo/.test(parte) ? m => capaAldea(m, SESGO_PIEL, ' * .17') : m => m)(new THREE.MeshStandardMaterial({ name: 'Piel_' + parte, map: T(c, THREE.SRGBColorSpace), normalMap: T(d, THREE.NoColorSpace), normalScale: new THREE.Vector2(.35, .35), roughness: .62, metalness: 0, envMapIntensity: .25, vertexColors: true, userData: { lineal: true } })));
+      return (PIEL_CUERPO.mats[parte] = (parte === 'torso' ? m => capaAldea(m, SESGO_PIEL, ' * sign(sesgoCapa) * (1. - .68 * smoothstep(-.10, -.02, position.y)) * (sesgoCapa < 0. ? max(1. - smoothstep(-.01, .01, position.z), smoothstep(.8, 1.35, length(vec2(position.x / .082, (position.y - .315) / .072)))) : 1.)') : /brazo/.test(parte) ? m => capaAldea(m, SESGO_PIEL, ' * (sesgoCapa < 0. ? -.32 : .17)') : parte === 'muslo' ? m => capaAldea(m, SESGO_PIERNA, ' * smoothstep(-.52, -.36, position.y)') : m => m)(new THREE.MeshStandardMaterial({ name: 'Piel_' + parte, map: T(c, THREE.SRGBColorSpace), normalMap: T(d, THREE.NoColorSpace), normalScale: new THREE.Vector2(.35, .35), roughness: .62, metalness: 0, envMapIntensity: .25, vertexColors: true, userData: { lineal: true } })));
     }
     function sincronizarPielCuerpo(cfg) {
       const h = tonoPiel(cfg); Object.values(PIEL_CUERPO.mats).forEach(m => { m.color.set(h); m.userData.lineal = usaRostro(cfg.cara); }); pintarExtremos(h); if (EXTREMOS.datos) EXTREMOS.datos.mat.userData.lineal = usaRostro(cfg.cara);
@@ -37869,7 +37914,7 @@
       g.setIndex(new THREE.BufferAttribute(J.slice(0, m), 1));
     }
     function peloTrasTocado(o) {
-      const cas = slotArmorMeshes.helmet || [], toca = cas.find(q => /^(Sombrero|Panuelo|Boina)/.test(q.name)), ala = Boolean(toca), [t0, t1] = /Aldea_Paja/.test(ala && toca.name) ? [1.956, 0] : /Boina/.test(ala && toca.name) ? [1.952, 0] : /Aldea_Flores/.test(ala && toca.name) ? [1.950, .050] : /Aldea_Forja/.test(ala && toca.name) ? [1.948, .0375] : [1.951, .012], halo = cas.some(q => q.name === 'Tiara_MagoVitral'), P = o.geometry.attributes.position; if (!ala && !halo) return;
+      const cas = slotArmorMeshes.helmet || [], toca = cas.find(q => /^(Sombrero|Panuelo|Boina)/.test(q.name)), ala = Boolean(toca), [t0, t1] = /Aldea_Paja/.test(ala && toca.name) ? [1.956, 0] : /Boina/.test(ala && toca.name) ? [1.952, 0] : /Aldea_Flores/.test(ala && toca.name) ? [1.950, .050] : /Aldea_Forja/.test(ala && toca.name) ? [1.948, .0375] : /Aldea_Gorra/.test(ala && toca.name) ? [1.936, .012] : /Aldea_Gorro/.test(ala && toca.name) ? [1.934, .020] : /Aldea_(Pescador|Casco)/.test(ala && toca.name) ? [1.952, 0] : [1.951, .012], halo = cas.some(q => q.name === 'Tiara_MagoVitral'), P = o.geometry.attributes.position; if (!ala && !halo) return;
       const H = findBoneFlexible(['Head']); o.updateWorldMatrix(true, false); H.updateWorldMatrix(true, false); const M = new THREE.Matrix4().copy(H.matrixWorld).invert().multiply(o.matrixWorld), R = M.clone().invert(), v = new THREE.Vector3();
       for (let i = 0; i < P.count; i++) {
         v.fromBufferAttribute(P, i).applyMatrix4(M); const y = v.y * .9 + 1.786, z = v.z * .9 + .023;
