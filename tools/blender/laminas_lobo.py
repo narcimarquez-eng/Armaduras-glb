@@ -19,8 +19,9 @@ class Sombra(Base):
         yy, xx = np.nonzero(m > .02); Z = np.s_[yy.min():yy.max() + 1, xx.min():xx.max() + 1]     # sólo la zona que ocupa
         g = np.random.default_rng(12); F, C = s.F[Z].astype(np.float32), s.C[Z].astype(np.float32); C = C + 9 * np.sin(F / 47 + C / 61) + 5 * np.sin(F / 19 + C / 33); z = np.full_like(F, -1.0); T = np.zeros_like(F); X = np.zeros_like(F); R = np.zeros_like(F)
         j0 = np.floor(F / (largo * .42)).astype(int)
-        for k in range(-1, 5):                     # las puntas de cada fila caen por encima de las raíces de la siguiente
-            j = j0 - k + 1; o = g.permutation(4096); u = C / p + .5 * (j % 2) + .37 * np.sin(j * 7.1); i = np.round(u).astype(int); q = o[(i * 131 + j * 17) % 4096] / 4096.; x = (u - i) * 2 + .5 * (q - .5); t = (F - (j + .9 * ((q * 7.3) % 1 - .5)) * largo * .42) / (largo * (.85 + .65 * q)); b = (t > 0) & (t < 1) & (np.abs(x) < 1.25 * (1 - np.clip(t, 0, 1)**1.7))
+        o = g.permutation(4096)
+        for k in range(0, 7):                     # las puntas de cada fila caen por encima de las raíces de la siguiente
+            j = j0 - k + 1; u = C / p + .5 * (j % 2) + .37 * np.sin(j * 7.1); i = np.round(u).astype(int); q = o[(i * 131 + j * 17) % 4096] / 4096.; x = (u - i) * 2 + .5 * (q - .5); t = (F - (j + .9 * ((q * 7.3) % 1 - .5)) * largo * .42) / (largo * (.85 + .65 * q)); b = (t > 0) & (t < 1) & (np.abs(x) < 1.25 * (1 - np.clip(t, 0, 1)**1.7))
             z = np.where(b, 1 - k, z); T = np.where(b, t, T); X = np.where(b, x, X); R = np.where(b, q, R)
         hebra = np.sin(C * 1.15 + 9 * R + 2.0 * X * T) * .5 + np.sin(C * 2.3 + 5 * R) * .25; v = ndi.gaussian_filter(g.random(F.shape), 34); v = (v - v.mean()) / v.std(); luz = (.34 + .95 * T**.8 + .22 * hebra * (.3 + T) + .35 * (R - .5) + .10 * v) * claro
         L = np.zeros((s.AL, s.AN)); L[Z] = np.clip(luz, .12, 2.2); s.placa(m, nivel, 9, 5, 'tela', np.asarray(col) * L[..., None]); s.h[Z] += np.where(m[Z] > .5, 5.5 * np.sqrt(np.clip(1 - X * X, 0, 1)) * (.35 + T) + 1.2 * hebra, 0)
@@ -97,7 +98,7 @@ from laminas_halcon import CREMA, NOCHE, colcha  # noqa: E402,F401  (para el pat
 def rampas(T):
     T.ORO_R = [(0, '#1c130a'), (.3, '#57432b'), (.58, '#957d58'), (.8, '#c9b48a'), (.94, '#ebdcb8'), (1, '#fbf4e0')]                       # hueso
     T.ACERO_R = [(0, '#0a0b0d'), (.35, '#1b1d20'), (.62, '#383b40'), (.84, '#62666c'), (1, '#a9adb2')]
-    T.CUERO_R = [(0, '#070302'), (.35, '#1d0f07'), (.65, '#432614'), (.88, '#754a2a'), (1, '#b88a5c')]
+    T.CUERO_R = [(0, '#050302'), (.35, '#130b06'), (.65, '#2d1b10'), (.88, '#523520'), (1, '#8d6a48')]
     T.GEMA_R = [(0, '#2a1200'), (.5, '#a85c04'), (.85, '#f2b01e'), (1, '#fff0a0')]
 
 

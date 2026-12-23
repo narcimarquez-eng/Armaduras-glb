@@ -20,7 +20,7 @@ from hoja_placas import Taller, suave
 from laminas_orco import Hierro
 from temas import elegir
 
-L = elegir('laminas_halcon'); CREMA, NOCHE, TODAS, colcha = L.CREMA, L.NOCHE, L.TODAS, L.colcha
+L = elegir('laminas_halcon'); SUF = L.SUF; CREMA, NOCHE, TODAS, colcha = L.CREMA, L.NOCHE, L.TODAS, L.colcha
 
 CUAL = [a for a in sys.argv[1:] if a in TODAS][0]
 SALIDA = os.path.abspath([a for a in sys.argv[1:] if a.endswith('.glb')][0])
@@ -228,4 +228,4 @@ elif CUAL == 'carcaj':                             # ---------------------------
     for i, (x, y, z, l, t) in enumerate(((110, 430, .012, 520, 4), (180, 430, -.006, 560, 0), (240, 430, .014, 500, -4), (150, 430, -.012, 470, 2), (215, 430, .002, 540, -2))):      # flechas
         d = A_ * np.sin(rad(-t)) + B_ * np.cos(rad(t)); b = P0 + A_ * (x - 180) * e + B_ * (680 - y) * e + NN * z; L = l * e; tira(f'asta{i}', cordon([b, b + d * L * .5, b + d * L], .0040), (4, 7), (13, 17), MAD); g = rad(35 * i + 10); lado = A_ * np.cos(g) + NN * np.sin(g)
         for j, w in enumerate((lado, np.cross(d, lado))): aleta(f'pluma{i}{j}', 'p', 80, 326, b + d * (L - .118), w, d, .00036, 90, '', .5)
-    T.montar('Carcaj_Halcon' + L.SUF, igual, distancia_ao=.04, cuerpo=malla_cuerpo(tr, 1.08, 1.74, C0), px=u * 1.8); T.pintar(tinta=TINTAS); al_hueso('Torso')
+    T.montar('Carcaj_Halcon' + SUF, igual, distancia_ao=.04, cuerpo=malla_cuerpo(tr, 1.08, 1.74, C0), px=u * 1.8); T.pintar(tinta=TINTAS); al_hueso('Torso')

@@ -49,7 +49,8 @@ def rect_de(R, dibujar):
     x, y, w, h = R; d = Dragon(w, h, 90); dibujar(d, np.ones((h, w))); c = {k: d.V()[k] * 1.0 for k in ('oro', 'cuero', 'tela', 'malla', 'gema')}; T.pegar(x, y, d.col, **c); T.ALTURA[y:y + h, x:x + w] = d.h * .8
 
 
-def escama(R, paso=40): rect_de(R, lambda d, m: d.escamas(m, max(paso * T.ESC, 9), alto=6 * T.ESC, tono=.8))
+def escama(R, paso=40): rect_de(R, lambda d, m: d.malla_(m) if hasattr(d, 'malla_') else d.escamas(m, max(paso * T.ESC, 9), alto=6 * T.ESC, tono=.8))
+def cuero(R, tono=.8): rect_de(R, lambda d, m: d.cuero_(m, 0, 1, 0, tono, 0))
 def tela(R, col): rect_de(R, lambda d, m: d.pano(m, col, 0, 1, 0))
 def metal(R): rect_de(R, lambda d, m: d.placa(m, 0, 1, 0, 'oro', ORO * .92))
 
@@ -85,6 +86,12 @@ def aleta(nombre, v, c0, f0, p, A, B, e, tris, grupo='', grueso=1.0, comba=0.0):
 
 def al_hueso(n): A = hueso(n); T.exportar({n: (A, False, '', np.linalg.inv(A))}, REF if n == 'Torso' else None)
 
+
+if getattr(L, 'SIN_CUERNOS', False):               # temas sin cuernos ni aletas: ni ellos ni sus aros
+    _tira = tira
+    def cuerno(*a, **k): pass
+    def aleta(*a, **k): pass
+    def tira(nombre, *a, **k): None if nombre.startswith('aro') else _tira(nombre, *a, **k)
 
 if CUAL in L.FORMAS: L.FORMAS[CUAL](herramientas(globals()))     # piezas con forma propia del tema
 
