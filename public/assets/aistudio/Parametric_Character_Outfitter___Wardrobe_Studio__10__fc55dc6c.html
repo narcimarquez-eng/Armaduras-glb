@@ -37802,6 +37802,7 @@
         if (capucha) { P.needsUpdate = true; peloEnCapucha(o); }
         else if (q.armado) { const g = o.geometry; if (!g.userData.indice) g.userData.indice = g.index.array; if ((arm || ropa) && (C = C || contornoPeto())) peloSobrePeto(g, C); else if (g.index.array !== g.userData.indice) g.setIndex(new THREE.BufferAttribute(g.userData.indice, 1)); }
         P.needsUpdate = true; o.geometry.computeBoundingSphere(); o.geometry.computeBoundingBox();
+        if (o.geometry.index && o.geometry.index.count <= 3) { o.visible = false; o.userData.vacia = true; } else if (o.userData.vacia) { o.visible = true; o.userData.vacia = false; }
       });
     }
     // Conjuntos con peinado propio (STATE.fit.peinado): lo ponen al equiparse y, al cambiar de conjunto, vuelve el que había
