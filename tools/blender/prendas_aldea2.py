@@ -125,11 +125,11 @@ def _suelas(k, fan, R, tob=None):
     if tob: k.tira('tobillo', lambda U, V: polar(360 * U, .034 + .024 * V**.6, .178 - .108 * V, (X0, -.016)), (29, 4), (161, 41), tob, '_pie')
 
 
-def _calzado(k, nombre, capas, col, estilo, at_pie, suela, tobillo=None, ancho=1.0, extra=None):
+def _calzado(k, nombre, capas, col, estilo, at_pie, suela, tobillo=None, ancho=1.0, extra=None, pon_suela=None):
     """capas: (letra, dibujo, máscara, tela o función, filas, sitio, triángulos, canto) en la caña."""
     for l, d, m, p, al, at, tr, ca in capas:
         g = (lambda c, f, h, p=p, al=al: p(vu(c), f / al, h)); k.capa(l, d, m > .5, g, *at, (0, 0, 1100, al), tr, ca)
-    fan, _ = _pie(k, col, estilo, at_pie, ancho); k.abrir(); S = k.rect(suela, lambda d, m: d.piel(m, NOGAL * 1.1, 0, 1, 0, 0, 0)); Tb = k.rect(tobillo[0], tobillo[1]) if tobillo else None; _suelas(k, fan, S, Tb); extra and extra(k, S)
+    fan, _ = _pie(k, col, estilo, at_pie, ancho); k.abrir(); S = k.rect(suela, lambda d, m: d.piel(m, NOGAL * 1.1, 0, 1, 0, 0, 0)); Tb = k.rect(tobillo[0], tobillo[1]) if tobillo else None; (pon_suela or _suelas)(k, fan, S, Tb); extra and extra(k, S)
     # la caña está en ejes de la pierna; el pie, en los del mundo
     T = k.T; A, K = A_PIE, K_PIE; antes = T.antes
     def gira():

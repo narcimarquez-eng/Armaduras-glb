@@ -37,12 +37,18 @@ class Tela(Base):
             t, u = ruido(g, f, 2.2), ruido(g, f, 22); p = np.clip(t, -1.5, 1.5); return 1 + .06 * p + .12 * u + .16 * m, .55 * p + 1.0 * u
         if clase == 'terciopelo': t = ruido(g, f, 1.2); return 1 + .05 * t + .12 * m, .25 * t
         if clase == 'punto': k = 9.0; q = np.abs(((C / k) % 1) - .5) * 2; w = np.sin((F + q * 6) / k * 2 * np.pi * .9); return .82 + .22 * w * (1 - .3 * q) + .25 * (1 - q) + .04 * m, 2.6 * (1 - q)**.7 + 1.2 * w
+        if clase == 'vaquero':
+            w, u = np.sin((C - F * .9) * 1.05), ndi.gaussian_filter(g.normal(size=f), (14, .6)) * 5; t = ruido(g, f, 1.3); return 1 + .15 * w + .11 * u + .10 * t + .10 * m, .55 * w + .3 * u
+        if clase == 'jersey': u = ndi.gaussian_filter(g.normal(size=f), (7, .6)) * 3; return 1 + .035 * u + .025 * ruido(g, f, 1.5) + .04 * m, .22 * u
+        if clase == 'sarga': w = np.sin((C + F * 1.5) * 1.3); return 1 + .06 * w + .05 * ruido(g, f, 1.5) + .04 * m, .28 * w
+        if clase == 'nailon': u = ruido(g, f, 26); return 1 + .05 * u + .03 * m, .9 * u
+        if clase == 'canale': w = np.cos(C * 2 * np.pi / 13); return .84 + .24 * w + .05 * ruido(g, f, 2) + .04 * m, 3.0 * w
         raise ValueError(clase)
 
-    def tejido(s, m, col, clase='lino', nivel=0.0, bisel=5, caida=3.0, gasto=.0):
+    def tejido(s, m, col, clase='lino', nivel=0.0, bisel=5, caida=3.0, gasto=.0, capa='tela'):
         c, h = s.hebra(clase); d = dentro(m); c = np.asarray(col) * c[..., None]
         if gasto: c = c * (1 + gasto * suave(9, 0, d))[..., None]
-        s.placa(m, nivel, bisel, caida, 'tela', c); s.h += np.where(m > .5, h, 0); return m
+        s.placa(m, nivel, bisel, caida, capa, c); s.h += np.where(m > .5, h, 0); return m
 
     def raya(s, pts, w=2.4, col=HILO, alto=2.0, donde=None, tinta=.5): s.trazo(pts, w, alto, donde, np.asarray(col), 'tela', tinta)
 
@@ -151,7 +157,7 @@ class Costura:
     """Reúne las capas de una prenda y la hornea."""
 
     def __init__(s, salida, rapido=False, u=.0005):
-        s.salida, s.rapido, s.media, s.u, s.vistas, s.pend = salida, rapido, False, u, {}, []
+        s.salida, s.rapido, s.media, s.u, s.vistas, s.pend, s.tinte = salida, rapido, False, u, {}, [], False
 
     def capa(s, k, D, M, sup, x, y, e, caja, tris, canto=4, grupo='', forro=None, espejo=False):
         """k: letra; sup(c, f, h) → metros (h en metros); x, y, e, caja: sitio en el atlas (a 2048). forro: rectángulo del atlas para la cara de dentro."""
@@ -164,7 +170,7 @@ class Costura:
         AL, AN = max(d.AL for d, _ in s.vistas.values()), max(d.AN for d, _ in s.vistas.values()); cr = lambda A: np.pad(A, [(0, AL - A.shape[0]), (0, AN - A.shape[1])] + [(0, 0)] * (A.ndim - 2), mode='edge' if A.dtype != bool else 'constant')
         V, s.H, s.M = {}, {}, {}
         for k, (d, m) in s.vistas.items(): v = d.V(); v['col'] = ajusta(v['col']); v['al'] = v['al'].astype(bool) & m; V[k] = ({c: (cr(q) if isinstance(q, np.ndarray) and q.ndim >= 2 else q) for c, q in v.items()}, 0); s.H[k], s.M[k] = cr(d.h), cr(m & d.al.astype(bool))
-        T = s.T = Taller('', V, 0, s.salida, s.rapido or s.media); T.rapido = s.rapido; T.puentes = True; T.METAL = .7
+        T = s.T = Taller('', V, 0, s.salida, s.rapido or s.media); T.rapido = s.rapido; T.puentes = True; T.METAL = .7; T.TINTE = s.tinte
         T.ORO_R = [(0, '#1c0f05'), (.3, '#4f3312'), (.58, '#8d6426'), (.8, '#c79a48'), (.94, '#f0d08a'), (1, '#fff3cf')]; T.GEMA_R = [(0, '#021a0c'), (.5, '#0d6a36'), (.85, '#36c877'), (1, '#c8ffdc')]; return T
 
     def rect(s, R, dibujar):
