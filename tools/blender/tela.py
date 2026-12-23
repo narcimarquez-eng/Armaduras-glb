@@ -5,6 +5,9 @@ ancho y a lo largo (lo que se arruga) y qué puntos van sujetos. El resultado se
 """
 import hashlib
 import os
+import pickle
+import subprocess
+import sys
 import tempfile
 
 import bpy
@@ -30,6 +33,9 @@ def simular(P, ancho=1.1, largo=1.1, sujeto=None, cuerpos=(), pasos=60, gravedad
     P = np.asarray(P, float); nv, nu = P.shape[:2]; suj = np.zeros((nv, nu)) if sujeto is None else np.broadcast_to(sujeto, (nv, nu)); A, B = np.broadcast_to(ancho, nv).astype(float), np.broadcast_to(largo, nv).astype(float)
     clave = hashlib.sha1(b'tela4' + P.astype(np.float32).tobytes() + suj.astype(np.float32).tobytes() + A.tobytes() + B.tobytes() + repr((pasos, gravedad, rigidez, masa, vuelta, propia, roce, sep, semilla, meneo, calidad, bulto)).encode() + b''.join(np.asarray(c[0], np.float32).tobytes() for c in cuerpos)).hexdigest()[:20]; ruta = os.path.join(tempfile.gettempdir(), f'tela_{clave}.npy')
     if os.path.exists(ruta): return np.load(ruta)
+    if not os.environ.get('TELA_HIJO'):            # en un proceso aparte: tras simular, Blender se atasca al reducir las mallas grandes
+        f = ruta + '.pkl'; pickle.dump(dict(P=P, ancho=ancho, largo=largo, sujeto=sujeto, cuerpos=[tuple(np.asarray(q) for q in c[:2]) for c in cuerpos], pasos=pasos, gravedad=gravedad, rigidez=rigidez, masa=masa, vuelta=vuelta, propia=propia, roce=roce, sep=sep, semilla=semilla, meneo=meneo, calidad=calidad, bulto=bulto), open(f, 'wb')); subprocess.run([sys.executable, os.path.abspath(__file__), f], env={**os.environ, 'TELA_HIJO': '1'}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); os.remove(f)
+        if os.path.exists(ruta): return np.load(ruta)
     bpy.ops.wm.read_factory_settings(use_empty=True); esc = bpy.context.scene; esc.gravity = (0, 0, -9.81 * gravedad)
     for i, (p, q) in enumerate(cuerpos):
         o = _malla(f'cuerpo{i}', np.asarray(p), np.asarray(q)); o.modifiers.new('c', 'COLLISION'); o.collision.thickness_outer = sep; o.collision.thickness_inner = .02; o.collision.cloth_friction = roce
@@ -61,3 +67,6 @@ class Pano:
 
     def __call__(s, u, v, h=0.0):
         P = s._lee(s.G, u, v, 3); n = s._lee(s.n, u, v, 1); return P + n / np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-9) * np.asarray(h)[..., None]
+
+
+if __name__ == '__main__': simular(**pickle.load(open(sys.argv[1], 'rb')))

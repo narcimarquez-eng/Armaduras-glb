@@ -6,21 +6,24 @@ from prendas_aldea2 import *  # noqa: F401,F403
 from prendas_aldea2 import _aro, _bulto, _caja, _calzado, _cierra, _cinto, _en, _falda, _palo, _paneles, _r_cuero, _r_madera, _r_metal, _suelas, _tela_cabeza, S0, X0
 from prendas_hoy import *  # noqa: F401,F403
 from prendas_hoy import _acolcha, _canale_bajo, cadera
-from costura import _tr
+from costura import REF, REFV, _tr
 
 A_M = hueso('Thigh_L')
 _mu = cuerpo(N['muslo'], liso_=1.2)
 CREMA = np.array([.60, .52, .40])
 
 
+def _metal(k, R, col=ACERO): return k.rect(R, lambda d, m: d.placa(m, 0, 1, 0, 'plata' if col is ACERO else 'oro', np.asarray(col) * 1.05 * np.ones((d.AL, d.AN, 1))))
+
+
 # ---------------------------------------------------------------------------- pantalones: cadera, muslo y pernera, cada parte en su hueso
 def tela_muslo(hol=.014, y1=-.565, B=1.12, sobra=1.04, rigidez=1.0, semilla=101, rodilla=.012, suelto=None):
     """Muslo; abajo tapa la rodilla con la misma boca que la pernera. suelto: pantalón corto (radio de la boca)."""
-    f = lambda th, y: np.maximum(_mu(th, np.clip(y, -.54, .02)), .050); P, TH, Y = tubo(lambda t, y: f(t, y) + np.interp(y, [y1, -.35, -.12, .03], [hol, hol, hol, .009]), .030, y1, 104, 130)
-    if suelto: P = polar(TH, f(TH, Y) + np.interp(Y, [y1, -.05, .03], [suelto, hol, .009]), Y)
+    f = lambda th, y: np.maximum(_mu(th, np.clip(y, -.54, .02)), .050); P, TH, Y = tubo(lambda t, y: f(t, y) + np.interp(y, [y1, -.35, -.15, -.05, .03], [hol, hol, hol * .9, .005, -.004]), .030, y1, 104, 130)
+    if suelto: P = polar(TH, f(TH, Y) + np.interp(Y, [y1, -.13, -.05, .03], [suelto, hol, .006, -.004]), Y)
     else:
-        w = rad(TH[-1]); r = np.maximum(PI(TH[-1], 0 * TH[-1]), .050) + rodilla + .0035; Q = np.stack([r * np.sin(w), -r * np.cos(w), np.full(130, .018), np.ones(130)]); R = (np.linalg.inv(A_M) @ A_PIE @ Q)[:3].T; k_ = suave(y1 + .13, y1 + .01, Y)[..., None]; z = P[..., 2:]; P = P * (1 - k_) + np.concatenate([np.broadcast_to(R[None, :, :2], P[..., :2].shape), z], -1) * k_
-    s = np.zeros((104, 1)); s[:3] = 1; s[-3:] = 0 if suelto else 1; y = Y[:, 0]; C, *_ = tubo(f, .05, y1 - .03, 70, 72); return Pano(simular(P, sobra, np.interp(y, [y1, y1 * .6, -.05, .03], [B + .04, B, 1.05, 1.0]), s, [solido(C)], pasos=42, rigidez=rigidez, gravedad=.2, meneo=.0025, bulto=4, semilla=semilla))
+        w = rad(TH[-1]); r = (np.maximum(PI(TH[-1], 0 * TH[-1]), .050) + rodilla + .0025) * 1.035; Q = np.stack([r * np.sin(w), -r * np.cos(w), np.full(130, .018), np.ones(130)]); R = (np.linalg.inv(A_M) @ A_PIE @ Q)[:3].T; k_ = suave(y1 + .13, y1 + .01, Y)[..., None]; z = P[..., 2:]; P = P * (1 - k_) + np.concatenate([np.broadcast_to(R[None, :, :2], P[..., :2].shape) * (1 - .085 * suave(y1 + .014, y1, Y))[..., None], z], -1) * k_
+    s = np.zeros((104, 1)); s[:3] = 1; s[-3:] = 0 if suelto else 1; y = Y[:, 0]; C, *_ = tubo(lambda t, y: f(t, y) - .010 * suave(-.09, -.02, y), .05, y1 - .03, 70, 72); return Pano(simular(P, sobra, np.interp(y, [y1, y1 + .05, y1 * .75, y1 * .6, -.05, .03], [1.0 if not suelto else B, 1.02 if not suelto else B, B + .04, B, 1.05, 1.0]), s, [solido(C)], pasos=42, rigidez=rigidez, gravedad=.2, meneo=.0025, bulto=4, semilla=semilla))
 
 
 def tela_pernera(hol=.012, boca=.070, y1=-.478, B=1.20, rigidez=1.0, semilla=102, ciñe=False):
@@ -32,11 +35,11 @@ def tela_pernera(hol=.012, boca=.070, y1=-.478, B=1.20, rigidez=1.0, semilla=102
 def _pantalon(k, nombre, pel, mus, per, pm, pp, canto=5):
     """pel, mus, per: dibujos de la cadera (1800x400), el muslo (1100x1180) y la pernera (1100x1060)."""
     D, E = Tela(1800, 400, 401), Tela(1100, 1180, 402); m, n = np.ones((400, 1800)), np.ones((1180, 1100)); pel(D, m); mus(E, n)
-    Y = np.linspace(1.240, 1.050, 60); TH = np.arange(150) * 360 / 150; T_, YY = np.meshgrid(TH, Y); g = np.random.default_rng(7); r = cadera(T_, np.maximum(YY, 1.095)) + .0085 + .0015 * ndi.gaussian_filter(g.normal(size=T_.shape), (3, 6), mode=('nearest', 'wrap')) * 8; r = r * np.interp(YY, [1.050, 1.075, 1.105], [.62, .90, 1.0]); q = Pano(polar(T_, r, YY, C0))
-    k.capa('p', D, m > .5, lambda c, f, h: q(ang(c) / 360., f / 400., h), 8, 8, 1.12, (0, 0, 1800, 400), 3400, canto, '_cadera'); k.capa('m', E, n > .5, lambda c, f, h: pm(vu(c), f / 1180., h), 8, 480, .90, (0, 0, 1100, 1180), 3800, canto)
+    Y = np.linspace(1.240, 1.050, 60); TH = np.arange(150) * 360 / 150; T_, YY = np.meshgrid(TH, Y); g = np.random.default_rng(7); r = cadera(T_, np.maximum(YY, 1.095)) + .0085 + .0015 * ndi.gaussian_filter(g.normal(size=T_.shape), (3, 6), mode=('nearest', 'wrap')) * 8; r = r * np.interp(YY, [1.050, 1.068, 1.088, 1.110, 1.135], [.42, .72, .88, .965, 1.0]); q = Pano(polar(T_, r, YY, C0))
+    k.capa('p', D, m > .5, lambda c, f, h: q(ang(c) / 360., f / 400., h), 8, 8, 1.12, (0, 0, 1800, 400), 3400, canto, '_cadera'); k.capa('m', E, n > .5, lambda c, f, h: pm(vu(c), f / 1180., h), 8, 480, .90, (0, 0, 1100, 1180), 3800, 2 if per else canto)
     if per: F = Tela(1100, 1060, 403); o = np.ones((1060, 1100)); per(F, o); k.capa('b', F, o > .5, lambda c, f, h: pp(vu(c), f / 1060., h), 1030, 480, .90, (0, 0, 1100, 1060), 3800, canto, '_pernera')
     k.abrir(); coloca(k, {'': A_M, '_pernera': A_PIE}); a, b = malla_en(_mu, -.54, .0, A_M); c, d = malla_en(PI, -.50, 0, A_PIE); V = np.concatenate([a, c]); Q = np.concatenate([b, d + len(a)]); V = np.concatenate([V, V * [-1, 1, 1]]); Q = np.concatenate([Q, Q[:, ::-1] + len(V) // 2]); T = hueso('Torso')
-    k.cocer(nombre, {'Torso': (T, False, '_cadera', np.linalg.inv(T)), **par('Thigh', A_M, '', np.linalg.inv(A_M)), **(par('Shin', A_PIE, '_pernera', np.linalg.inv(A_PIE)) if per else {})}, (V, Q), REFV, ao=.05)
+    k.cocer(nombre, {'Torso': (T, False, '_cadera', np.linalg.inv(T)), **par('Thigh', A_M, '', np.linalg.inv(A_M)), **(par('Shin', A_PIE, '_pernera', np.linalg.inv(A_PIE)) if per else {})}, (V, Q), lambda h: REFV if h.startswith('Shin') else REF, ao=.035)
 
 
 def _trabillas(d, m, col, clase, hilo, alto=64, boton=LATON * .9, bragueta=True):
@@ -113,12 +116,12 @@ def _tablas(D, m, col, clase, n, x0=0.0, y0=70):
 
 def falda_plisada(k):
     """Falda plisada por la pantorrilla."""
-    co = np.array([.42, .10, .14]); p = tela_falda(.66, .26, 30, 1.24, 111, rigidez=1.0); D = Tela(1800, 1120, 411); m = 1.0 * (D.F < 1108); _tablas(D, m, co, 'jersey', 30); z = 1.0 * (D.F < 62); D.tejido(z, co * 1.05, 'jersey', 7, 5, 4); D.hilvan(z, 7, 12, 8, co * .6); D.dobladillo(m, 14, None, 1.0 * (D.F > 1040), 3, co * .6); _falda(k, 'Falda_Aldea_Plisada', [('s', D, m, p, 0, (8, 8, 1.12), 8000, 3)])
+    co = np.array([.42, .10, .14]); p = tela_falda(.66, .24, 30, 1.05, 111, rigidez=3.0); D = Tela(1800, 1120, 411); m = 1.0 * (D.F < 1108); _tablas(D, m, co, 'jersey', 30); z = 1.0 * (D.F < 62); D.tejido(z, co * 1.05, 'jersey', 7, 5, 4); D.hilvan(z, 7, 12, 8, co * .6); D.dobladillo(m, 14, None, 1.0 * (D.F > 1040), 3, co * .6); _falda(k, 'Falda_Aldea_Plisada', [('s', D, m, p, 0, (8, 8, 1.12), 8000, 3)])
 
 
 def minifalda(k):
     """Minifalda plisada a cuadros."""
-    p = tela_falda(.34, .30, 24, 1.26, 112, rigidez=1.2); co = np.array([.30, .30, .33]); D = Tela(1800, 600, 413); m = 1.0 * (D.F < 588); cuadros(D, m, np.array([.40, .39, .40]), np.array([.10, .10, .12]), 90); c, h = D.col.copy(), D.h.copy(); _tablas(D, m, BLANCO, 'jersey', 24); D.col = D.col / BLANCO * c * .95; z = 1.0 * (D.F < 62); D.tejido(z, co, 'sarga', 7, 5, 4); D.hilvan(z, 7, 12, 8, HILO); [D.boton(900 + e, 31, 11, LATON) for e in (-30, 30)]; D.dobladillo(m, 14, None, 1.0 * (D.F > 520), 3, HILO * .6); _falda(k, 'Falda_Aldea_Mini', [('s', D, m, p, 0, (8, 8, 1.12), 7000, 3)])
+    p = tela_falda(.34, .28, 24, 1.05, 112, rigidez=3.0); co = np.array([.30, .30, .33]); D = Tela(1800, 600, 413); m = 1.0 * (D.F < 588); cuadros(D, m, np.array([.40, .39, .40]), np.array([.10, .10, .12]), 90); c, h = D.col.copy(), D.h.copy(); _tablas(D, m, BLANCO, 'jersey', 24); D.col = D.col / BLANCO * c * .95; z = 1.0 * (D.F < 62); D.tejido(z, co, 'sarga', 7, 5, 4); D.hilvan(z, 7, 12, 8, HILO); [D.boton(900 + e, 31, 11, LATON) for e in (-30, 30)]; D.dobladillo(m, 14, None, 1.0 * (D.F > 520), 3, HILO * .6); _falda(k, 'Falda_Aldea_Mini', [('s', D, m, p, 0, (8, 8, 1.12), 7000, 3)])
 
 
 def falda_vaquera(k):
@@ -139,11 +142,11 @@ def faldon_gabardina(k):
 def faldon_bata(k):
     """Faldón de la bata: abierto, con dos bolsillos grandes."""
     co, hi = BLANCO * 1.02, BLANCO * .62; D = Tela(1800, 920, 419); m = 1.0 * (D.F < 908) * (np.abs(D.C - 900) > 70 + .13 * D.F); m = m * (1 - np.clip(D.poli([(-9, 420), (10, 420), (50, 930), (-9, 930)]) + D.poli([(1790, 420), (1809, 420), (1809, 930), (1750, 930)]), 0, 1)); D.tejido(m, co, 'sarga', 0, 5, 3); D.hilvan(m, 11, 12, 8, hi, 1.0 * (D.F > 40)); [D.costura([(900 + q * 450, 0), (900 + q * 450, 900)], 6, hi) for q in (1, -1)]; [bolsillo(D, [(900 + q * 220, 190), (900 + q * 410, 190), (900 + q * 410, 450), (900 + q * 220, 450)], co, 'sarga', None, hi, 8) for q in (1, -1)]
-    p = tela_falda(.52, .16, 10, 1.10, 115, rigidez=1.4); _falda(k, 'Falda_Aldea_Bata', [('s', D, m, p, .010, (8, 8, 1.12), 6500, 6)])
+    p = tela_falda(.52, .13, 8, 1.05, 115, rigidez=2.6); _falda(k, 'Falda_Aldea_Bata', [('s', D, m, p, .010, (8, 8, 1.12), 6500, 6)])
 
 
 # ---------------------------------------------------------------------------- calzado
-def _planta(k, R, y0=-.0115, y1=.020, fuera=.004, punta=.010, talon=0.0, arco=0.0, onda=0.0, Tb=None, cuello=None):
+def _planta(k, R, y0=-.0115, y1=.020, fuera=.004, punta=.010, talon=0.0, arco=0.0, onda=0.0):
     """Suela gorda con el canto a la vista. talon: cuánto sube el canto atrás; arco: hueco del puente (tacón)."""
     def pon(k_, fan, S, T_):
         a = np.linspace(0, 2 * np.pi, 240); zz = .0600 - .1505 * np.cos(a); w = np.where(zz < 0, .058 * np.sqrt(np.clip(1 - (np.minimum(zz, 0) / -.0915)**2, 0, 1)), (fan(np.clip(zz, 0, .206)) + .004) * np.sqrt(np.clip((.2115 - zz) / .012, 0, 1))); x = w * np.sign(np.sin(a)); e = np.stack([x, zz], 1); e = ndi.gaussian_filter1d(e[:-1], 1.5, axis=0, mode='wrap'); d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(np.vstack([e, e[:1]]), axis=0).T))]); e = np.vstack([e, e[:1]]); u = d / d[-1]
@@ -152,8 +155,7 @@ def _planta(k, R, y0=-.0115, y1=.020, fuera=.004, punta=.010, talon=0.0, arco=0.
             q = np.stack([np.interp(U, u, e[:, i]) for i in (0, 1)], -1); t = np.stack([np.interp((U + .004) % 1, u, e[:, i]) - np.interp((U - .004) % 1, u, e[:, i]) for i in (0, 1)], -1); t /= np.maximum(np.linalg.norm(t, axis=-1, keepdims=True), 1e-9); n = np.stack([t[..., 1], -t[..., 0]], -1); n = n * np.sign((n * (q - np.array([0, .06]))).sum(-1, keepdims=True) + 1e-9); z = q[..., 1]
             alto = y1 + punta * suave(.15, .20, z) + talon * suave(-.02, -.08, z) + onda * np.sin((z + .09) * 48); suelo = y0 + arco * suave(-.030, -.024, z) * suave(.075, .035, z) + .006 * suave(.17, .21, z); r = np.interp(V, V_, [0, .96, 1, 1, 1, 1, 1, 1]); o = np.interp(V, V_, [0, 0, fuera * .8, fuera, fuera, fuera * .8, 0, -.012]); y = np.interp(V, V_, [0, 0, .06, .35, .70, .94, 1.0, .97]); P = np.array([0, .06]) + 0 * q; P = np.stack([0 * z, z], -1) * (1 - r[..., None]) + q * r[..., None] + n * o[..., None]; return np.stack([X0 + P[..., 0] - .004 * suave(.05, .20, P[..., 1]), -P[..., 1], S0 + suelo + (alto - suelo) * y], -1)
         k_.tira('suela', g, (81, 9), (241, 81), S, '_pie')
-        if T_: k_.tira('tobillo', lambda U, V: polar(360 * U, .034 + .024 * V**.6, .178 - .108 * V, (X0, -.016)), (29, 4), (161, 41), T_, '_pie')
-        if cuello: s = np.linspace(0, 2 * np.pi, 40); r, col_ = cuello[0], cuello[1]; C = k_.rect((1460, 1780, 560, 100), lambda d, m: d.tejido(m, col_, 'nailon', 0, 1, 0, 0, 'cuero')); k_.tira('collar', cordon(np.stack([X0 + .049 * np.sin(s), .010 - .058 * np.cos(s), S0 + .112 + .010 * np.cos(s) + .012 * np.maximum(-np.cos(s), 0)**2], 1), r), (39, 9), (161, 33), C, '_pie')
+        if T_: k_.tira('tobillo', lambda U, V: polar(360 * U, .036 + .008 * V**.6, .172 - .100 * V, (X0, -.016)), (29, 4), (161, 41), T_, '_pie')
     return pon
 
 
@@ -162,20 +164,29 @@ def _pinta_suela(col, dibuja=None):
     return f
 
 
-def _calza_hoy(k, nombre, col, estilo, suela, planta, calcetin=BLANCO, top=-.385, capas=None, ancho=1.0, tobillo=None):
-    """Zapato con su calcetín (o su caña, en capas)."""
+def _calza_hoy(k, nombre, col, estilo, suela, planta, calcetin=BLANCO, top=-.385, capas=None, ancho=1.0, tobillo=None, alto=.084, atras=None, ribete=None):
+    """Zapato entero: empeine y talón casados, ribete del cuello, suela y calcetín (o su caña, en capas). alto: del borde; atras: dibujo del talón."""
     if capas is None:
-        p = tela_cana(top, .004, 1.12, 1.02, .4, 121); D = Tela(1100, 420, 421); m = np.ones((420, 1100)); D.tejido(m, calcetin, 'canale', 0, 5, 3); capas = [('m', D, m, p, 420, (8, 8, 1.3), 2200, 3)]
-    guarda = k.rect; k_rect = {}
-    def rect(R, f): return guarda(R, suela if tuple(R) == (1460, 1300, 560, 120) else f)
-    k.rect = rect; _calzado(k, nombre, capas, col, estilo, (1460, 8, 1.2), (1460, 1300, 560, 120), ((1460, 1450, 560, 200), tobillo or (lambda d, m: d.tejido(m, calcetin, 'canale', 0, 1, 0))), ancho, None, planta); k.rect = guarda
+        F_ = tela_cana(top, .004, 1.12, 1.02, .4, 121).F; ra = np.hypot(F_[..., 0], F_[..., 1]); F_ = F_ * np.stack([np.minimum(1, np.interp(F_[..., 2], [-.52, -.47, -.42], [.042, .047, .08]) / ra)] * 2 + [np.ones_like(ra)], -1); p = Pano(F_, fino=.8); D = Tela(1100, 420, 421); m = np.ones((420, 1100)); D.tejido(m, calcetin, 'punto', 0, 5, 3); capas = [('m', D, m, p, 420, (8, 8, 1.3), 2200, 3)]
+    for l, d, m, p, al, at, tr, ca in capas: k.capa(l, d, m > .5, lambda c, f, h, p=p, al=al: p(vu(c), f / al, h), *at, (0, 0, 1100, al), tr, ca)
+    zz = np.array([-.10, -.06, 0, .04, .08, .12, .15, .180, .206]); an = np.array([.046, .048, .050, .053, .058, .060, .056, .043, .003]) * ancho; hh = np.array([.112, .124, .128, .100, .072, .056, .046, .034, .003]); fan, fal = Pch(zz, an), Pch(zz, hh)
+    D = Tela(480, 700, 331); m = np.ones((700, 480)); D.tejido(m, col, 'nailon', 0, 1, 0, 0, 'cuero'); estilo(D, m)
+    def pie(c, f, h):
+        t = np.clip((c - 240) / 232., -1.02, 1.02) * np.pi / 2; z = .008 + (f - 6) * (.198 / 690); w, a = fan(z), fal(z); q = .72; sx, cx_ = np.sign(np.sin(t)) * np.abs(np.sin(t))**q, np.abs(np.cos(t))**q; n = h * suave(.206, .188, z); return np.stack([X0 + (w + n) * sx - .004 * suave(.05, .20, z), -(z + n * .25), S0 + (a - S0 + n) * cx_], -1)
+    k.capa('e', D, m > .5, pie, 1460, 8, 1.2, (0, 0, 480, 700), 3400, 5, '_pie')
+    E = Tela(720, 260, 332); n = np.ones((260, 720)); E.tejido(n, col, 'nailon', 0, 1, 0, 0, 'cuero'); atras and atras(E, n); w0 = float(fan(.008)); borde = lambda s_: alto + .012 * s_**2; pared = lambda y: np.clip(1 - np.clip(y / .131, 0, .97)**2.78, 0, 1)**.36
+    def talon(c, f, h): q = rad(-14 + 208 * c / 720.); s_ = np.maximum(np.sin(q), 0); y = borde(s_) * (1 - f / 260.); r = pared(y); b = .006 * np.sin(np.pi * np.clip(y / .075, 0, 1)); return np.stack([X0 + ((w0 + .0015) * r + h) * np.cos(q), -(.010 - ((.092 + b) * (.55 + .45 * r) + h) * np.sin(q)), S0 + y], -1)
+    k.capa('t', E, n > .5, talon, 1460, 870, .78, (0, 0, 720, 260), 1500, 5, '_pie'); k.abrir()
+    S = k.rect((1460, 1300, 560, 120), suela); Tb = k.rect((1460, 1450, 560, 200), tobillo or (lambda d, m: d.tejido(m, calcetin, 'punto', 0, 1, 0))); planta(k, fan, S, Tb)
+    if ribete: g, co_ = ribete; C = k.rect((1460, 1690, 560, 100), lambda d, m: d.tejido(m, co_, 'nailon', 0, 1, 0, 0, 'cuero')); c = np.linspace(20, 700, 40); k.tira('ribete', cordon(talon(c, np.full(40, 2.), np.full(40, -g * .45)), np.interp(np.arange(40), [0, 5, 34, 39], [g * .4, g, g, g * .4])), (39, 9), (161, 33), C, '_pie')
+    T = k.T; A, K = A_PIE, K_PIE; coloca(k, {'': A}); a, b = malla_en(PI, -.52, .1, A); k.cocer(nombre, {**par('Shin', A, '', np.linalg.inv(A)), **par('Ankle', K, '_pie', np.linalg.inv(K))}, (a, b), REFV, ao=.035)
 
 
 def _cordones(d, y0, y1, n, ancho, col, base, lazo=True):
     """Lengüeta, dos tiras de ojales y los cordones."""
     d.tejido(d.poli([(240 - ancho * .8, -9), (240 + ancho * .8, -9), (240 + ancho * .55, y1 + 12), (240 - ancho * .55, y1 + 12)]), np.asarray(base) * .9, 'nailon', -3, 5, 3, 0, 'cuero')
     for q in (1, -1): t = d.poli([(240 + q * ancho * .72, -9), (240 + q * (ancho + 34), -9), (240 + q * (ancho * .6 + 32), y1 + 26), (240, y1 + 34), (240 + q * ancho * .40, y1)]); d.tejido(t, np.asarray(base), 'nailon', 7, 7, 5, 0, 'cuero'); d.hilvan(t, 6, 10, 7, np.asarray(base) * .6)
-    d.lazada(240, y0, y1, ancho, n, col, 8.5, lazo)
+    h = d.h.copy(); d.lazada(240, y0, y1, ancho, n, col, 8.5, lazo); d.h = h + (d.h - h) * .42
 
 
 def zapatillas(k):
@@ -186,7 +197,7 @@ def zapatillas(k):
         for q in (1, -1): s = d.poli([(240 + q * 120, 150), (240 + q * 160, 130), (240 + q * 239, 330), (240 + q * 239, 420), (240 + q * 200, 400)]); d.tejido(s, ac, 'nailon', 6, 6, 4, 0, 'cuero'); d.hilvan(s, 6, 10, 7, BLANCO * .8)
         _cordones(d, 60, 360, 6, 46, BLANCO * 1.05, co * .98)
     su = _pinta_suela(BLANCO * 1.0, lambda d: (d.raya([(0, d.AL * .62), (d.AN, d.AL * .62)], 5, ac, 2), [d.raya([(0, d.AL * y), (d.AN, d.AL * y)], 2, BLANCO * .5, -3) for y in (.42, .76)]))
-    _calza_hoy(k, 'Bota_Aldea_Zapatillas', co, f, su, _planta(k, None, y1=.026, fuera=.004, punta=.008, cuello=(.0105, ac)))
+    _calza_hoy(k, 'Bota_Aldea_Zapatillas', co, f, su, _planta(k, None, y1=.026, fuera=.004, punta=.008) , ribete=(.0088, ac), atras=lambda d, m: (d.tejido(d.poli([(300, 0), (420, 0), (440, 150), (280, 150)]), ac, 'nailon', 6, 6, 5, 0, 'cuero'), [d.costura([(x, 0), (x, 260)], 5, BLANCO * .6, 4) for x in (190, 530)]))
 
 
 def deportivas(k):
@@ -194,10 +205,10 @@ def deportivas(k):
     co, ac = np.array([.05, .33, .62]), np.array([.80, .42, .06])
     def f(d, m):
         d.tejido(m, co, 'nailon', 0, 1, 0); r = ((d.C // 6 + d.F // 6) % 2) < 1; d.h -= 1.4 * r; d.col *= (1 - .16 * r)[..., None]; t = d.poli(espejar([(0, 610), (120, 590), (240, 470), (240, 709), (0, 709)], 240)); d.tejido(t, co * .5, 'nailon', 5, 7, 5, 0, 'cuero')
-        for q in (1, -1): [d.trazo(bez((240 + q * (96 + 30 * i), 60 + 90 * i), (240 + q * (150 + 20 * i), 160 + 90 * i), (240 + q * 200, 220 + 80 * i), (240 + q * 239, 230 + 80 * i), 16), [17, 9], 6, None, BLANCO if i < 3 else ac, 'cuero') for i in range(4)]
+        for q in (1, -1): [d.trazo(bez((240 + q * (96 + 30 * i), 60 + 90 * i), (240 + q * (150 + 20 * i), 160 + 90 * i), (240 + q * 200, 220 + 80 * i), (240 + q * 239, 230 + 80 * i), 16), np.linspace(17, 9, 16), 6, None, BLANCO if i < 3 else ac, 'cuero') for i in range(4)]
         _cordones(d, 60, 330, 6, 42, ac, co * .8)
     su = _pinta_suela(BLANCO, lambda d: (d.tejido(1.0 * (d.F < d.AL * .30), NEGRO * 1.6, 'nailon', 0, 3, 2, 0, 'cuero'), [d.raya([(x, d.AL * .20), (x + 10, d.AL * .34)], 5, NEGRO, -5) for x in range(0, d.AN, 26)], d.raya([(0, d.AL * .58), (d.AN, d.AL * .58)], 9, ac, 2)))
-    _calza_hoy(k, 'Bota_Aldea_Deportivas', co, f, su, _planta(k, None, y1=.028, fuera=.007, punta=.004, talon=.016, onda=.002, cuello=(.0115, co * .5)))
+    _calza_hoy(k, 'Bota_Aldea_Deportivas', co, f, su, _planta(k, None, y1=.028, fuera=.007, punta=.004, talon=.016, onda=.002), alto=.088, ribete=(.0095, co * .5), atras=lambda d, m: (d.tejido(d.poli([(230, 60), (490, 60), (560, 270), (160, 270)]), co * .5, 'nailon', 7, 7, 6, 0, 'cuero'), d.tejido(d.poli([(330, -9), (390, -9), (390, 90), (330, 90)]), ac, 'sarga', 10, 5, 4)))
 
 
 def _tacon(col): return _pinta_suela(np.asarray(col) * .6, lambda d: [d.raya([(0, d.AL * y), (d.AN, d.AL * y)], 2, np.asarray(col) * .25, -3) for y in (.40, .62)])
@@ -209,12 +220,12 @@ def oxford(k):
     def f(d, m):
         d.tejido(m, co, 'nailon', 0, 1, 0, 0, 'cuero'); d.costura([(0, 500), (120, 486), (240, 482), (360, 486), (480, 500)], 7, co * 2, 5); [d.trazo([(x, 470 + .0006 * (x - 240)**2), (x + .1, 470 + .0006 * (x - 240)**2)], 5, -4, None, co * .2, 'tela', 0) for x in range(12, 480, 18)]; d.col *= (1 + .5 * np.exp(-((d.C - 240) / 90)**2 - ((d.F - 600) / 50)**2))[..., None]
         [d.costura(bez((240 + q * 70, 20), (240 + q * 90, 220), (240 + q * 150, 330), (240 + q * 239, 380), 20), 6, co * 2, 5) for q in (1, -1)]; _cordones(d, 60, 290, 5, 34, NEGRO * 1.5, co * 1.05)
-    _calza_hoy(k, 'Bota_Aldea_Oxford', co, f, _tacon(co), _planta(k, None, y1=.010, fuera=.004, punta=.002, arco=.010, cuello=(.0050, co)), NEGRO * 2.2, ancho=.93)
+    _calza_hoy(k, 'Bota_Aldea_Oxford', co, f, _tacon(co), _planta(k, None, y1=.010, fuera=.004, punta=.002, arco=.010), NEGRO * 2.2, ancho=.93, alto=.070, ribete=(.0035, co), atras=lambda d, m: d.costura([(360, 0), (360, 260)], 6, co * 2, 4))
 
 
 def _bota_hoy(k, nombre, co, top, dibuja, estilo, suela, planta, hol=.007, ancho=.96, B=1.12):
     p = tela_cana(top, hol, B, 1.02, 2.4, 124); D = Tela(1100, 700, 423); m = np.ones((700, 1100)); D.tejido(m, co, 'nailon', 0, 1, 0, 0, 'cuero'); dibuja(D, m); q, *_ = tubo(lambda t, y: np.maximum(PI(t, np.clip(y, -.5, .06)), .04) + .004, top + .045, top - .03, 24, 90); F_ = Tela(1100, 200, 424); o = np.ones((200, 1100)); F_.tejido(o, NEGRO * 3, 'canale', 0, 1, 0)
-    _calza_hoy(k, nombre, co, estilo, suela, planta, ancho=ancho, capas=[('m', D, m, p, 700, (8, 8, 1.3), 4000, 7), ('d', F_, o, Pano(q), 200, (8, 1100, 1.2), 900, 2)], tobillo=lambda d, m: d.tejido(m, co, 'nailon', 0, 1, 0, 0, 'cuero'))
+    _calza_hoy(k, nombre, co, estilo, suela, planta, ancho=ancho, alto=.112, capas=[('m', D, m, p, 700, (8, 8, 1.3), 4000, 7), ('d', F_, o, Pano(q), 200, (8, 1100, 1.2), 900, 2)], tobillo=lambda d, m: d.tejido(m, co, 'nailon', 0, 1, 0, 0, 'cuero'))
 
 
 def botines(k):
@@ -256,8 +267,8 @@ def gorra(k):
     """Gorra de béisbol de seis gajos con visera curva y parche bordado."""
     co, ac = np.array([.075, .10, .15]), ROJO2; r0, z0 = lambda t: CAB(t, 1.945) + .013, lambda t: 1.930 - .012 * (1 - np.cos(rad(t))); g = _copa(r0, z0, .118); D = Tela(1800, 700, 431); m = np.ones((700, 1800)); D.tejido(m, co, 'sarga', 0, 1, 0)
     for i in range(6): x = 150 + 300 * i; D.costura([(x, 0), (x, 700)], 8, co * 2.2, 6); D.ojete(300 * i + 1e-3, 330, 9, co * 2) if i else None
-    D.tejido(1.0 * (D.F < 26), co * .9, 'sarga', 6, 9, 8); D.hilvan(m, 10, 12, 8, co * 2.2, 1.0 * (D.F > 600)); p = D.poli([(780, 380), (1020, 380), (1020, 590), (900, 640), (780, 590)]); D.tejido(p, ac, 'lana', 9, 8, 6); D.hilvan(p, 7, 9, 6, BLANCO); D.trazo([(828, 570), (900, 430), (972, 570)], 20, 7, None, BLANCO, 'tela'); D.trazo([(856, 530), (944, 530)], 15, 7, None, BLANCO, 'tela')
-    k.capa('c', D, m > .5, lambda c, f, h: g(ang(c), np.clip(1 - f / 700, 0, 1), h), 8, 8, 1.12, (0, 0, 1800, 700), 4200, 3); V = Tela(800, 420, 432); v = np.ones((420, 800)); V.tejido(v, ac, 'sarga', 0, 5, 3); [V.hilvan(v, w, 12, 8, ac * .5, 1.0 * (V.F > 40)) for w in (12, 40, 68, 96, 124)]; _visera(k, V, v, r0, z0, .078, 64., (8, 820, 1.1), .024, 1600, col=ac * .9); k.abrir(); R = k.rect((8, 1400, 200, 200), lambda d, m: d.tejido(m, ac, 'sarga', 0, 1, 0)); _caja(k, 'boton', g(np.array(0.), np.array(1.)) + np.array([0, 0, .001]), np.eye(3), (.018, .018, .010), R, 2.4); _cierra_cabeza(k, 'Sombrero_Aldea_Gorra')
+    D.tejido(1.0 * (D.F < 26), co * .9, 'sarga', 6, 9, 8); D.hilvan(m, 10, 12, 8, co * 2.2, 1.0 * (D.F > 600)); p = D.poli([(780, 380), (1020, 380), (1020, 590), (900, 640), (780, 590)]); D.tejido(p, ac, 'lana', 9, 8, 6); D.hilvan(p, 7, 9, 6, BLANCO); D.trazo([(820, 580), (900, 420), (980, 580)], 24, 2.5, None, BLANCO, 'tela'); D.trazo([(856, 532), (944, 532)], 18, 2.5, None, BLANCO, 'tela')
+    k.capa('c', D, m > .5, lambda c, f, h: g(ang(c), np.clip(1 - f / 700, 0, 1), h), 8, 8, 1.12, (0, 0, 1800, 700), 4200, 3); V = Tela(800, 420, 432); v = np.ones((420, 800)); V.tejido(v, ac, 'sarga', 0, 5, 3); [V.hilvan(v, w, 12, 8, ac * .5, 1.0 * (V.F > 40)) for w in (12, 40, 68, 96, 124)]; _visera(k, V, v, r0, z0, .078, 58., (8, 820, 1.1), .024, 1600, col=ac * .9); k.abrir(); R = k.rect((8, 1400, 200, 200), lambda d, m: d.tejido(m, ac, 'sarga', 0, 1, 0)); _caja(k, 'boton', g(np.array(0.), np.array(1.)) + np.array([0, 0, .001]), np.eye(3), (.018, .018, .010), R, 2.4); _cierra_cabeza(k, 'Sombrero_Aldea_Gorra')
 
 
 def gorro(k):
@@ -268,14 +279,14 @@ def gorro(k):
 
 def pescador(k):
     """Sombrero de pescador, de lona con el ala pespunteada."""
-    co = np.array([.44, .42, .33]); r0, z0 = lambda t: CAB(t, 1.945) + .014, lambda t: 1.945 + 0 * t; g = _copa(r0, z0, .096, S=((0, .3, .6, .74, .84, 1), (1, .98, .93, .84, .62, .012), (0, .42, .84, .955, .985, 1))); D, E, F = Tela(1800, 520, 437), Tela(1800, 420, 438), Tela(1800, 420, 438); m, n = np.ones((520, 1800)), 1.0 * (E.F < 404); D.tejido(m, co, 'sarga', 0, 1, 0); [D.costura([(x, 150), (x, 520)], 8, co * .55, 5) for x in (450, 1350)]; D.costura([(0, 170), (1800, 170)], 8, co * .55, 5); [D.ojete(x + e, 420, 9, ACERO) for x in (450, 1350) for e in (-50, 50)]
+    co = np.array([.44, .42, .33]); r0, z0 = lambda t: CAB(t, 1.945) + .014, lambda t: 1.945 + 0 * t; g = _copa(r0, z0, .084, S=((0, .3, .6, .74, .84, 1), (1, .98, .93, .84, .62, .012), (0, .42, .84, .955, .985, 1))); D, E, F = Tela(1800, 520, 437), Tela(1800, 420, 438), Tela(1800, 420, 438); m, n = np.ones((520, 1800)), 1.0 * (E.F < 404); D.tejido(m, co, 'sarga', 0, 1, 0); [D.costura([(x, 150), (x, 520)], 8, co * .55, 5) for x in (450, 1350)]; D.costura([(0, 170), (1800, 170)], 8, co * .55, 5); [D.ojete(x + e, 420, 9, ACERO) for x in (450, 1350) for e in (-50, 50)]
     for d in (E, F): d.tejido(n, co * (1 if d is E else .8), 'sarga', 0, 5, 3); [d.hilvan(n, w, 12, 8, co * .55, 1.0 * (d.F > 30)) for w in range(12, 390, 34)]
     ala = lambda c, f, h: polar(ang(c), r0(ang(c)) + .058 * np.clip(f / 404, 0, 1) + .55 * h, 1.949 - .040 * np.clip(f / 404, 0, 1)**1.1 + .006 * np.sin(rad(3 * ang(c) + 40)) * f / 404 + .8 * h, CC); k.capa('c', D, m > .5, lambda c, f, h: g(ang(c), np.clip(1 - f / 520, 0, 1), h), 8, 8, 1.12, (0, 0, 1800, 520), 3600, 3); k.capa('a', E, n > .5, ala, 8, 610, 1.12, (0, 0, 1800, 420), 3000, 5); k.capa('i', F, n > .5, lambda c, f, h: ala(c, f, -.0045 - .6 * h), 8, 1100, 1.12, (0, 0, 1800, 420), 1600, 0); k.abrir(); _cierra_cabeza(k, 'Sombrero_Aldea_Pescador')
 
 
 def casco_obra(k):
     """Casco de seguridad amarillo, con nervios, visera y barboquejo."""
-    co = np.array([.74, .47, .03]); r0, z0 = lambda t: CAB(t, 1.945) + .026, lambda t: 1.944 + 0 * t; g = _copa(r0, z0, .124); pl = lambda d, m, n=0, c=co, b=6, a=4: d.tejido(m, c, 'nailon', n, b, a, 0, 'cuero'); D = Tela(1800, 700, 441); m = np.ones((700, 1800)); pl(D, m)
+    co = np.array([.80, .58, .03]); r0, z0 = lambda t: CAB(t, 1.945) + .026, lambda t: 1.944 + 0 * t; g = _copa(r0, z0, .124); pl = lambda d, m, n=0, c=co, b=6, a=4: d.tejido(m, c, 'nailon', n, b, a, 0, 'cuero'); D = Tela(1800, 700, 441); m = np.ones((700, 1800)); pl(D, m)
     for a, w in ((900, 74), (0, 60), (1800, 60)): z = 1.0 * (np.abs(D.C - a) < w * (1 + 1.4 * (1 - D.F / 700))) * (D.F < 560); pl(D, z, 13, co, 16, 14)
     for q in (1, -1): [pl(D, D.poli([(900 + q * (300 + 120 * i), 170), (900 + q * (340 + 120 * i), 170), (900 + q * (322 + 120 * i), 470), (900 + q * (306 + 120 * i), 470)]), 8, co, 9, 8) for i in range(3)]
     p = D.poli([(826, 560), (974, 560), (974, 660), (826, 660)]); pl(D, p, 5, BLANCO, 5, 4); D.trazo([(850, 640), (880, 590), (900, 625), (922, 590), (950, 640)], 9, 3, None, np.array([.05, .16, .40]), 'cuero'); k.capa('c', D, m > .5, lambda c, f, h: g(ang(c), np.clip(1 - f / 700, 0, 1), h), 8, 8, 1.12, (0, 0, 1800, 700), 4400, 6)
@@ -311,7 +322,7 @@ def gafas_sol(k):
 
 def auriculares(k):
     """Auriculares de diadema acolchada."""
-    _abre_vacio(k); ac = np.array([.72, .52, .08]); R, A_, H = k.rect((8, 8, 900, 200), lambda d, m: (d.tejido(m, NEGRO * 1.5, 'cuero', 0, 1, 0, 0, 'cuero'), [d.costura([(x, 0), (x, 200)], 5, NEGRO * 4, 6) for x in range(60, 900, 90)])), k.rect((8, 260, 500, 300), lambda d, m: (d.tejido(m, ac, 'nailon', 0, 1, 0, 0, 'cuero'), d.tejido(1.0 * (d.F < 110), NEGRO * 1.6, 'nailon', 0, 3, 2, 0, 'cuero'))), _r_metal(k, (560, 260, 300, 200), ACERO)
+    _abre_vacio(k); ac = np.array([.72, .52, .08]); R, A_, H = k.rect((8, 8, 900, 200), lambda d, m: (d.tejido(m, NEGRO * 1.5, 'cuero', 0, 1, 0, 0, 'cuero'), [d.costura([(x, 0), (x, 200)], 5, NEGRO * 4, 6) for x in range(60, 900, 90)])), k.rect((8, 260, 500, 300), lambda d, m: (d.tejido(m, ac, 'nailon', 0, 1, 0, 0, 'cuero'), d.tejido(1.0 * (d.F < 110), NEGRO * 1.6, 'nailon', 0, 3, 2, 0, 'cuero'))), _metal(k, (560, 260, 300, 200), ACERO)
     a = np.linspace(-100, 100, 41); C = np.array([0, .004, 1.925]); r = lambda q: np.stack([.108 * np.sin(rad(q)), 0 * q, .150 * np.cos(rad(q))], -1); k.tira('diadema', lambda U, V: C + r(-100 + 200 * U) * (1 + (.09 * np.cos(2 * np.pi * V) * (.5 + .5 * np.cos(rad(-100 + 200 * U) * .9)))[..., None]) + np.array([0, 1., 0]) * (.014 * np.sin(2 * np.pi * V) * (.45 + .55 * np.cos(rad(-100 + 200 * U) * .8)))[..., None], (41, 9), (201, 41), R)
     for i, q in enumerate((1, -1)):
         c = np.array([q * .094, .004, 1.888]); f = lambda x_, r_, q=q, c=c: (lambda U, V: c + np.stack([q * np.interp(U, np.linspace(0, 1, len(x_)), x_), np.interp(U, np.linspace(0, 1, len(r_)), r_) * .86 * np.cos(2 * np.pi * V * q), np.interp(U, np.linspace(0, 1, len(r_)), r_) * np.sin(2 * np.pi * V * q)], -1))
@@ -336,28 +347,30 @@ def corte(p0, n, centro, sep=.004, fino=3.0, N_=240):
 
 
 def correa_cuerpo(k, nombre, P, o, n, ancho, R, grueso=.0035, lo=(61, 6), cerrada=True):
-    """Tira plana que sigue los puntos P. o: hacia fuera; n: a lo ancho."""
+    """Tira plana que sigue los puntos P. o: hacia fuera; n: a lo ancho (uno o por punto)."""
+    n = np.broadcast_to(n, np.shape(P)); W_ = np.vstack([n, n[:1]]) if cerrada else n
     P, o = np.asarray(P), np.asarray(o); s = np.linspace(0, 1, len(P) + (1 if cerrada else 0)); Q, O_ = (np.vstack([x, x[:1]]) if cerrada else x for x in (P, o)); i3 = lambda A, U: np.stack([np.interp(U, s, A[:, i]) for i in range(3)], -1)
-    def g(U, V): q = 2 * np.pi * V; sq = lambda x, p: np.sign(x) * np.abs(x)**p; return i3(Q, U) + n * (ancho / 2 * sq(np.cos(q), .55))[..., None] + i3(O_, U) * (grueso * sq(np.sin(q), .8))[..., None]
+    def g(U, V): q = 2 * np.pi * V; sq = lambda x, p: np.sign(x) * np.abs(x)**p; return i3(Q, U) + i3(W_, U) * (ancho / 2 * sq(np.cos(q), .55))[..., None] + i3(O_, U) * (grueso * sq(np.sin(q), .8))[..., None]
     k.tira(nombre, g, lo, (301, 33), R)
 
 
 def mochila(k):
     """Mochila escolar con bolsillo, asa y tirantes acolchados."""
     _abre_vacio(k); co, cu = np.array([.10, .17, .19]), np.array([.36, .20, .10]); hi = co * 2.2
-    B = k.rect((8, 8, 1300, 900), lambda d, m: (d.tejido(m, co, 'sarga', 0, 1, 0), [d.costura([(0, y), (d.AN, y)], 8, hi, 5) for y in (170, 730)], d.tejido(1.0 * (d.F < 170), cu, 'cuero', 0, 1, 0, 0, 'cuero'), cremallera(d, [(-9, 640), (1309, 640)], NEGRO, LATON, 30)))
-    F = k.rect((8, 940, 900, 500), lambda d, m: (d.tejido(m, co * 1.08, 'sarga', 0, 1, 0), cremallera(d, [(-9, 380), (909, 380)], NEGRO, LATON, 28), [d.costura([(0, y), (d.AN, y)], 7, hi, 4) for y in (100, 440)])); R = k.rect((940, 940, 900, 160), lambda d, m: (d.tejido(m, co * .8, 'sarga', 0, 1, 0), [d.costura([(0, y), (900, y)], 6, hi, 5) for y in (20, 60, 100, 140)])); L = _r_cuero(k, (940, 1130, 700, 200), cu); H = _r_metal(k, (1660, 1130, 300, 200), LATON); X, Y, Z = np.eye(3)
+    B = k.rect((8, 8, 1300, 900), lambda d, m: (d.tejido(m, co, 'sarga', 0, 1, 0), [d.costura([(x, 0), (x, d.AL)], 8, hi, 5) for x in (330, 1040)], d.tejido(1.0 * (d.C < 330), cu, 'cuero', 0, 1, 0, 0, 'cuero'), cremallera(d, [(960, -9), (960, 909)], NEGRO, LATON, 30)))
+    F = k.rect((8, 940, 900, 500), lambda d, m: (d.tejido(m, co * 1.08, 'sarga', 0, 1, 0), cremallera(d, [(640, -9), (640, 509)], NEGRO, LATON, 28), [d.costura([(x, 0), (x, d.AL)], 7, hi, 4) for x in (180, 720)])); R = k.rect((940, 940, 900, 160), lambda d, m: (d.tejido(m, co * .8, 'sarga', 0, 1, 0), [d.costura([(0, y), (900, y)], 6, hi, 5) for y in (20, 60, 100, 140)])); L = _r_cuero(k, (940, 1130, 700, 200), cu); H = _metal(k, (1660, 1130, 300, 200), LATON); X, Y, Z = np.eye(3)
     y0 = .142; _caja(k, 'cuerpo', (0, y0 + .068, 1.415), (X, Y, Z), (.285, .150, .390), B, 5.2); _caja(k, 'bolsillo', (0, y0 + .150, 1.335), (X, Y, Z), (.215, .060, .190), F, 4.6); _caja(k, 'parche', (0, y0 + .180, 1.390), (X, Y, Z), (.060, .012, .040), L, 6); [_caja(k, f'red{i}', (q * .150, y0 + .070, 1.315), (Y, X, Z), (.110, .034, .150), F, 4) for i, q in enumerate((1, -1))]
     k.tira('asa', cordon(np.array([[-.035, y0 + .030, 1.605], [-.030, y0 + .030, 1.640], [0, y0 + .030, 1.652], [.030, y0 + .030, 1.640], [.035, y0 + .030, 1.605]]), .0075), (17, 8), (81, 25), L)
     for i, q in enumerate((1, -1)):
-        A, P, o, n, e1 = corte((q * .112, 0, 1.4), (1, 0, 0), (0, -.02, 1.42), .004); f = -np.sign(e1[1]); a = A * f; z = np.argsort(a); a, P, o = a[z], P[z], o[z]; m = (a > -.62) & (a < 2.35); P, o = P[m] + np.outer(np.interp(a[m], [1.2, 2.35], [0, q * .060]), X), o[m]; correa_cuerpo(k, f'tirante{i}', P, o, X, .050, R, .0065, (45, 8), False); j = int(len(P) * .72); _caja(k, f'hebilla{i}', P[j] + o[j] * .008, (X, np.cross(X, o[j]), o[j]), (.044, .022, .010), H, 6)
+        A, P, o, n, e1 = corte((q * .112, 0, 1.4), (1, 0, 0), (0, -.02, 1.42), .004); f = -np.sign(e1[1]); a = A * f; z = np.argsort(a); a, P, o = a[z], P[z], o[z]; m = (a > -1.05) & (a < 2.05); P, o = P[m], o[m]; W = np.broadcast_to(X * q, P.shape)
+        g0 = np.degrees(np.arctan2(P[-1, 0], -(P[-1, 1] + C0[1]))); g = np.linspace(g0 + q * 8, q * 158, 26); y = np.interp(np.arange(26), [0, 8, 25], [P[-1, 2] - .035, P[-1, 2] - .070, 1.245]); B_ = polar(g, cadera(g, y) + .036, y, C0); ob = np.stack([np.sin(rad(g)), -np.cos(rad(g)), 0 * g], -1); v = suave(0, 9, np.arange(26))[:, None]; wb = X * q * (1 - v) + Z * v; P, o, W = np.vstack([P, B_]), np.vstack([o, ob]), np.vstack([W, wb]); P = ndi.gaussian_filter1d(P, 3, axis=0, mode='nearest'); W = W - o * (W * o).sum(1, keepdims=True); W = W / np.linalg.norm(W, axis=1, keepdims=True); correa_cuerpo(k, f'tirante{i}', P, o, W, .046, R, .0065, (61, 8), False); j = int(len(P) * .56); _caja(k, f'hebilla{i}', P[j] + o[j] * .008, (X, np.cross(X, o[j]), o[j]), (.044, .022, .010), H, 6)
     k.cocer('Mochila_Aldea', exportar_torso(), CUERPO_TORSO(), ao=.05)
 
 
 def _bolso_cruzado(k, nombre, bolsa, correa, medidas, eslabon=None, tapa=True, cierre=LATON):
     """Bolso con la correa cruzada: del hombro izquierdo a la cadera derecha."""
-    _abre_vacio(k); X, Y, Z = np.eye(3); B = k.rect((8, 8, 1200, 800), bolsa); R = k.rect((8, 840, 1200, 110), correa); H = _r_metal(k, (1240, 8, 300, 200), cierre); a, b = np.array([.108, 0, 1.690]), np.array([-.205, 0, 1.115]); n = np.cross(b - a, Y); A, P, o, n, _ = corte(a, n, (0, -.02, 1.42), .004, 4)
-    if eslabon: L = np.linalg.norm(np.diff(np.vstack([P, P[:1]]), axis=0), axis=1).sum(); m = int(L / .017); s = np.linspace(0, 1, len(P) + 1); C = np.vstack([P, P[:1]]); O_ = np.vstack([o, o[:1]]); c = np.stack([np.interp((np.arange(m * 14) / (m * 14)), s, C[:, i]) for i in range(3)], -1); w = np.arange(m * 14) * 2 * np.pi / 14; oo = np.stack([np.interp((np.arange(m * 14) / (m * 14)), s, O_[:, i]) for i in range(3)], -1); [k.tira(f'cadena{i}', cordon(c + n * (.0045 * np.sin(w / 1 + i * np.pi))[:, None] + oo * (.0045 * np.cos(w + i * np.pi))[:, None], .0022), (m * 5, 5), (m * 10, 9), H) for i in (0, 1)]
+    _abre_vacio(k); X, Y, Z = np.eye(3); B = k.rect((8, 8, 1200, 800), bolsa); R = k.rect((8, 840, 1200, 110), correa); H = _metal(k, (1240, 8, 300, 200), cierre); a, b = np.array([.108, 0, 1.690]), np.array([-.205, 0, 1.115]); n = np.cross(b - a, Y); A, P, o, n, _ = corte(a, n, (0, -.02, 1.42), .004, 4)
+    if eslabon: L = np.linalg.norm(np.diff(np.vstack([P, P[:1]]), axis=0), axis=1).sum(); m = int(L / .026); s = np.linspace(0, 1, len(P) + 1); C = np.vstack([P, P[:1]]); O_ = np.vstack([o, o[:1]]); c = np.stack([np.interp((np.arange(m * 14) / (m * 14)), s, C[:, i]) for i in range(3)], -1); w = np.arange(m * 14) * 2 * np.pi / 14; oo = np.stack([np.interp((np.arange(m * 14) / (m * 14)), s, O_[:, i]) for i in range(3)], -1); [k.tira(f'cadena{i}', cordon(c + n * (.0060 * np.sin(w / 1 + i * np.pi))[:, None] + oo * (.0055 * np.cos(w + i * np.pi))[:, None], .0034), (m * 5, 5), (m * 10, 9), H) for i in (0, 1)]
     else: correa_cuerpo(k, 'correa', P, o, n, .036, R, .0032, (71, 6)); j = int(np.argmin(np.linalg.norm(P - np.array([.02, -.16, 1.52]), axis=1))); _caja(k, 'hebilla', P[j] + o[j] * .005, (n, np.cross(n, o[j]), o[j]), (.050, .030, .010), H, 6)
     g = -58.; q = rad(g); N_ = np.array([np.sin(q), -np.cos(q), 0]); T_ = np.array([np.cos(q), np.sin(q), 0]); w, d, h = medidas; r = float(cadera(np.array([g]), 1.13)[0]) + .034 + d / 2; c = np.array([0, -.03, 1.095]) + N_ * r; _caja(k, 'bolso', c, (T_, N_, Z), (w, d, h), B, 5.5)
     if tapa: _caja(k, 'tapa', c + N_ * (d * .16) + Z * h * .16, (T_, N_, Z), (w * 1.03, d * .82, h * .72), B, 6)
@@ -366,7 +379,7 @@ def _bolso_cruzado(k, nombre, bolsa, correa, medidas, eslabon=None, tapa=True, c
 
 def bandolera(k):
     """Bandolera de lona negra."""
-    co = np.array([.07, .075, .085]); _bolso_cruzado(k, 'Bandolera_Aldea', lambda d, m: (d.tejido(m, co, 'sarga', 0, 1, 0), [d.costura([(0, y), (d.AN, y)], 8, co * 3, 5) for y in (130, 640)], cremallera(d, [(-9, 380), (1209, 380)], NEGRO, ACERO, 32)), lambda d, m: (d.tejido(m, co * 1.2, 'sarga', 0, 1, 0), [d.raya([(0, y), (1200, y)], 5, ROJO2, 1) for y in (28, 82)]), (.200, .070, .145), tapa=False, cierre=ACERO)
+    co = np.array([.07, .075, .085]); _bolso_cruzado(k, 'Bandolera_Aldea', lambda d, m: (d.tejido(m, co, 'sarga', 0, 1, 0), [d.costura([(x, 0), (x, d.AL)], 8, co * 3, 5) for x in (240, 1000)], cremallera(d, [(860, -9), (860, 809)], NEGRO, ACERO, 32)), lambda d, m: (d.tejido(m, co * 1.2, 'sarga', 0, 1, 0), [d.raya([(0, y), (1200, y)], 5, ROJO2, 1) for y in (28, 82)]), (.200, .070, .145), tapa=False, cierre=ACERO)
 
 
 def bolso(k):
@@ -387,7 +400,7 @@ def bufanda(k):
         return f
     k.tira('vuelta0', aro(.108, 1.712, .026, .026, 0, .07), (49, 13), (301, 81), R); k.tira('vuelta1', aro(.126, 1.678, .030, .027, 2, .07), (49, 13), (301, 81), R)
     for i, (x, l) in enumerate(((.052, .40), (-.030, .30))):
-        A, P, o, n, e1 = corte((x, 0, 1.4), (1, 0, 0), (0, -.02, 1.42), .008 + .006 * i); a = -A * np.sign(e1[1]) * -1; f = P[:, 1] < -.02; z = f & (P[:, 2] < 1.675) & (P[:, 2] > 1.672 - l); j = np.argsort(-P[z][:, 2]); Q, O_ = P[z][j], o[z][j]; O_ = O_ * [1, 1, .3]; O_ /= np.linalg.norm(O_, axis=1, keepdims=True); t = np.linspace(0, 1, len(Q)); iq = lambda A_, U: np.stack([np.interp(U, t, A_[:, m]) for m in range(3)], -1)
+        A, P, o, n, e1 = corte((x, 0, 1.4), (1, 0, 0), (0, -.02, 1.42), .008 + .006 * i); a = -A * np.sign(e1[1]) * -1; f = P[:, 1] < -.02; z = f & (P[:, 2] < 1.675) & (P[:, 2] > 1.672 - l); j = np.argsort(-P[z][:, 2]); Q, O_ = P[z][j], o[z][j]; O_ = O_ * [1, 1, .3]; O_ /= np.linalg.norm(O_, axis=1, keepdims=True); iq = lambda A_, U: np.stack([np.interp(U, np.linspace(0, 1, len(A_)), A_[:, m]) for m in range(3)], -1)
         def g(U, V, Q=Q, O_=O_, i=i): v = 2 * np.pi * V; w = .046 * (.72 + .28 * suave(0, .4, U)); return iq(Q, U) + np.array([1., 0, 0]) * (w * np.sign(np.cos(v)) * np.abs(np.cos(v))**.6 + .010 * np.sin(3 * U + 2 * i) * U)[..., None] + iq(O_, U) * (.008 + .008 * np.sin(v) + .004 * np.sin(np.cos(v) * 5 + 4 * U))[..., None]
         k.tira(f'cabo{i}', g, (25, 11), (161, 61), E); [k.tira(f'fleco{i}{j}', cordon(np.array([Q[-1] + O_[-1] * .008 + np.array([u, 0, .004]), Q[-1] + O_[-1] * .012 + np.array([u * 1.05, 0, -.022]), Q[-1] + O_[-1] * .008 + np.array([u * 1.10, 0, -.052])]), [.0045, .0040, .0050]), (4, 6), (17, 13), R) for j, u in enumerate(np.linspace(-.038, .038, 9))]
     k.cocer('Bufanda_Aldea', exportar_torso(), CUERPO_TORSO(), ao=.05)
@@ -400,7 +413,7 @@ def cinto_piel(k):
 
 def cinto_obra(k):
     """Cinturón de herramientas: martillo, cinta métrica, destornilladores y bolsas."""
-    ro = np.array([.42, .25, .12]); D = Tela(1800, 150, 463); m = _cinto(D, NEGRO * 2, 100, .5, ACERO); [D.raya([(0, y), (1800, y)], 3, np.array([.70, .42, .04]), 2, m) for y in (44, 106)]; y = 1.165; _aro(k, D, m, 100, y); k.abrir(); z = np.array([0, 0, 1.]); R = _r_cuero(k, (8, 200, 900, 500), ro); H = _r_metal(k, (940, 200, 400, 300), ACERO); G = k.rect((1380, 200, 300, 200), lambda d, m: (d.tejido(m, np.array([.55, .06, .05]), 'nailon', 0, 1, 0, 0, 'cuero'), [d.tejido(1.0 * (np.abs(d.F - f) < 12), NEGRO, 'nailon', 0, 2, 1, 0, 'cuero') for f in (50, 100, 150)])); A_ = k.rect((1380, 430, 300, 200), lambda d, m: (d.tejido(m, np.array([.74, .47, .03]), 'nailon', 0, 1, 0, 0, 'cuero'), d.tejido(1.0 * (np.abs(d.F - 100) < 26), NEGRO, 'nailon', 0, 3, 2, 0, 'cuero')))
+    ro = np.array([.42, .25, .12]); D = Tela(1800, 150, 463); m = _cinto(D, NEGRO * 2, 100, .5, ACERO); [D.raya([(0, y), (1800, y)], 3, np.array([.70, .42, .04]), 2, m) for y in (44, 106)]; y = 1.165; _aro(k, D, m, 100, y); k.abrir(); z = np.array([0, 0, 1.]); R = _r_cuero(k, (8, 200, 900, 500), ro); H = _metal(k, (940, 200, 400, 300), ACERO); G = k.rect((1380, 200, 300, 200), lambda d, m: (d.tejido(m, np.array([.55, .06, .05]), 'nailon', 0, 1, 0, 0, 'cuero'), [d.tejido(1.0 * (np.abs(d.F - f) < 12), NEGRO, 'nailon', 0, 2, 1, 0, 'cuero') for f in (50, 100, 150)])); A_ = k.rect((1380, 430, 300, 200), lambda d, m: (d.tejido(m, np.array([.74, .47, .03]), 'nailon', 0, 1, 0, 0, 'cuero'), d.tejido(1.0 * (np.abs(d.F - 100) < 26), NEGRO, 'nailon', 0, 3, 2, 0, 'cuero')))
     _bulto(k, 'bolsa', 62, y - .010, .130, .150, .060, R, .012, ((0, .92), (.04, .98), (.3, 1), (.75, .96), (.94, .86), (1, .10))); _bulto(k, 'bolsillo', 62, y - .070, .095, .085, .100, R, .012, ((0, .92), (.04, .98), (.3, 1), (.75, .96), (.94, .86), (1, .10)))
     for i, (g, dx) in enumerate(((50, 0), (58, 0), (68, 0))): p, n, t = _en(g, y, .050); _palo(k, f'mango{i}', [p + z * .004, p + z * .03, p + z * .060], [.009, .0105, .008], G if i != 1 else A_, 9, 6)
     p, n, t = _en(-62, y, .034); _palo(k, 'mango', [p + z * .050, p - z * .05, p - z * .15, p - z * .22], [.0095, .010, .0125, .0135], G, 10, 12); _palo(k, 'cabeza', [p + z * .060 - t * .050, p + z * .060 - t * .032, p + z * .060, p + z * .060 + t * .030, p + z * .052 + t * .066], [.0135, .0135, .011, .010, .003], H, 9, 12); k.tira('aro', cordon([p - n * .012 + t * .020 * np.cos(b) + n * (.022 * np.sin(b)) + z * .020 for b in np.linspace(0, 2 * np.pi, 16)], .0045), (15, 7), (61, 17), H)

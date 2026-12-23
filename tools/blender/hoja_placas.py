@@ -17,6 +17,8 @@ from scipy import ndimage as ndi
 from scipy import sparse as sp
 from scipy.sparse.linalg import LinearOperator, cg
 
+from aligera import reducir
+
 INK = 5                                            # grosor de la línea de tinta que rodea cada placa
 TINTA = np.array([.10, .07, .05])
 
@@ -280,10 +282,12 @@ class Taller:
         s.deformar = deformar; s.nombre = nombre; s.antes()
         bpy.ops.wm.read_factory_settings(use_empty=True); esc = bpy.context.scene; esc.render.engine = 'CYCLES'; esc.cycles.device = 'CPU'
         s.mat = bpy.data.materials.new(nombre); s.mat.use_nodes = True; nt = s.mat.node_tree; nodo = nt.nodes.new('ShaderNodeTexImage'); otro = bpy.data.materials.new('detalle')
+        gordas = [p for p in s.piezas if p['tris'] and len(p['lo'][1]) * 2 > p['tris']]; ligeras = dict(zip(map(id, gordas), reducir([(deformar(p['lo'][0]), *p['lo'][1:], p['tris']) for p in gordas]))) if gordas else {}
         for p in s.piezas:
             P, Q, U = p['hi']; a = ndi.map_coordinates(s.ALTURA, [(1 - U[:, 1]) * s.TAM, U[:, 0] * s.TAM], order=1)
             if a.any(): P = P + s._normales(P, Q) * a[:, None] * s.unidad
             p['ohi'] = s.crear(p['nombre'] + '_hi', deformar(P), Q, U, otro); P, Q, U = p['lo']
+            if id(p) in ligeras: p['olo'] = s.crear(p['nombre'], *ligeras[id(p)], s.mat); continue
             o = p['olo'] = s.crear(p['nombre'], deformar(P), Q, U, s.mat)
             s._solo(o); m = o.modifiers.new('d', 'DECIMATE' if p['tris'] else 'TRIANGULATE')
             if p['tris']: m.ratio = min(1, p['tris'] / (2 * len(Q))); m.use_collapse_triangulate = True
@@ -413,5 +417,5 @@ class Taller:
                     for q in p.data.vertices: q.co.x = -q.co.x
                     p.data.flip_normals()
                 p.parent = b
-                for k, w in (extra or {}).items(): b[k] = json.dumps(w)
+                for k, w in ((extra(h) if callable(extra) else extra) or {}).items(): b[k] = json.dumps(w)
         exp(s.salida); s.aviso(f'{s.salida}: {tris} triángulos{" por lado" if huesos and len(huesos) > 1 else ""}, {os.path.getsize(s.salida)/1e6:.2f} MB')
