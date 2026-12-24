@@ -141,7 +141,7 @@
     }
 
     /* ---------------- Piezas de la pantalla ---------------- */
-    const foto = (archivo, nombre, datos, alPulsar, extra) => el('button', { type: 'button', clase: 's-foto', ...datos, alPulsar }, el('img', { src: FOTOS + archivo + '.webp?v=5', alt: '', loading: 'lazy', width: 180, height: 224 }), el('span', { clase: 's-pie' }, nombre), extra);
+    const foto = (archivo, nombre, datos, alPulsar, extra) => el('button', { type: 'button', clase: 's-foto', ...datos, alPulsar }, el('img', { src: FOTOS + archivo + '.webp?v=6', alt: '', loading: 'lazy', width: 180, height: 224 }), el('span', { clase: 's-pie' }, nombre), extra);
     const seccion = (titulo, ...hijos) => el('section', { clase: 's-sec' }, titulo ? el('h2', {}, titulo) : null, ...hijos);
     const plegable = (titulo, ...hijos) => el('details', { clase: 's-pleg' }, el('summary', {}, titulo), el('div', { clase: 's-prest' }, ...hijos));
     const muestras = (lista, dato, alPulsar, libre) => el('div', { clase: 's-muestras' }, lista.map(([c, n, fondo]) => el('button', { type: 'button', clase: 's-muestra', [dato]: c, title: n, 'aria-label': n, style: `background:${fondo || c}`, alPulsar: () => alPulsar(c) })), libre || null);

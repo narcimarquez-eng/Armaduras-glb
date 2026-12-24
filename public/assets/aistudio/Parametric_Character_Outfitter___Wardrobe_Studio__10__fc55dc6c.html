@@ -29,7 +29,7 @@
 
   <!-- Pantalla sencilla (la que se ve al abrir) -->
   <div id="s-app"></div>
-  <script src="sencillo/estudio.js?v=6"></script>
+  <script src="sencillo/estudio.js?v=7"></script>
 
   <!-- Header Superior -->
   <header class="absolute top-0 left-0 right-0 z-20 flex items-center justify-between px-3 sm:px-6 py-2.5 sm:py-3.5 pointer-events-none">
@@ -27389,6 +27389,23 @@
       'backflip', 'triple_corkscrew', 'swim', 'kick'
     ]);
 
+    // Mandoble en guardia: el puño derecho va por cinemática inversa delante del vientre, con la hoja hacia
+    // arriba y hacia su derecha para no tapar la cara; así la izquierda alcanza el pomo con cualquier cuerpo.
+    function guardiaMandoble() {
+      const c = armChain('R'), T = bonesMap.Torso, si = bonesMap.Shoulder_L; if (!c || !T || !si) return;
+      if (mannequinRoot) mannequinRoot.updateMatrixWorld(true);
+      const lado = new THREE.Vector3(1, 0, 0).transformDirection(T.matrixWorld), frente = new THREE.Vector3(0, 0, 1).transformDirection(T.matrixWorld), arriba = new THREE.Vector3(0, 1, 0).transformDirection(T.matrixWorld);
+      const alcance = handGripReach('R'), k = c.L1 + c.L2 + alcance, medio = new THREE.Vector3().setFromMatrixPosition(c.sh.matrixWorld).add(new THREE.Vector3().setFromMatrixPosition(si.matrixWorld)).multiplyScalar(.5);
+      const punto = medio.addScaledVector(lado, -.07 * k).addScaledVector(frente, .50 * k).addScaledVector(arriba, -.50 * k);
+      const hoja = arriba.clone().multiplyScalar(.90).addScaledVector(lado, -.36).addScaledVector(frente, .26).normalize();
+      const codo = lado.clone().multiplyScalar(-.80).addScaledVector(arriba, -.58).addScaledVector(frente, .10).normalize(), meta = punto.clone();
+      for (let i = 0; i < 4; i++) {
+        solveArmIK('R', meta, alcance); setElbowPole('R', codo);
+        const y = new THREE.Vector3().setFromMatrixPosition(c.el.matrixWorld).sub(punto); y.addScaledVector(hoja, -y.dot(hoja)); alignHandFrame('R', y, hoja);
+        const g = handGripWorld('R', new THREE.Vector3()); if (!g) break; meta.add(punto).sub(g);
+      }
+    }
+
     function updateHeldStance() {
       if (BOW_SKILL_ANIMS.has(STATE.currentAnim)) return;
       if (!(STATE.currentAnim === 'idle' || STATE.currentAnim === 'none')) return;
@@ -27413,10 +27430,7 @@
           }
         } else if (prof.twoHanded && !prof.hasShield) {
           if (prof.style === 'greatsword_2h') {
-            // Mandoble 2M (1.24m): guardia diagonal cruzada delante del pecho para agarrar pomo con izquierda
-            if (sh) { sh.rotation.x = -0.34; sh.rotation.y = 0.24; sh.rotation.z = -0.18; }
-            if (el) el.rotation.x = -0.78;
-            if (wr) { wr.rotation.x = -0.64; wr.rotation.z = 0.34; }
+            guardiaMandoble();
           } else if (prof.style === 'lance') {
             // Lanza / Alabarda (1.75m): guardia de pica diagonal alta con ambas manos en el asta
             if (sh) { sh.rotation.x = -0.18; sh.rotation.y = 0.16; sh.rotation.z = -0.22; }
@@ -41430,10 +41444,38 @@
       return out;
     }
 
+    // Las animaciones se graban sin arma. Aquí se repiten sobre el esqueleto vivo con lo mismo que hace el visor
+    // (guardia en reposo y segunda mano en el mango) y se guardan los brazos que resultan.
+    function clipsConPostura(clips) {
+      const CH = window.CreadorHumano, prof = getEquippedWeaponCombatProfile();
+      if (!CH || !CH.evaluateGameAnimation || !CH.applyPoseTransformations || !mannequinRoot || !mannequinRoot.userData.isCreadorNative || prof.style === 'unarmed') return clips;
+      const dos = prof.twoHanded && !prof.hasShield && prof.style !== 'bow', nombres = []; ['L', 'R'].forEach(l => ['Shoulder', 'UpperArm', 'Elbow', 'Forearm', 'Wrist'].forEach(n => { if (bonesMap[`${n}_${l}`]) nombres.push(`${n}_${l}`); }));
+      const era = STATE.currentAnim, control = { ...LAST_2H_CTRL }, manos = { ...HAND_GRIP_FRAME }, pose = Object.values(bonesMap).filter(Boolean).map(b => [b, b.position.clone(), b.quaternion.clone()]);
+      try {
+        return clips.map(clip => {
+          if (!(clip.name === 'idle' || (dos && !_2H_SKIP_ANIMS.has(clip.name) && CH.GAME_ANIMATIONS && CH.GAME_ANIMATIONS[clip.name]))) return clip;
+          const base = clip.tracks.find(t => t.name === 'Shoulder_R.quaternion'); if (!base) return clip;
+          const tiempos = Array.from(base.times), Q = new Map(nombres.map(n => [n, []])); let mueve = new Set(); STATE.currentAnim = clip.name;
+          tiempos.forEach(t => {
+            restoreBindPose(); const st = CH.evaluateGameAnimation(clip.name, t, 'apose'); CH.applyPoseTransformations(st); const antes = nombres.map(n => bonesMap[n].quaternion.clone());
+            LAST_2H_CTRL.twoHandWeight = typeof st.twoHandWeight === 'number' ? st.twoHandWeight : 1; LAST_2H_CTRL.gripSlide = 0; LAST_2H_CTRL.closeGrip = typeof st.twoHandCloseGrip === 'number' ? st.twoHandCloseGrip : 0;
+            updateHeldStance(); applyTwoHandedWeaponIK();
+            nombres.forEach((n, i) => { const q = bonesMap[n].quaternion.clone(), L = Q.get(n), m = L.length; if (q.angleTo(antes[i]) > 1e-4) mueve.add(n); if (m && L[m - 4] * q.x + L[m - 3] * q.y + L[m - 2] * q.z + L[m - 1] * q.w < 0) q.set(-q.x, -q.y, -q.z, -q.w); L.push(q.x, q.y, q.z, q.w); });
+          });
+          if (!mueve.size) return clip;
+          const nuevo = new THREE.AnimationClip(clip.name, clip.duration, clip.tracks.filter(t => !mueve.has(t.name.replace('.quaternion', ''))).concat([...mueve].map(n => new THREE.QuaternionKeyframeTrack(`${n}.quaternion`, tiempos, Q.get(n)))));
+          nuevo.userData = clip.userData; return nuevo;
+        });
+      } catch (e) { console.warn('Postura con el arma sin grabar', e); return clips; } finally {
+        STATE.currentAnim = era; Object.assign(LAST_2H_CTRL, control); Object.assign(HAND_GRIP_FRAME, manos); pose.forEach(([b, p, q]) => { b.position.copy(p); b.quaternion.copy(q); }); mannequinRoot.updateMatrixWorld(true);
+        const g = armorSockets.weaponR && armorSockets.weaponR.children[0]; if (dos && prof.style !== 'staff' && g && CH.setHandWrap) CH.setHandWrap('L', g.userData.gripWrap || .018);      // el puño izquierdo sale cerrado
+      }
+    }
+
     function getLightExportClips(fps) {
       if (typeof gltfClips !== 'undefined' && gltfClips && gltfClips.length > 0) return withArcheryClip(gltfClips, fps);
       if (window.CreadorHumano && mannequinRoot && mannequinRoot.userData.isCreadorNative) {
-        try { return withArcheryClip(window.CreadorHumano.bakeAllGameAnimationClips(fps), fps); } catch (e) { console.warn(e); }
+        try { return withArcheryClip(clipsConPostura(window.CreadorHumano.bakeAllGameAnimationClips(fps)), fps); } catch (e) { console.warn(e); }
       }
       return withArcheryClip([], fps);
     }
