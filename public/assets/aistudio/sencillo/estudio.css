@@ -33,6 +33,9 @@ html.sencillo body > header, html.sencillo body > aside, html.sencillo body > di
 #s-app .s-op { display: grid; gap: 1px; padding: 9px 10px; border: 0; border-radius: 7px; background: none; text-align: left; }
 #s-app .s-op:hover { background: var(--alto); }
 .s-op span { color: var(--tenue); font-size: 13px; }
+.s-menu > .s-todas { grid-template-columns: 18px 1fr; gap: 0 10px; align-items: start; padding: 12px 10px 2px; border-top: 1px solid var(--linea); color: var(--texto); cursor: pointer; }
+.s-todas input { width: 18px; height: 18px; margin: 1px 0 0; }
+.s-todas small { display: block; color: var(--tenue); font-size: 13px; }
 
 /* Cámara */
 .s-camara { position: absolute; left: 20px; bottom: 20px; display: flex; padding: 3px; border-radius: 9px; background: rgba(21, 23, 28, .84); pointer-events: auto; }
@@ -147,7 +150,7 @@ html.sencillo #carga-blender { z-index: 29; }
   .s-cuerpo { padding: 14px 12px calc(14px + env(safe-area-inset-bottom)); }
   .s-camara { left: 10px; bottom: calc(50vh + 10px); bottom: calc(50dvh + 10px); } .s-plegado .s-camara { bottom: 60px; }
   #s-app .s-camara button { padding: 0 9px; font-size: 13px; }
-  .s-der { right: auto; left: 0; }
+  .s-der { right: auto; left: -60px; }
   .s-espera { inset: 0 0 50vh; }
   html.sencillo #toast { left: 50%; bottom: calc(50vh + 60px); }
 }

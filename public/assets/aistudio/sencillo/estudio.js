@@ -178,15 +178,15 @@
       plegable('Cambiar prendas y colores', hueco('villager-ropa')));
 
     // --- Animación
-    const limpia = (t) => t.replace(/^[★✦]\s*/, '').replace(/\s*\(.*\)\s*$/, ''), PROPIO = { idle: 'En guardia', none: 'Quieto', walk: 'Andar', run: 'Correr', jump: 'Saltar', crouch: 'Agacharse', swim: 'Nadar', victory: 'Victoria', normal_slash: 'Golpe', normal_combo: 'Tres golpes', normal_heavy: 'Golpe pesado', attack: 'Combo del arma' };
+    const limpia = (t) => t.replace(/^[★✦]\s*/, '').replace(/\s*\(.*\)\s*$/, ''), PROPIO = { idle: 'En guardia', none: 'Quieto', walk: 'Andar', run: 'Correr', jump: 'Saltar', crouch: 'Agacharse', swim: 'Nadar', victory: 'Victoria', death: 'Morir', dodge: 'Esquivar', hit: 'Recibir golpe', normal_slash: 'Golpe', normal_combo: 'Tres golpes', normal_heavy: 'Golpe pesado', attack: 'Combo del arma' };
     const anims = [...$('anim-select').querySelectorAll('optgroup')].map(g => [...g.children].map(o => ({ v: o.value, t: PROPIO[o.value] || limpia(o.textContent) })));
     const botonAnim = (a) => el('button', { type: 'button', clase: 's-chip', 'data-s-anim': a.v, alPulsar: () => { animar(a.v); pintar(); } }, a.t.replace(/^[^:]*:\s*/, ''));
-    const grupoAnim = (l) => el('div', { clase: 's-chips' }, l.map(botonAnim)), deArma = (a) => /^[^:]+:/.test(a.t), suyas = el('div', { clase: 's-chips' }), secSuyas = seccion('Con su arma', suyas);
+    const grupoAnim = (l) => el('div', { clase: 's-chips' }, l.map(botonAnim)), deArma = (a) => /^[^:]+:/.test(a.t), comun = (a) => a.v === 'dodge' || a.v === 'hit', suyas = el('div', { clase: 's-chips' }), secSuyas = seccion('Con su arma', suyas);
     const sonido = el('button', { type: 'button', clase: 's-sec-b', alPulsar: () => { $('btn-skill-sfx-toggle').click(); pintar(); } }, 'Sonido');
     const tAnimacion = el('div', { clase: 's-tab', id: 's-tab-animacion' },
       el('div', { clase: 's-fila' }, el('button', { type: 'button', clase: 's-sec-b', alPulsar: () => $('btn-restart-anim').click() }, 'Repetir'), sonido),
-      seccion('Moverse', grupoAnim(anims[0])), secSuyas, seccion('Golpes', grupoAnim([...anims[1], ...anims[2]])), seccion('Especiales', grupoAnim([...anims[3].filter(a => !deArma(a)), ...anims[4]])),
-      plegable('De otras armas', el('p', { clase: 's-nota' }, 'Las de arco cambian el arma del personaje por un arco.'), ...['Espada', 'Daga', '2M', 'Arco'].map(g => el('div', { clase: 's-sub' }, el('h3', {}, { Espada: 'Espada', Daga: 'Dagas', '2M': 'Dos manos', Arco: 'Arco' }[g]), grupoAnim(anims[3].filter(a => a.t.startsWith(g)))))));
+      seccion('Moverse', grupoAnim([...anims[0], ...anims[2].filter(comun)])), secSuyas, seccion('Golpes', grupoAnim(anims[1])),
+      plegable('Todas las demás', el('p', { clase: 's-nota' }, 'Estas no van en la descarga, salvo que lo marques en «Descargar». Las de arco cambian el arma por un arco.'), el('div', { clase: 's-sub' }, el('h3', {}, 'Combate'), grupoAnim(anims[2].filter(a => !comun(a)))), el('div', { clase: 's-sub' }, el('h3', {}, 'Especiales'), grupoAnim([...anims[3].filter(a => !deArma(a)), ...anims[4]])), ...['Espada', 'Daga', '2M', 'Arco'].map(g => el('div', { clase: 's-sub' }, el('h3', {}, { Espada: 'Espada', Daga: 'Dagas', '2M': 'Dos manos', Arco: 'Arco' }[g]), grupoAnim(anims[3].filter(a => a.t.startsWith(g)))))));
 
     // --- Guardados
     const tGuardados = el('div', { clase: 's-tab', id: 's-tab-guardados' }, hueco('fichas-panel'), el('p', { clase: 's-nota' }, 'Se guardan en este navegador. Descarga una copia de vez en cuando para no perderlos.'));
@@ -207,9 +207,10 @@
       el('fieldset', {}, el('legend', {}, 'No cambiar'), candado('cara', 'Cara'), candado('pelo', 'Pelo'), candado('cuerpo', 'Cuerpo'), candado('armadura', 'Ropa')));
     const opBajar = el('div', { clase: 's-menu s-der', id: 's-menu-bajar', hidden: true },
       el('button', { type: 'button', clase: 's-op', alPulsar: () => { menu(null); M.exportLightweightGLB(false); } }, el('b', {}, 'Ligero'), el('span', {}, 'De 5 a 10 MB. Para juegos y web.')),
-      el('button', { type: 'button', clase: 's-op', alPulsar: () => { menu(null); M.showToast('Preparando el archivo…'); setTimeout(() => M.exportSlotToGLB('full_character'), 60); } }, el('b', {}, 'Máxima calidad'), el('span', {}, 'Unos 15 MB. Para Blender.')),
-      el('button', { type: 'button', clase: 's-op', alPulsar: () => { menu(null); M.takeSnapshot(); } }, el('b', {}, 'Foto'), el('span', {}, 'Imagen de lo que ves ahora.')));
-    const bOp = el('button', { type: 'button', clase: 's-pri s-flecha', 'aria-label': 'Opciones del azar', 'aria-expanded': 'false', alPulsar: () => menu(opAzar) }, '▾'), bBajar = el('button', { type: 'button', clase: 's-sec-b', id: 's-bajar', 'aria-expanded': 'false', alPulsar: () => menu(opBajar) }, 'Descargar');
+      el('button', { type: 'button', clase: 's-op', alPulsar: () => { menu(null); M.showToast('Preparando el archivo…'); setTimeout(() => M.exportSlotToGLB('full_character'), 60); } }, el('b', {}, 'Máxima calidad'), el('span', {}, 'De 10 a 30 MB. Para Blender.')),
+      el('button', { type: 'button', clase: 's-op', alPulsar: () => { menu(null); M.takeSnapshot(); } }, el('b', {}, 'Foto'), el('span', {}, 'Imagen de lo que ves ahora.')),
+      el('label', { clase: 's-todas' }, el('input', { type: 'checkbox', id: 's-todas-anim', alPulsar: (e) => { M.todasLasAnimaciones = e.target.checked; } }), el('span', {}, 'Con todas las animaciones', el('small', { id: 's-cuantas-anim' }))));
+    const bOp = el('button', { type: 'button', clase: 's-pri s-flecha', 'aria-label': 'Opciones del azar', 'aria-expanded': 'false', alPulsar: () => menu(opAzar) }, '▾'), bBajar = el('button', { type: 'button', clase: 's-sec-b', id: 's-bajar', 'aria-expanded': 'false', alPulsar: () => { $('s-cuantas-anim').textContent = `Si no, solo las ${M.animacionesPropias().size} suyas.`; menu(opBajar); } }, 'Descargar');
     const menus = [[opAzar, bOp], [opBajar, bBajar]], menu = (cual) => menus.forEach(([m, b]) => { m.hidden = m !== cual || !m.hidden; b.setAttribute('aria-expanded', String(!m.hidden)); });
     document.addEventListener('pointerdown', (e) => { if (!e.target.closest || !e.target.closest('.s-conmenu')) menu(null); }); document.addEventListener('keydown', (e) => { if (e.key === 'Escape') menu(null); });
     const barra = el('header', { clase: 's-barra' }, el('span', { clase: 's-marca' }, 'Estudio de personajes'),
