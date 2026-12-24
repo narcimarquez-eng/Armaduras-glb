@@ -103,10 +103,10 @@ def rampas(T):
             for j, (n, l, a, z0, R) in enumerate(((7, .220, .0235, 0, A), (6, .160, .0215, .012, C), (5, .100, .0170, .022, O))):
                 for i in range(n): t = i / (n - 1) * 2 - 1; g = t * 58 * np.pi / 180; d = (.50 + .10 * j, np.sin(g) * .95, .80 * np.cos(g) + .10); vo.pluma(T, f'pluma{j}{i}', (.066 + .010 * j, t * .048, .076 - .014 * t * t + z0 * .2), d, l * (1 - .18 * abs(t)), a, R, (0, np.cos(g), -np.sin(g)), '', (.045, t * .02, .010), .0022, -.18)
         if cual == 'peto':                         # dos alas plegadas a la espalda
-            A, C = vo.zonas(T, 'peto', 2); vo.pinta(T, A, 'pluma', BERMELLON * 1.9); vo.pinta(T, C, 'pluma', NARANJA * 1.2)
+            A, C = vo.zonas(T, 'peto', 2); vo.pinta(T, A, 'plumon', (.86, .075, .018)); vo.pinta(T, C, 'plumon', (.95, .26, .03))
             for s in (1, -1):
-                for j, (n, l, a, R) in enumerate(((8, .46, .036, A), (6, .27, .031, C))):
-                    for i in range(n): t = i / (n - 1); g = np.radians(62 - 128 * t); d = (s * np.cos(g) * .92, .34 + .05 * j, np.sin(g)); vo.pluma(T, f'ala{s}{j}{i}', (s * (.060 + .012 * np.sin(np.pi * t)), .148 + .010 * j, 1.56 - .085 * t), d, l * (1.0 - .30 * t), a, R, (-s * np.sin(g), 0, np.cos(g)), '', (s * .03, .02, -.05), .0026, .14)
+                for j, (n, l, a, R) in enumerate(((9, .56, .034, A), (8, .33, .029, C), (6, .17, .026, A))):
+                    for i in range(n): t = i / (n - 1); g = np.radians(78 - 104 * t); d = (s * np.cos(g) * .92, .30 + .05 * j, np.sin(g)); u = .5 + .5 * np.cos(np.pi * (1 - t)); vo.pluma(T, f'ala{s}{j}{i}', (s * (.050 + .085 * np.sin(np.pi * .5 * t)), .150 + .011 * j, 1.60 - .150 * u), d, l * (1.0 - .46 * t), a * (1 - .12 * t), R, (-s * np.sin(g), 0, np.cos(g)), '', (s * .05, .03, -.10 * (1 - t) - .03), .0024, .14)
         if cual == 'brazal':
             A, = vo.zonas(T, 'brazal_dragon', 1); vo.pinta(T, A, 'pluma', NARANJA * 1.2)
             for i in range(4): vo.pluma(T, f'pluma{i}', (.066, (i - 1.5) * .017, -.03 - .008 * abs(i - 1.5)), (.55, (i - 1.5) * .22, .80), .120 - .012 * abs(i - 1.5), .0135, A, (0, 1, 0), '', (.02, 0, .02), .0018, -.15)

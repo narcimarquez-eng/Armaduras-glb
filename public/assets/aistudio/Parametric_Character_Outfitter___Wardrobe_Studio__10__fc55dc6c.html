@@ -20,7 +20,7 @@
     .glass-btn.active { background: linear-gradient(135deg, rgba(79,70,229,0.88), rgba(124,58,237,0.88)); border-color: rgba(199,210,254,0.85); box-shadow: 0 0 14px rgba(99,102,241,0.5); }
     .canvas-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; }
   </style>
-  <link rel="stylesheet" href="sencillo/estudio.css?v=3">
+  <link rel="stylesheet" href="sencillo/estudio.css?v=4">
   <script>try { if (localStorage.getItem('estudio_vista') !== 'completa') document.documentElement.classList.add('sencillo'); } catch (e) { document.documentElement.classList.add('sencillo'); }</script>
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans overflow-hidden select-none h-screen w-screen">
@@ -29,7 +29,7 @@
 
   <!-- Pantalla sencilla (la que se ve al abrir) -->
   <div id="s-app"></div>
-  <script src="sencillo/estudio.js?v=5"></script>
+  <script src="sencillo/estudio.js?v=6"></script>
 
   <!-- Header Superior -->
   <header class="absolute top-0 left-0 right-0 z-20 flex items-center justify-between px-3 sm:px-6 py-2.5 sm:py-3.5 pointer-events-none">
@@ -2381,6 +2381,186 @@
                blenderWeapon: { idx: 92, weapon: 2 },
                gemColor: '#ff5a10' },
         colors: { secondaryColor: '#8a4c1e', clothColor: '#2a0608', surfaceTexture: 'lion_painted' }
+      },
+      {
+        name: '★ Corsario de la Bruma (Blender)', grado: 'D', clase: 'ligera', serie: 2,
+        desc: 'Marino hecho en Blender: casaca azul con solapas grana y doble botonadura, charreteras de flecos, fajín, tricornio con plumas y dos alfanjes',
+        gear: { underlayer: 1, helmet: 0, shoulders: 0, torso: 5, gloves: 0, belt: 0, tassets: 0, cuisses: 0, knees: 0, boots: 0, weapon: 43 },
+        texturePreset: 'dynasty_celestial_rose',
+        glow: '#ff6a4a',
+        fit: { paintedLook: true, paintedDye: true, dosArmas: true,
+               blenderTorso: { idx: 61, torso: 5 }, blenderShoulders: { idx: 44, torso: 5 }, blenderGloves: { idx: 34, gloves: 0 }, blenderCuisses: { idx: 32, cuisses: 0 },
+               blenderBelt: { idx: 38, belt: 0 }, blenderTassets: { idx: 44, tassets: 0 }, blenderBoots: { idx: 45, boots: 0 }, blenderHelmet: { idx: 38, helmet: 0 },
+               blenderWeapon: { idx: 101, weapon: 43 }, blenderShield: { idx: 34, weapon: 43 }, gemColor: '#c8102e' },
+        colors: { secondaryColor: '#7a4a24', clothColor: '#101c34', surfaceTexture: 'lion_painted' }
+      },
+      {
+        name: '★ Víbora del Pantano (Blender)', grado: 'C', clase: 'ligera', serie: 2,
+        desc: 'Tirador de los pantanos hecho en Blender: escama de serpiente y vientre de víbora, una culebra enroscada al hombro, capucha de cobra con colmillos, arco de dos cabezas y carcaj',
+        gear: { underlayer: 1, helmet: 0, shoulders: 0, torso: 5, gloves: 0, belt: 0, tassets: 0, cuisses: 0, knees: 0, boots: 0, weapon: 71 },
+        texturePreset: 'dynasty_celestial_rose',
+        glow: '#c8ff4a',
+        fit: { paintedLook: true, paintedDye: true,
+               blenderTorso: { idx: 62, torso: 5 }, blenderShoulders: { idx: 45, torso: 5 }, blenderGloves: { idx: 35, gloves: 0 }, blenderCuisses: { idx: 33, cuisses: 0 },
+               blenderBelt: { idx: 39, belt: 0 }, blenderTassets: { idx: 45, tassets: 0 }, blenderBoots: { idx: 46, boots: 0 }, blenderHelmet: { idx: 39, helmet: 0 },
+               blenderBow: { idx: 102, weapon: 71 }, blenderQuiver: { idx: 35, weapon: 71 }, gemColor: '#7fc21a' },
+        colors: { secondaryColor: '#6e6a38', clothColor: '#1c2412', surfaceTexture: 'lion_painted' }
+      },
+      {
+        name: '★ Kitsune del Crepúsculo (Blender)', grado: 'B', clase: 'ligera', serie: 2,
+        desc: 'Espíritu zorro hecho en Blender: seda negra y bermeja con fuegos fatuos, cinco colas blancas, cuerda sagrada al hombro, orejas y máscara de zorro y dos espadas cortas',
+        gear: { underlayer: 1, helmet: 0, shoulders: 0, torso: 5, gloves: 0, belt: 0, tassets: 0, cuisses: 0, knees: 0, boots: 0, weapon: 43 },
+        texturePreset: 'dynasty_celestial_rose',
+        glow: '#ff7a2a',
+        fit: { paintedLook: true, paintedDye: true, dosArmas: true,
+               blenderTorso: { idx: 63, torso: 5 }, blenderShoulders: { idx: 46, torso: 5 }, blenderGloves: { idx: 36, gloves: 0 }, blenderCuisses: { idx: 34, cuisses: 0 },
+               blenderBelt: { idx: 40, belt: 0 }, blenderTassets: { idx: 46, tassets: 0 }, blenderBoots: { idx: 47, boots: 0 }, blenderHelmet: { idx: 40, helmet: 0 },
+               blenderWeapon: { idx: 103, weapon: 43 }, blenderShield: { idx: 36, weapon: 43 }, gemColor: '#ff5a1a' },
+        colors: { secondaryColor: '#c9c0b4', clothColor: '#141218', surfaceTexture: 'lion_painted' }
+      },
+      {
+        name: '★ Pantera de Jade (Blender)', grado: 'A', clase: 'ligera', serie: 2,
+        desc: 'Danzante de la selva hecho en Blender: piel de jaguar negro, placas y escamas de jade, plumas de quetzal en hombro y penacho, cabeza de pantera por capucha y garras de tres hojas',
+        gear: { underlayer: 1, helmet: 0, shoulders: 0, torso: 5, gloves: 0, belt: 0, tassets: 0, cuisses: 0, knees: 0, boots: 0, weapon: 43 },
+        texturePreset: 'dynasty_celestial_rose',
+        glow: '#4affa0',
+        fit: { paintedLook: true, paintedDye: true, dosArmas: true,
+               blenderTorso: { idx: 64, torso: 5 }, blenderShoulders: { idx: 47, torso: 5 }, blenderGloves: { idx: 37, gloves: 0 }, blenderCuisses: { idx: 35, cuisses: 0 },
+               blenderBelt: { idx: 41, belt: 0 }, blenderTassets: { idx: 47, tassets: 0 }, blenderBoots: { idx: 48, boots: 0 }, blenderHelmet: { idx: 41, helmet: 0 },
+               blenderWeapon: { idx: 104, weapon: 43 }, blenderShield: { idx: 37, weapon: 43 }, gemColor: '#18c878' },
+        colors: { secondaryColor: '#b98a2c', clothColor: '#0c1c14', surfaceTexture: 'lion_painted' }
+      },
+      {
+        name: '★ Danzante del Vacío (Blender)', grado: 'SR', clase: 'ligera', serie: 2,
+        desc: 'Danzante de las estrellas hecho en Blender: noche violeta con constelaciones, hojas de plata que flotan junto al hombro y la espalda, diadema con la luna suspendida y dos medias lunas de luz',
+        gear: { underlayer: 1, helmet: 0, shoulders: 0, torso: 5, gloves: 0, belt: 0, tassets: 0, cuisses: 0, knees: 0, boots: 0, weapon: 43 },
+        texturePreset: 'dynasty_celestial_rose',
+        glow: '#8fd8ff',
+        fit: { paintedLook: true, paintedDye: true, dosArmas: true,
+               blenderTorso: { idx: 65, torso: 5 }, blenderShoulders: { idx: 48, torso: 5 }, blenderGloves: { idx: 38, gloves: 0 }, blenderCuisses: { idx: 36, cuisses: 0 },
+               blenderBelt: { idx: 42, belt: 0 }, blenderTassets: { idx: 48, tassets: 0 }, blenderBoots: { idx: 49, boots: 0 }, blenderHelmet: { idx: 42, helmet: 0 },
+               blenderWeapon: { idx: 105, weapon: 43 }, blenderShield: { idx: 38, weapon: 43 }, gemColor: '#7ab8ff' },
+        colors: { secondaryColor: '#a9b4d8', clothColor: '#0c0a20', surfaceTexture: 'lion_painted' }
+      },
+      {
+        name: '★ Jabalí de Bronce (Blender)', grado: 'D', clase: 'pesada', serie: 2,
+        desc: 'Bruto de las colinas hecho en Blender: bronce batido con remaches, cuero acolchado, pelo y colmillos de jabalí, yelmo con jeta y crin y un hacha de dos filos',
+        gear: { underlayer: 1, helmet: 0, shoulders: 0, torso: 5, gloves: 0, belt: 0, tassets: 0, cuisses: 0, knees: 0, boots: 0, weapon: 6 },
+        texturePreset: 'dynasty_celestial_rose',
+        glow: '#ff9a3a',
+        fit: { paintedLook: true, paintedDye: true,
+               blenderTorso: { idx: 66, torso: 5 }, blenderShoulders: { idx: 49, torso: 5 }, blenderGloves: { idx: 39, gloves: 0 }, blenderCuisses: { idx: 37, cuisses: 0 },
+               blenderBelt: { idx: 43, belt: 0 }, blenderTassets: { idx: 49, tassets: 0 }, blenderBoots: { idx: 50, boots: 0 }, blenderHelmet: { idx: 43, helmet: 0 },
+               blenderWeapon: { idx: 106, weapon: 6 }, gemColor: '#d8600a' },
+        colors: { secondaryColor: '#8f5a26', clothColor: '#23130b', surfaceTexture: 'lion_painted' }
+      },
+      {
+        name: '★ Legionario del Águila (Blender)', grado: 'C', clase: 'pesada', serie: 2,
+        desc: 'Soldado del imperio hecho en Blender: bandas de acero articuladas con bisagras de latón, túnica y capa rojas, faldellín de tiras, casco con cresta, espada corta y escudo de teja',
+        gear: { underlayer: 1, helmet: 0, shoulders: 0, torso: 5, gloves: 0, belt: 0, tassets: 0, cuisses: 0, knees: 0, boots: 0, weapon: 5 },
+        texturePreset: 'dynasty_celestial_rose',
+        glow: '#ffcf5a',
+        fit: { paintedLook: true, paintedDye: true,
+               blenderTorso: { idx: 67, torso: 5 }, blenderShoulders: { idx: 50, torso: 5 }, blenderGloves: { idx: 40, gloves: 0 }, blenderCuisses: { idx: 38, cuisses: 0 },
+               blenderBelt: { idx: 44, belt: 0 }, blenderTassets: { idx: 50, tassets: 0 }, blenderBoots: { idx: 51, boots: 0 }, blenderHelmet: { idx: 44, helmet: 0 },
+               blenderWeapon: { idx: 107, weapon: 5 }, blenderShield: { idx: 40, weapon: 5 }, gemColor: '#c8202a' },
+        colors: { secondaryColor: '#b28128', clothColor: '#4a0808', surfaceTexture: 'lion_painted' }
+      },
+      {
+        name: '★ Shogun de la Luna Roja (Blender)', grado: 'B', clase: 'pesada', serie: 2,
+        desc: 'General hecho en Blender: laca negra atada con cordón carmesí y cantos de oro, seda índigo, hombreras cuadradas de láminas, kabuto con media luna y máscara, y espada larga',
+        gear: { underlayer: 1, helmet: 0, shoulders: 0, torso: 5, gloves: 0, belt: 0, tassets: 0, cuisses: 0, knees: 0, boots: 0, weapon: 2 },
+        texturePreset: 'dynasty_celestial_rose',
+        glow: '#ff3a4a',
+        fit: { paintedLook: true, paintedDye: true,
+               blenderTorso: { idx: 68, torso: 5 }, blenderShoulders: { idx: 51, torso: 5 }, blenderGloves: { idx: 41, gloves: 0 }, blenderCuisses: { idx: 39, cuisses: 0 },
+               blenderBelt: { idx: 45, belt: 0 }, blenderTassets: { idx: 51, tassets: 0 }, blenderBoots: { idx: 52, boots: 0 }, blenderHelmet: { idx: 45, helmet: 0 },
+               blenderWeapon: { idx: 108, weapon: 2 }, gemColor: '#c8102e' },
+        colors: { secondaryColor: '#b47f1c', clothColor: '#0a0d1e', surfaceTexture: 'lion_painted' }
+      },
+      {
+        name: '★ Fénix Imperial (Blender)', grado: 'A', clase: 'pesada', serie: 2,
+        desc: 'Campeón del fuego hecho en Blender: esmalte bermellón y oro, plumaje que pasa de granate a ámbar, alas en los hombros y en la espalda, yelmo con pico y cresta y un espadón de hoja llameante',
+        gear: { underlayer: 1, helmet: 0, shoulders: 0, torso: 5, gloves: 0, belt: 0, tassets: 0, cuisses: 0, knees: 0, boots: 0, weapon: 2 },
+        texturePreset: 'dynasty_celestial_rose',
+        glow: '#ff8a2a',
+        fit: { paintedLook: true, paintedDye: true,
+               blenderTorso: { idx: 69, torso: 5 }, blenderShoulders: { idx: 52, torso: 5 }, blenderGloves: { idx: 42, gloves: 0 }, blenderCuisses: { idx: 40, cuisses: 0 },
+               blenderBelt: { idx: 46, belt: 0 }, blenderTassets: { idx: 52, tassets: 0 }, blenderBoots: { idx: 53, boots: 0 }, blenderHelmet: { idx: 46, helmet: 0 },
+               blenderWeapon: { idx: 109, weapon: 2 }, gemColor: '#ff6a10' },
+        colors: { secondaryColor: '#c28a22', clothColor: '#2c0606', surfaceTexture: 'lion_painted' }
+      },
+      {
+        name: '★ Emperador Abisal (Blender)', grado: 'SR', clase: 'pesada', serie: 2,
+        desc: 'Señor de las profundidades hecho en Blender: valvas y escama verde mar, oro viejo, perlas y coral, tentáculos en la espalda y los hombros, corona de coral y tridente de luz',
+        gear: { underlayer: 1, helmet: 0, shoulders: 0, torso: 5, gloves: 0, belt: 0, tassets: 0, cuisses: 0, knees: 0, boots: 0, weapon: 4 },
+        texturePreset: 'dynasty_celestial_rose',
+        glow: '#4affe0',
+        fit: { paintedLook: true, paintedDye: true,
+               blenderTorso: { idx: 70, torso: 5 }, blenderShoulders: { idx: 53, torso: 5 }, blenderGloves: { idx: 43, gloves: 0 }, blenderCuisses: { idx: 41, cuisses: 0 },
+               blenderBelt: { idx: 47, belt: 0 }, blenderTassets: { idx: 53, tassets: 0 }, blenderBoots: { idx: 54, boots: 0 }, blenderHelmet: { idx: 47, helmet: 0 },
+               blenderWeapon: { idx: 110, weapon: 4 }, gemColor: '#10c8b8' },
+        colors: { secondaryColor: '#937c34', clothColor: '#06181e', surfaceTexture: 'lion_painted' }
+      },
+      {
+        name: '★ Novicio de las Velas (Blender)', grado: 'D', clase: 'mago', serie: 2,
+        desc: 'Aprendiz de ermita hecho en Blender: sayal de lana parda con cordones, velas encendidas en los hombros y en la corona, farol por báculo y libro de rezos',
+        gear: { underlayer: 1, helmet: 0, shoulders: 0, torso: 5, gloves: 0, belt: 0, tassets: 0, cuisses: 0, knees: 0, boots: 0, weapon: 85 },
+        texturePreset: 'dynasty_celestial_rose',
+        glow: '#ffb84a',
+        fit: { paintedLook: true, paintedDye: true,
+               blenderTorso: { idx: 71, torso: 5 }, blenderShoulders: { idx: 54, torso: 5 }, blenderGloves: { idx: 44, gloves: 0 },
+               blenderBelt: { idx: 48, belt: 0 }, blenderTassets: { idx: 54, tassets: 0 }, blenderBoots: { idx: 55, boots: 0 }, blenderHelmet: { idx: 48, helmet: 0 },
+               blenderWeapon: { idx: 111, weapon: 85 }, blenderShield: { idx: 44, weapon: 85 }, gemColor: '#e88a1a' },
+        colors: { secondaryColor: '#8a6a3e', clothColor: '#2c1a10', surfaceTexture: 'lion_painted' }
+      },
+      {
+        name: '★ Augur de los Cuervos (Blender)', grado: 'C', clase: 'mago', serie: 2,
+        desc: 'Adivino hecho en Blender: paño de ceniza, plumas negras con brillo azul, huesos y amuletos, la cabeza del cuervo por capucha y su cráneo en el báculo',
+        gear: { underlayer: 1, helmet: 0, shoulders: 0, torso: 5, gloves: 0, belt: 0, tassets: 0, cuisses: 0, knees: 0, boots: 0, weapon: 85 },
+        texturePreset: 'dynasty_celestial_rose',
+        glow: '#8fa8ff',
+        fit: { paintedLook: true, paintedDye: true,
+               blenderTorso: { idx: 72, torso: 5 }, blenderShoulders: { idx: 55, torso: 5 }, blenderGloves: { idx: 45, gloves: 0 },
+               blenderBelt: { idx: 49, belt: 0 }, blenderTassets: { idx: 55, tassets: 0 }, blenderBoots: { idx: 56, boots: 0 }, blenderHelmet: { idx: 49, helmet: 0 },
+               blenderWeapon: { idx: 112, weapon: 85 }, blenderShield: { idx: 45, weapon: 85 }, gemColor: '#4a6ae0' },
+        colors: { secondaryColor: '#9a8e78', clothColor: '#12121a', surfaceTexture: 'lion_painted' }
+      },
+      {
+        name: '★ Espíritu del Cerezo (Blender)', grado: 'B', clase: 'mago', serie: 2,
+        desc: 'Espíritu del bosque hecho en Blender: seda rosa y nácar cruzada como un kimono, ramas en flor bordadas, pétalos por hombreras, astas floridas y un cayado de cerezo',
+        gear: { underlayer: 1, helmet: 0, shoulders: 0, torso: 5, gloves: 0, belt: 0, tassets: 0, cuisses: 0, knees: 0, boots: 0, weapon: 85 },
+        texturePreset: 'dynasty_celestial_rose',
+        glow: '#ff9ac0',
+        fit: { paintedLook: true, paintedDye: true,
+               blenderTorso: { idx: 73, torso: 5 }, blenderShoulders: { idx: 56, torso: 5 }, blenderGloves: { idx: 46, gloves: 0 },
+               blenderBelt: { idx: 50, belt: 0 }, blenderTassets: { idx: 56, tassets: 0 }, blenderBoots: { idx: 57, boots: 0 }, blenderHelmet: { idx: 50, helmet: 0 },
+               blenderWeapon: { idx: 113, weapon: 85 }, blenderShield: { idx: 46, weapon: 85 }, gemColor: '#ff5a94' },
+        colors: { secondaryColor: '#c08a6a', clothColor: '#3a1022', surfaceTexture: 'lion_painted' }
+      },
+      {
+        name: '★ Invocador de la Tormenta (Blender)', grado: 'A', clase: 'mago', serie: 2,
+        desc: 'Señor del rayo hecho en Blender: azul de nube cerrada y gris plomo, bobinas de cobre, relámpagos encendidos en la tela, cuernos con un arco eléctrico y vara de tormenta',
+        gear: { underlayer: 1, helmet: 0, shoulders: 0, torso: 5, gloves: 0, belt: 0, tassets: 0, cuisses: 0, knees: 0, boots: 0, weapon: 85 },
+        texturePreset: 'dynasty_celestial_rose',
+        glow: '#9ae0ff',
+        fit: { paintedLook: true, paintedDye: true,
+               blenderTorso: { idx: 74, torso: 5 }, blenderShoulders: { idx: 57, torso: 5 }, blenderGloves: { idx: 47, gloves: 0 },
+               blenderBelt: { idx: 51, belt: 0 }, blenderTassets: { idx: 57, tassets: 0 }, blenderBoots: { idx: 58, boots: 0 }, blenderHelmet: { idx: 51, helmet: 0 },
+               blenderWeapon: { idx: 114, weapon: 85 }, blenderShield: { idx: 47, weapon: 85 }, gemColor: '#4ab8ff' },
+        colors: { secondaryColor: '#b0703a', clothColor: '#0a1230', surfaceTexture: 'lion_painted' }
+      },
+      {
+        name: '★ Serafín del Sol (Blender)', grado: 'SR', clase: 'mago', serie: 2,
+        desc: 'Heraldo del sol hecho en Blender: seda blanca y bermellón con rayos bordados en oro, seis alas a la espalda, el disco solar detrás de la cabeza y cetro del amanecer',
+        gear: { underlayer: 1, helmet: 0, shoulders: 0, torso: 5, gloves: 0, belt: 0, tassets: 0, cuisses: 0, knees: 0, boots: 0, weapon: 85 },
+        texturePreset: 'dynasty_celestial_rose',
+        glow: '#ffd86a',
+        fit: { paintedLook: true, paintedDye: true,
+               blenderTorso: { idx: 75, torso: 5 }, blenderShoulders: { idx: 58, torso: 5 }, blenderGloves: { idx: 48, gloves: 0 },
+               blenderBelt: { idx: 52, belt: 0 }, blenderTassets: { idx: 58, tassets: 0 }, blenderBoots: { idx: 59, boots: 0 }, blenderHelmet: { idx: 52, helmet: 0 },
+               blenderWeapon: { idx: 115, weapon: 85 }, blenderShield: { idx: 48, weapon: 85 }, gemColor: '#ffae1a' },
+        colors: { secondaryColor: '#c79a3a', clothColor: '#3a0c08', surfaceTexture: 'lion_painted' }
       },
       {
         name: '★ Soberano de Escarcha (Blender)', grado: 'A', clase: 'mago',
@@ -29333,10 +29513,11 @@
     // [nombre, tono, saturación, brillo, muestra]
     const TINTES = { carmesi: ['Carmesí', 354, 1, 1, '#a3182a'], vino: ['Vino', 334, .9, .78, '#6e1c42'], violeta: ['Violeta', 270, 1, 1, '#5b2a9c'], azul: ['Azul real', 220, 1.05, 1, '#2450b0'], turquesa: ['Turquesa', 182, .95, .92, '#12797f'], bosque: ['Verde bosque', 140, .8, .85, '#256b3c'], negro: ['Negro', 225, .16, .46, '#23252c'], marfil: ['Marfil', 40, .16, 1.9, '#ddd6c6'] };
     // Tono de la tela de cada conjunto; los de cuero o lino claro se tratan aparte (modo 1 y 2)
-    const TELA = { SR_mago: 258, B_pesada: 215, A_ligera: 230, SR_ligera: 350, B_ligera: 356, A_mago: 212, SR_pesada: 354, C_mago: 338, B_mago: 228, C_ligera: 184, D_mago: 98, D_pesada: 7, A_pesada: 158, D_ligera: [24, 1], C_pesada: [36, 2] };
+    const TELA = { SR_mago: 258, B_pesada: 215, A_ligera: 230, SR_ligera: 350, B_ligera: 356, A_mago: 212, SR_pesada: 354, C_mago: 338, B_mago: 228, C_ligera: 184, D_mago: 98, D_pesada: 7, A_pesada: 158, D_ligera: [24, 1], C_pesada: [36, 2],
+      D_ligera_2: 216, C_ligera_2: 84, B_ligera_2: 9, A_ligera_2: 150, SR_ligera_2: 262, D_pesada_2: [24, 1], C_pesada_2: 2, B_pesada_2: 356, A_pesada_2: 4, SR_pesada_2: 186, D_mago_2: [26, 1], C_mago_2: 236, B_mago_2: 344, A_mago_2: 222, SR_mago_2: 8 };
     let TINTOR = null; const telaDe = {};
     function telaPieza(k) {
-      if (!Object.keys(telaDe).length) CHARACTER_PRESETS.forEach(cp => { const t = TELA[cp.grado + '_' + cp.clase]; if (t) PIEZAS_BLENDER.forEach(d => { const c = cp.fit[d.fit]; if (c) telaDe[d.letra + c.idx] = [].concat(t); }); });
+      if (!Object.keys(telaDe).length) CHARACTER_PRESETS.forEach(cp => { const t = TELA[cp.grado + '_' + cp.clase + (cp.serie ? '_' + cp.serie : '')]; if (t) PIEZAS_BLENDER.forEach(d => { const c = cp.fit[d.fit]; if (c) telaDe[d.letra + c.idx] = [].concat(t); }); });
       return telaDe[k] || null;
     }
     function tenirTextura(tex, k, tn) {
@@ -37418,6 +37599,23 @@
       gromak:  { n: 'Gromak', d: 'Campeón orco', q: ['orco', 'orco', '#77824a', '#a06a22', 'p_orco', ['#0c0b0d', '#2c2b30', '#6d6e78'], {}, {}] },
       darian:  { n: 'Darian', d: 'Explorador del halcón', q: ['hombre', 'galan', '#dba088', '#53665a', 'p_halcon', ['#21150e', '#4d3322', '#83603f'], {}, {}] },
       riven:   { n: 'Riven', d: 'Príncipe de plata', q: ['esbelto', 'elfo', '#e4bfae', '#7f9fd6', 'p_revuelto', ['#6f7688', '#dfe6f2', '#ffffff'], {}, {}] },
+      vessa:   { n: 'Vessa', d: 'Elfa oscura', q: ['mujer', 'elfa', '#6d6484', '#d24be0', 'p_larga', ['#8f93a6', '#e8ebf5', '#ffffff'], { ojo_rasgado: .45, afilada: .4, pomulos: .4 }, { cejas: 'elfica', labios: '#3a1838', labiosF: .55, sombra: '#1c1030', sombraF: .5, rubor: 0 }] },
+      sorin:   { n: 'Sorin', d: 'Elfo oscuro, duelista', q: ['esbelto', 'elfo', '#57506e', '#e0b23a', 'p_elfica', ['#7c7f8c', '#d8dce8', '#ffffff'], { afilada: .4, arco: .2 }, { linea: .5, marca: 'cicatriz_ojo' }] },
+      urga:    { n: 'Urga', d: 'Capitana orca', q: ['mujer', 'barbara', '#7d8a4e', '#c8781e', 'p_trenza', ['#1c0a08', '#5a1c12', '#a84a2c'], { mujer: 1, orco: .42, oreja_elfo: .8, africa: 0, cuadrada: 0, mandibula: -.1, arco: 0, ojo_grande: .3, ojo_rasgado: .3, labio_sup: .4, labio_inf: .45 }, { cejas: 'finas', pecas: 0, marca: 'garras', marcaColor: '#8f1d18', aros: 'oro', linea: .8, labios: '#6a2a24', labiosF: .5 }] },
+      bastian: { n: 'Bastian', d: 'Corsario', q: ['hombre', 'noble', '#c08a62', '#3f9a8a', 'p_ondas', ['#120b07', '#3a2010', '#8a5a2e'], { edad: .28, arco: .25, comisuras: .15 }, { cejas: 'pobladas', barba: 'perilla', barbaF: .85, marca: 'cicatriz_mejilla', aros: 'oro' }] },
+      hana:    { n: 'Hana', d: 'Doncella del cerezo', q: ['mujer', 'dama', '#f0cdb8', '#8a4a6a', 'p_ondas', ['#a84a6a', '#f29ab4', '#ffd8e2'], { asia: .8, ojo_grande: .3, labio_sup: .05, labio_inf: .15, comisuras: .25, ojo_abierto: -.4 }, { cejas: 'normales', cejasF: .6, labios: '#c8385a', labiosF: .35, rubor: .4, linea: .7 }] },
+      takeshi: { n: 'Takeshi', d: 'Viejo general', q: ['hombre', 'veterano', '#cf9a72', '#2c1a10', 'p_mono', ['#4b4e55', '#a7abb4', '#eceef2'], { asia: .9, edad: .7, nariz_caballete: .2 }, { barba: 'perilla', barbaF: .95, marca: 'cicatriz_labio' }] },
+      marco:   { n: 'Marco', d: 'Centurión', q: ['culturista', 'heroe', '#c4926c', '#6b4423', 'p_corto', ['#120b07', '#38200f', '#7a4e2a'], { griega: .8, cuadrada: .35, nariz_caballete: .35, edad: .3 }, { barba: 'completa', barbaF: .5 }] },
+      itzel:   { n: 'Itzel', d: 'Guerrera de la selva', q: ['mujer', 'guerrera', '#a06a48', '#3a1f10', 'p_coleta', ['#060608', '#14141a', '#3c4258'], { asia: .35, nariz_caballete: .3, labio_sup: .35, labio_inf: .4 }, { marca: 'banda', marcaColor: '#0f6a52', aros: 'oro', linea: .4 }] },
+      nyra:    { n: 'Nyra', d: 'Danzante estelar', q: ['mujer', 'hechicera', '#dccbd6', '#8d3be6', 'p_bob', ['#161436', '#3c3a8c', '#9a9cf0'], { oreja_elfo: .5, ojo_grande: .3 }, { marca: 'runas', marcaColor: '#5a5ad8', labios: '#5a2a6a', labiosF: .5, sombra: '#2a2464', sombraF: .55 }] },
+      hagen:   { n: 'Hagen', d: 'Jefe de las colinas', q: ['culturista', 'barbaro', '#e6b496', '#5a8ab0', 'melena_leon', ['#a87038', '#e8bc70', '#fff0c0'], { edad: .4 }, { marca: 'banda', marcaColor: '#5a2412', barbaF: 1 }] },
+      amara:   { n: 'Amara', d: 'Sacerdotisa del sol', q: ['mujer', 'dama', '#54301f', '#c88a1e', 'p_trenza', ['#a87a2c', '#f0cc74', '#fff4cc'], { africa: 1, nariz_ancha: .25, labio_sup: .5, labio_inf: .5 }, { labios: '#8a4a2a', labiosF: .4, sombra: '#c8962a', sombraF: .5, aros: 'oro' }] },
+      otto:    { n: 'Otto', d: 'Ermitaño', q: ['esbelto', 'noble', '#e2b49a', '#7f9fb8', 'p_corto', ['#a4a6aa', '#eceef0', '#ffffff'], { edad: 1, mejillas: -.3, nariz_larga: .35, ojo_grande: -.1 }, { cejas: 'pobladas', barba: 'completa', barbaF: 1 }] },
+      morwen:  { n: 'Morwen', d: 'Augur del cuervo', q: ['mujer', 'hechicera', '#eed8cc', '#8a93a0', 'p_ondas', ['#050508', '#121319', '#3a4058'], { afilada: .65, nariz_larga: .1, mejillas: -.5 }, { marca: '', labios: '#2a0c14', labiosF: .75, sombra: '#141018', sombraF: .7 }] },
+      thalos:  { n: 'Thalos', d: 'Señor del mar', q: ['culturista', 'noble', '#8fb0ac', '#3ae0d0', 'p_larga', ['#0c3a40', '#2a8c8c', '#a0f0e0'], { oreja_elfo: .7, edad: .35, mandibula: .3 }, { barba: 'completa', barbaF: .8, marca: 'runas', marcaColor: '#0e6a6e' }] },
+      kael:    { n: 'Kael', d: 'Hijo de la tormenta', q: ['hombre', 'joven', '#e8c0a6', '#5ab4f0', 'p_revuelto', ['#2a3a5c', '#7a9cd0', '#e8f4ff'], { mandibula: .05, afilada: .3 }, { cejas: 'angulo', marca: 'cicatriz_ojo' }] },
+      ignea:   { n: 'Ígnea', d: 'Heredera del fénix', q: ['mujer', 'guerrera', '#e8b090', '#c8641a', 'p_rizos', ['#6a1004', '#d8380c', '#ffa040'], { labio_sup: .3, labio_inf: .35 }, { marca: '', pecas: .5, labios: '#a83020', labiosF: .4 }] },
+      soledad: { n: 'Soledad', d: 'Curandera', q: ['anciana', 'hechicera', '#a06c4c', '#4a2c18', 'p_trenza', ['#5b5e66', '#b8bac2', '#f0f2f4'], { edad: .85, afilada: .1 }, { marca: '', labiosF: .2, sombraF: 0, cejas: 'normales', aros: 'oro' }] },
       aldara:  { n: 'Aldara', d: 'Anciana sabia', q: ['anciana', 'dama', '#dcae94', '#6f93a8', 'p_mono', ['#8d8f96', '#e4e6ea', '#ffffff'], { edad: .95, mejillas: -.2, ojo_grande: 0 }, { cejas: 'finas', labiosF: .15 }] }
     };
     function ponerPersonaje(o) {
@@ -37646,7 +37844,7 @@
     // Con guantelete, la mano de dentro lleva guante de cuero
     function vestirManos() {
       if (!EXTREMOS.datos || !mannequinRoot) return; ['L', 'R'].forEach(l => {
-        const m = mannequinRoot.getObjectByName('PielMano_' + l); if (!m) return; let cubre = false, negro = false, oscuro = false, pardo = false; m.parent.traverse(o => { if (/^(Gauntlet_|GauntletFingerLame|Guantelete)/.test(o.name)) cubre = true; if (/_(Asesino|Dragon)(?!Lobo|Dunas|Ceniza|Dinastia)/.test(o.name)) negro = true; if (/_Arquero/.test(o.name)) oscuro = true; if (/_Halcon|_(Asesino|Dragon)(Lobo|Dunas|Ceniza)/.test(o.name)) pardo = true; });
+        const m = mannequinRoot.getObjectByName('PielMano_' + l); if (!m) return; let cubre = false, negro = false, oscuro = false, pardo = false; m.parent.traverse(o => { if (/^(Gauntlet_|GauntletFingerLame|Guantelete)/.test(o.name)) cubre = true; if (/_(Asesino|Dragon)(?!Lobo|Dunas|Ceniza|Dinastia|Corsario|Vibora|Jabali|Aguila|Fenix)/.test(o.name)) negro = true; if (/_Arquero/.test(o.name)) oscuro = true; if (/_Halcon|_(Asesino|Dragon)(Lobo|Dunas|Ceniza|Corsario|Vibora|Jabali|Aguila|Fenix)/.test(o.name)) pardo = true; });
         if (cubre && pardo) m.material = EXTREMOS.guantePardo || (EXTREMOS.guantePardo = new THREE.MeshStandardMaterial({ name: 'Guante_Pardo', color: '#1f100a', roughness: .58, metalness: 0, normalMap: EXTREMOS.datos.rel, normalScale: new THREE.Vector2(.8, -.8), envMapIntensity: .55 }));
         else if (cubre && oscuro) m.material = EXTREMOS.guanteOscuro || (EXTREMOS.guanteOscuro = new THREE.MeshStandardMaterial({ name: 'Guante_Oscuro', color: '#0a0b13', roughness: .62, metalness: 0, normalMap: EXTREMOS.datos.rel, normalScale: new THREE.Vector2(.8, -.8), envMapIntensity: .5 }));
         else if (cubre && negro) m.material = EXTREMOS.guanteNegro || (EXTREMOS.guanteNegro = new THREE.MeshStandardMaterial({ name: 'Guante_Negro', color: '#0b0a0d', roughness: .62, metalness: 0, normalMap: EXTREMOS.datos.rel, normalScale: new THREE.Vector2(.8, -.8), envMapIntensity: .5 }));
@@ -37946,7 +38144,7 @@
     const llevaCapucha = () => petoCorona() && (slotArmorMeshes.helmet || []).some(o => /^Capucha/.test(o.name));
     function peloEnCapucha(o) {          // se quitan los mechones que asomarían por fuera de la tela
       const g = o.geometry, H = findBoneFlexible(['Head']); if (!g.userData.indice) g.userData.indice = g.index.array;
-      if ((slotArmorMeshes.helmet || []).some(q => /^Capucha_(AsesinoDunas|DragonCeniza)/.test(q.name))) { g.setIndex(new THREE.BufferAttribute(new g.userData.indice.constructor(3), 1)); return; }      // turbante y almófar: todo el pelo va dentro
+      if ((slotArmorMeshes.helmet || []).some(q => /^Capucha_(AsesinoDunas|Dragon(Ceniza|Jabali|Aguila|Samurai|Fenix))/.test(q.name))) { g.setIndex(new THREE.BufferAttribute(new g.userData.indice.constructor(3), 1)); return; }      // turbante y almófar: todo el pelo va dentro
       o.updateWorldMatrix(true, false); H.updateWorldMatrix(true, false); const M = new THREE.Matrix4().copy(H.matrixWorld).invert().multiply(o.matrixWorld), P = g.attributes.position, v = new THREE.Vector3(), fuera = new Uint8Array(P.count);
       for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(M); const x = v.x * .9, y = v.y * .9 + 1.786, z = v.z * .9 + .023; if (y < 1.86 || (x / .114) ** 2 + (Math.max(0, y - 1.895) / .133) ** 2 + (Math.max(0, .058 - z) / .135) ** 2 > 1) fuera[i] = 1; }
       const I = g.userData.indice, J = new I.constructor(I.length); let m = 0; for (let t = 0; t < I.length; t += 3) if (!fuera[I[t]] && !fuera[I[t + 1]] && !fuera[I[t + 2]]) { J[m++] = I[t]; J[m++] = I[t + 1]; J[m++] = I[t + 2]; }
@@ -39496,7 +39694,7 @@
         const f = document.createElement('div'); f.className = 'flex flex-wrap gap-1'; const pinta = () => [...f.children].forEach(b => { const si = b.dataset.v === filtroG[cual]; b.style.cssText = `border-color:${si ? 'rgba(255,255,255,.75)' : 'rgba(255,255,255,.14)'};background:${si ? 'rgba(99,102,241,.42)' : 'transparent'};color:${COLOR_GRADO[b.dataset.v] || (CLASES[b.dataset.v] || [])[1] || '#e2e8f0'}`; b.setAttribute('aria-pressed', si); });
         ops.forEach(([v, t]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; b.textContent = t; b.className = 'px-2.5 py-1 rounded-lg border text-[11px] font-bold'; b.addEventListener('click', () => { filtroG[cual] = v; pinta(); filtrarG(); }); f.appendChild(b); }); pinta(); barraG.appendChild(f);
       });
-      const claseN = Object.keys(CLASES), puestoG = cp => cp.grado ? GRADOS.indexOf(cp.grado) * 10 + claseN.indexOf(cp.clase) : 99; let gradoVisto = null;
+      const claseN = Object.keys(CLASES), puestoG = cp => cp.grado ? GRADOS.indexOf(cp.grado) * 10 + claseN.indexOf(cp.clase) + (cp.serie ? 5 : 0) : 99; let gradoVisto = null;
       CHARACTER_PRESETS.map((cp, i) => [cp, i]).sort((a, b) => puestoG(a[0]) - puestoG(b[0]) || a[1] - b[1]).forEach(([cp]) => {
         const g = cp.grado || '';
         if (g !== gradoVisto) { gradoVisto = g; const t = document.createElement('div'); t.className = 'flex items-center gap-2 pt-2 text-[11px] font-black tracking-wider'; t.style.color = COLOR_GRADO[g] || '#94a3b8'; t.textContent = g ? 'GRADO ' + g : 'OTROS CONJUNTOS'; const l = document.createElement('span'); l.style.cssText = 'flex:1;height:1px;background:currentColor;opacity:.35'; t.appendChild(l); pc.appendChild(t); titulosG.push([t, g]); }

@@ -98,9 +98,16 @@ def espada():
 TODAS = {**B.TODAS, 'peto': peto, 'gola': gola, 'hombrera': hombrera, 'falda': falda, 'corona': corona, 'espada': espada}; TODAS.pop('escudo')
 
 
-def tentaculo(T, nombre, P, a, R, Rv=None, grupo=''):
+def rizo(p, dirs, largo, s=1, giro=1, onda=.05, n=16, y=.05):
+    """Brazo que sale de p hacia el ángulo `dirs` (en el plano de la espalda), ondea y acaba en espiral."""
+    g = np.radians(dirs); d, l = np.array([s * np.cos(g), 0, np.sin(g)]), np.array([-s * np.sin(g), 0, np.cos(g)]) * giro; t = np.linspace(0, 1, n); P = [np.asarray(p, float) + d * largo * q + l * onda * np.sin(q * 5.6) * q**.6 + (0, y * np.sin(np.pi * min(q * 1.1, 1)) + .05 * q, 0) for q in t]
+    e = P[-1] - P[-2]; e = e / np.linalg.norm(e); m = np.cross([0, 1., 0], e); m = m / np.linalg.norm(m) * (1 if m @ l > 0 else -1); r0 = largo * .17; c = P[-1] + m * r0
+    return P + [c + (-m * np.cos(a) + e * np.sin(a)) * r0 * (1 - a / 9.5) + (0, -.010 * a / 6, 0) for a in np.linspace(.35, 7.6, 20)]
+
+
+def tentaculo(T, nombre, P, a, R, Rv=None, grupo='', anillos=30):
     """Brazo de pulpo con sus ventosas de luz."""
-    Q = vo.curva3(P, 40); u = np.linspace(0, 1, 30); vo._anade(T, nombre, vo.cordon(vo.curva3(P), a * np.maximum(1 - u, 0)**.75 + .0012), (22, 9), (121, 41), R, grupo)
+    Q = vo.curva3(P, 40); u = np.linspace(0, 1, 70); vo._anade(T, nombre, vo.cordon(vo.curva3(P, 70), a * np.maximum(1 - u, 0)**.85 + .0014), (anillos, 9), (161, 41), R, grupo)
     if Rv: [formas.esfera(T, f'{nombre}v{i}', Q[i] + np.array([0, 0, -1.]) * a * (1 - i / 40)**.75 * .85, (r := a * .34 * (1 - i / 40)**.7 + .0008, r, r * .7), Rv, grupo, (5, 7)) for i in range(3, 34, 4)]
 
 
@@ -127,7 +134,7 @@ def rampas(T):
         if cual == 'peto':                         # tentáculos que salen de la espalda
             TE, LU = vo.zonas(T, 'peto', 2); vo.pinta(T, TE, 'laca', MAR * 1.5); vo.pinta(T, LU, 'brillo', LUZ)
             for s in (1, -1):
-                for i, (a, b, c) in enumerate(((.30, 1.86, 0), (.44, 1.62, 1), (.40, 1.34, 2), (.24, 1.10, 3))): e = .055 * (1 if i < 2 else -1); tentaculo(T, f'brazo{s}{i}', [(s * .040, .135, 1.52 - .06 * i), (s * a * .45, .235, (1.50 - .06 * i) * .55 + b * .45), (s * a, .240, b), (s * (a + .055), .215, b + e), (s * (a + .020), .195, b + e * 2.0), (s * (a - .030), .195, b + e * 1.4), (s * (a - .010), .200, b + e * .9)], .0265 - .002 * i, TE, LU)
+                for i, (g, l, w, v, z) in enumerate(((66, .46, .034, -1, 1.545), (34, .47, .036, 1, 1.505), (2, .44, .034, -1, 1.455), (-34, .40, .030, 1, 1.405))): tentaculo(T, f'brazo{s}{i}', rizo((s * .035, .130, z), g, l, s, v * 1, .050), w, TE, LU, '', 44)
         if cual == 'brazal':
             CO, = vo.zonas(T, 'brazal_dragon', 1); vo.pinta(T, CO, 'laca', CORAL * 1.3); [coral(T, f'coral{i}', (.070, y, -.010), (.70, y * 14, .72), .046, .0062, CO, nivel=1, semilla=3 + i) for i, y in enumerate((-.022, .022))]
     T.antes = antes

@@ -42,6 +42,8 @@ def pinta(T, R, tipo, col=(.6, .6, .6), alto=1.0):
     if tipo == 'cuerno': k = (u**.8 * 16) % 1; q = np.interp(u, [0, .4, 1], [.30, .62, 1.15]) * (1 - .40 * suave(.8, 1, k) * suave(.92, .7, u)); H = 6 * k**1.6 * suave(.92, .7, u); capa = 'tela'
     elif tipo == 'pluma':                          # raquis en v = .25 y .75, barbas hacia la punta
         d = np.minimum(np.abs(v - .25), np.abs(v - .75)) * 4; b = np.sin((u * 34 - d * 5) * 2 * np.pi * .8 + 1.2 * np.sin(u * 23)); q = (.80 + .16 * b) * (1 - .25 * suave(.75, 1, u)) + .45 * suave(.10, .03, d); H = 1.6 * b + 5 * suave(.12, .02, d); capa = 'tela'
+    elif tipo == 'plumon':                         # para plumas largas: barbas finas, oscura en la raíz y encendida en la punta
+        d = np.minimum(np.abs(v - .25), np.abs(v - .75)) * 4; b = np.sin((u * 84 - d * 9) * 2 * np.pi * .8 + 1.6 * np.sin(u * 31)); q = np.interp(u, [0, .35, .8, 1], [.38, .72, 1.12, 1.45]) * (1 + .09 * b) * (1 - .30 * suave(.55, 1, d)) + .55 * suave(.12, .03, d); H = 1.1 * b + 5 * suave(.14, .03, d); capa = 'tela'
     elif tipo == 'petalo': d = np.minimum(np.abs(v - .25), np.abs(v - .75)) * 4; q = np.interp(u, [0, .35, 1], [.55, .95, 1.15]) * (1 - .10 * np.abs(np.sin(d * 14))); capa = 'tela'
     elif tipo == 'llama': q = np.interp(u, [0, .25, .7, 1], [.50, .44, .32, .20]); capa = 'gema'
     elif tipo == 'brillo': q = .40 + .15 * np.abs(np.sin(v * 6 * np.pi)); capa = 'gema'

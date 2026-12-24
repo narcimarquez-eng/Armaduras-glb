@@ -58,7 +58,6 @@ def peto():
             q = d.poli(simetrica(X, [(0, a + 40), (w, a - 30 if j else a)], [(w, a - 30 if j else a), (w + 6, b - 60)], curva([(w + 6, b - 60), (w * .6, b), (0, b + 12)]))) * m; d.hierro(q, 58 + 7 * j, 13, 9, 70, 6, 20, 1.0 * (d.F > b - 80)); d.arista(X, 8, 100, q) if not v else None
         for s in (1, -1): [d.laton(d.poli([(X + s * a, y), (X + s * (a + 56), y - 4), (X + s * (a + 56), y + 74), (X + s * a, y + 78)]) * m, 86, 7, 6, .8) for a, y in ((250, 150), (268, 280))]
         if v: c = pt.disco(d, X, 250, 116); d.laton(c, 84, 16, 11, .75); d.pano(pt.disco(d, X, 250, 92), VINO, 86, 6, 5); d.torre(X, 252, .84, pt.disco(d, X, 250, 98))
-        else: d.torre(X, 250, 1.25, m)
     return pt.peto(Dragon, lambda d, m, X: base(d, m, X, 1), lambda d, m, X: base(d, m, X, 0))
 
 
@@ -120,7 +119,7 @@ def rampas(T):
     def antes():
         if cual == 'peto':                         # capa roja de oficial, recogida en los hombros
             CA, = vo.zonas(T, 'peto', 1); vo.pinta(T, CA, 'laca', ROJO * 1.05)
-            def capa(U, V): t = V; x = (U - .5) * 2; an = .150 + .16 * t; o = np.cos(x * 15 + .8 * np.sin(3 * t)) * (.006 + .016 * t); z = 1.640 - .94 * t - .03 * np.abs(x)**2 * (1 - t); y = .150 + .065 * np.sin(np.pi * np.clip(t * .9, 0, 1)) + .075 * t - .060 * np.abs(x)**2.2 * (1 - .35 * t) + o; return np.stack([x * an, y, z], -1)
+            def capa(U, V): t = V; x = (U - .5) * 2; an = .150 + .16 * t; o = np.cos(x * 15 + .8 * np.sin(3 * t)) * (.006 + .016 * t); z = 1.668 - .80 * t - .03 * np.abs(x)**2 * (1 - t); y = .150 + .062 * np.clip(t * 11, 0, 1) - .028 * np.clip(t * 2, 0, 1) + .065 * np.sin(np.pi * np.clip(t * .9, 0, 1)) + .075 * t - .060 * np.abs(x)**2.2 * (1 - .35 * t) + o; return np.stack([x * an, y, z], -1)
             T.anadir_tira('capa', capa, (45, 22), (121, 61), CA); T.piezas[-1]['grupo'] = ''
     T.antes = antes
 

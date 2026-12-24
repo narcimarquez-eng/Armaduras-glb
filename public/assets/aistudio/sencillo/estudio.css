@@ -67,7 +67,7 @@ html.sencillo body > header, html.sencillo body > aside, html.sencillo body > di
 .s-tabla { display: grid; grid-template-columns: 30px repeat(3, 1fr); gap: 8px; align-items: center; }
 .s-clase { position: sticky; top: -16px; z-index: 2; margin: -4px 0; padding: 8px 0; background: var(--fondo); text-align: center; font-size: 13px; font-weight: 600; }
 .s-esq { position: sticky; top: -16px; z-index: 2; align-self: stretch; margin: -4px 0; background: var(--fondo); }
-.s-grado { font: 23px/1 Marcellus, Georgia, serif; text-align: center; }
+.s-grado { grid-row: span 2; font: 23px/1 Marcellus, Georgia, serif; text-align: center; }
 .s-g-D { color: #aab5c4; } .s-g-C { color: #5fc6d8; } .s-g-B { color: #7ea6ff; } .s-g-A { color: #e77fd7; } .s-g-SR { color: #ffc24a; font-size: 20px; }
 
 /* Mezcla */

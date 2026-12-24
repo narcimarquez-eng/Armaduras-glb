@@ -32,7 +32,7 @@
     const app = $('s-app'), S = M.STATE; if (!app) return;
     const E = { pestana: 'personaje', persona: null, conjunto: null, azar: { quien: '', clase: '', grado: '', piezas: '', color: '', fijo: {} }, plegado: false };
     const nombreConjunto = (cp) => cp.name.replace(/^★\s*|^\d+\.\s*|\s*\((Blender|Lineage II)\)\s*/g, '').trim();
-    const CONJUNTOS = M.CHARACTER_PRESETS.filter(cp => cp.grado).map(cp => ({ cp, id: `${cp.grado}_${cp.clase}`, nombre: nombreConjunto(cp), grado: cp.grado, clase: cp.clase }));
+    const CONJUNTOS = M.CHARACTER_PRESETS.filter(cp => cp.grado).map(cp => ({ cp, id: `${cp.grado}_${cp.clase}${cp.serie ? '_' + cp.serie : ''}`, serie: cp.serie || 1, nombre: nombreConjunto(cp), grado: cp.grado, clase: cp.clase }));
     const aldeanos = () => S.fit.villagerOutfit;
 
     /* ---------------- Acciones ---------------- */
@@ -61,13 +61,13 @@
     // De qué conjunto viene cada parte puesta
     const origen = () => { const o = {}; if (aldeanos() || !S.fit.paintedLook) return o; PARTES.forEach(([p, , aj]) => { const v = aj.filter(k => /^blender/.test(k)), puesto = v.some(k => S.fit[k]); const c = puesto && MEZCLABLES.find(q => v.every(k => ((q.cp.fit[k] || {}).idx) === ((S.fit[k] || {}).idx))); o[p] = c ? c.id : null; }); return o; };
     // Parejas de conjuntos cuyos colores casan solos; las demás se unifican con un tinte
-    const CASAN = { pesada: ['D_C', 'C_B', 'B_SR', 'D_SR', 'C_A'], ligera: ['D_C', 'B_A', 'A_SR'], mago: ['B_A', 'A_SR', 'B_SR'] };
+    const CASAN = { pesada: ['D_C', 'C_B', 'B_SR', 'D_SR', 'C_A', 'C2_B2', 'C2_A2', 'B2_A2', 'D_D2', 'A2_SR'], ligera: ['D_C', 'B_A', 'A_SR', 'D_D2', 'C2_A2', 'B2_SR'], mago: ['B_A', 'A_SR', 'B_SR', 'C2_A2', 'A_A2', 'B_A2'] };
     function vestirMezcla(base, color) {
       const g = (c) => GRADOS.indexOf(c.grado), otros = MEZCLABLES.filter(c => c.clase === base.clase && c !== base && Math.abs(g(c) - g(base)) <= (base.clase === 'pesada' ? 2 : 1)), otro = el1(otros);
       vestirConjunto(base, true); if (!otro) return;
       const tiene = (p) => PARTES.find(q => q[0] === p)[2].some(k => /^blender/.test(k) && otro.cp.fit[k]), partes = PARTES.map(p => p[0]).filter(tiene).sort(() => Math.random() - .5), n = 2 + Math.floor(Math.random() * 2);
       partes.slice(0, n).forEach(p => ponerParte(p, otro));
-      const casan = CASAN[base.clase].some(p => p === `${base.grado}_${otro.grado}` || p === `${otro.grado}_${base.grado}`); if (!casan && !color) color = el1(Object.keys(M.TINTES)); if (color) ponerTinte(color);
+      const n1 = base.grado + (base.serie > 1 ? base.serie : ''), n2 = otro.grado + (otro.serie > 1 ? otro.serie : ''), casan = CASAN[base.clase].some(p => p === `${n1}_${n2}` || p === `${n2}_${n1}`); if (!casan && !color) color = el1(Object.keys(M.TINTES)); if (color) ponerTinte(color);
       M.updateWardrobePieces(); armaNueva();
     }
     function limpiarRopa() { const v = JSON.parse(JSON.stringify(M.FIT_DEFAULTS)); Object.keys(S.fit).forEach(k => { if (!(k in v)) delete S.fit[k]; }); Object.assign(S.fit, v); S.fit.paintedLook = false; S.fit.villagerOutfit = null; Object.keys(S.equipment).forEach(k => { S.equipment[k] = 0; }); E.conjunto = null; }
@@ -141,7 +141,7 @@
     }
 
     /* ---------------- Piezas de la pantalla ---------------- */
-    const foto = (archivo, nombre, datos, alPulsar, extra) => el('button', { type: 'button', clase: 's-foto', ...datos, alPulsar }, el('img', { src: FOTOS + archivo + '.webp?v=4', alt: '', loading: 'lazy', width: 180, height: 224 }), el('span', { clase: 's-pie' }, nombre), extra);
+    const foto = (archivo, nombre, datos, alPulsar, extra) => el('button', { type: 'button', clase: 's-foto', ...datos, alPulsar }, el('img', { src: FOTOS + archivo + '.webp?v=5', alt: '', loading: 'lazy', width: 180, height: 224 }), el('span', { clase: 's-pie' }, nombre), extra);
     const seccion = (titulo, ...hijos) => el('section', { clase: 's-sec' }, titulo ? el('h2', {}, titulo) : null, ...hijos);
     const plegable = (titulo, ...hijos) => el('details', { clase: 's-pleg' }, el('summary', {}, titulo), el('div', { clase: 's-prest' }, ...hijos));
     const muestras = (lista, dato, alPulsar, libre) => el('div', { clase: 's-muestras' }, lista.map(([c, n, fondo]) => el('button', { type: 'button', clase: 's-muestra', [dato]: c, title: n, 'aria-label': n, style: `background:${fondo || c}`, alPulsar: () => alPulsar(c) })), libre || null);
@@ -167,7 +167,7 @@
     const mezclar = plegable('Mezclar piezas', ...filasMezcla.map(f => f[3]), el('p', { clase: 's-nota' }, 'Piezas de los conjuntos de la misma clase. Si los colores chocan, elige un color de tela y se igualan.'));
     const tArmaduras = el('div', { clase: 's-tab', id: 's-tab-armaduras' }, tintes, mezclar,
       el('div', { clase: 's-tabla' }, el('span', { clase: 's-esq' }), CLASES.map(([, n]) => el('span', { clase: 's-clase' }, n)),
-        GRADOS.flatMap(g => [el('span', { clase: 's-grado s-g-' + g, title: 'Grado ' + g }, g), ...CLASES.map(([c]) => { const q = CONJUNTOS.find(x => x.grado === g && x.clase === c); return q ? foto('c_' + q.id, q.nombre, { 'data-s-conjunto': q.id, title: q.cp.desc }, () => luego(() => vestirConjunto(q))) : el('span'); })])),
+        GRADOS.flatMap(g => [el('span', { clase: 's-grado s-g-' + g, title: 'Grado ' + g }, g), ...[1, 2].flatMap(n => CLASES.map(([c]) => [n, c])).map(([n, c]) => { const q = CONJUNTOS.find(x => x.grado === g && x.clase === c && x.serie === n); return q ? foto('c_' + q.id, q.nombre, { 'data-s-conjunto': q.id, title: q.cp.desc }, () => luego(() => vestirConjunto(q))) : el('span'); })])),
       el('button', { type: 'button', clase: 's-sec-b s-ancho', alPulsar: () => luego(desvestir) }, 'Quitar la armadura'));
 
     // --- Aldeanos
