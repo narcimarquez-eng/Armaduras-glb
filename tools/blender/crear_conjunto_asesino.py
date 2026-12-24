@@ -109,7 +109,7 @@ elif CUAL == 'hombrera':                           # ---------------------------
         T.colocar(v, 8, y, 1.06, (24, 0, 936, {'a': 332, 'q': 472, 'c': 612}[v])); T.mapas[v] = solapa(s0); cara(v, v, M[v], t, canto=9)
         w = v + '2'; T.colocar(w, 1030, y, 1.06, (24, 0, 936, {'a': 332, 'q': 472, 'c': 612}[v])); T.mapas[w] = solapa(s0 * .7 - .006, 1.0, .86); cara(w, w, M[w], int(t * .7), canto=7, grupo='_d')
     T.colocar('k', 8, 1536, .86, (36, 0, 600, 580)); k3, k2, k1 = trozos(M['k'], 3)
-    for i, (m, s, d, inc) in enumerate(((k1, .180, -.004, 4), (k2, .118, .006, 20), (k3, .070, .014, 38))):      # una cuchilla en el lomo de cada lámina, cada vez más de pie
+    for i, (m, s, d, inc) in enumerate(((k1, .180, -.004, 4), (k2, .118, .006, 20), (k3, .070, .014, 38)) if not getattr(L, 'SIN_CUCHILLAS', False) else ()):      # una cuchilla en el lomo de cada lámina, cada vez más de pie
         a, y = perf(d, s, 0.0); f0 = np.nonzero(m[:, 60:90].any(1))[0].mean(); i_ = rad(inc); aleta(f'k{i}', 'k', m, 62, f0, (a + .006, 0, y), (np.cos(i_), .16, np.sin(i_)), (-np.sin(i_), 0, np.cos(i_)), .00036, 620)
     TEL = r4(1030, 1536, 980, 480); acolchado(TEL, 8, 6)
     def manga(U, V): th, y = 360 * U, .040 - .330 * V; k = suave(-.030, -.105, y); base = np.maximum(br(th, y), .040) * k + (np.sqrt(np.clip(.050**2 - np.maximum(y, 0)**2, 1e-6, 1)) - .011) * (1 - k); return polar(th, base + .009 + .0016 * np.sin(V * 46 + 2.4 * np.sin(rad(th))) * np.sin(np.pi * np.clip(V * 1.1, 0, 1)) - .010 * suave(.95, 1, V), y)

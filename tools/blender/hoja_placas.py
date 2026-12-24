@@ -269,9 +269,26 @@ class Taller:
         s.piezas.append(dict(nombre=nombre, lo=lo, hi=hacer(s.PASO_HI), tris=tris))
 
     def anadir_tira(s, nombre, f, lo, hi, R):
-        s.anadir(nombre, lambda p: s.tira(f, *(lo if p == s.PASO_LO else hi), R), 0)
+        s.anadir(nombre, lambda p: s.tira(f, *(lo if p == s.PASO_LO else hi), R), 0); s.piezas[-1]['R'] = tuple(R)
 
     # ------------------------------------------------------------------ Blender: mallas y horneado
+    FUNDIR = False                                 # True: las tiras que comparten material se hornean juntas (docenas de velas, plumas o flores)
+
+    def _fundir(s):
+        juntas, fuera = {}, []; s.comunes = []
+        for p in s.piezas:
+            k = (p.get('grupo', ''), p['R']) if 'R' in p and not p['tris'] and 'doble' not in p else None
+            if k is None or k not in juntas: fuera.append(p); juntas[k] = p; p['_l'] = [p]
+            else: juntas[k]['_l'].append(p)
+        for p in fuera:
+            l = p.pop('_l')
+            if len(l) > 1:                         # comparten dibujo: hornearlas las pisaría unas a otras; su relieve sale de la altura (metros por texel en cada sentido)
+                e = []
+                for q in l: (P, Q, U) = q['lo']; d = [np.linalg.norm(P[Q[:, a]] - P[Q[:, b]], axis=1).mean() / max(np.abs(U[Q[:, a]] - U[Q[:, b]]).max(1).mean() * s.TAM, 1e-6) for a, b in ((0, 1), (1, 2))]; e.append(d if np.ptp(U[Q[0, [0, 1]], 0]) > np.ptp(U[Q[0, [1, 2]], 0]) else d[::-1])
+                p['comun'] = True; s.comunes.append((p['R'], *np.median(e, 0)))
+                for c in ('lo', 'hi'): b = np.cumsum([0] + [len(q[c][0]) for q in l]); p[c] = (np.concatenate([q[c][0] for q in l]), np.concatenate([q[c][1] + n for q, n in zip(l, b)]), np.concatenate([q[c][2] for q in l]))
+        s.piezas = fuera
+
     antes = staticmethod(lambda: None)             # lo último que se añade antes de montar (cristales, plumas... de cada tema)
 
     def montar(s, nombre, deformar, muestras=(16, 40), distancia_ao=0.07, cuerpo=None, px=0.00055, espejo=False):
@@ -280,38 +297,43 @@ class Taller:
             for p in s.piezas:
                 for k in ('lo', 'hi'): p[k] = (p[k][0], p[k][1][:, ::-1], p[k][2])
         s.deformar = deformar; s.nombre = nombre; s.antes()
+        if s.FUNDIR: s._fundir()
         bpy.ops.wm.read_factory_settings(use_empty=True); esc = bpy.context.scene; esc.render.engine = 'CYCLES'; esc.cycles.device = 'CPU'
         s.mat = bpy.data.materials.new(nombre); s.mat.use_nodes = True; nt = s.mat.node_tree; nodo = nt.nodes.new('ShaderNodeTexImage'); otro = bpy.data.materials.new('detalle')
         gordas = [p for p in s.piezas if p['tris'] and len(p['lo'][1]) * 2 > p['tris']]; ligeras = dict(zip(map(id, gordas), reducir([(deformar(p['lo'][0]), *p['lo'][1:], p['tris']) for p in gordas]))) if gordas else {}
         for p in s.piezas:
-            P, Q, U = p['hi']; a = ndi.map_coordinates(s.ALTURA, [(1 - U[:, 1]) * s.TAM, U[:, 0] * s.TAM], order=1)
-            if a.any(): P = P + s._normales(P, Q) * a[:, None] * s.unidad
-            p['ohi'] = s.crear(p['nombre'] + '_hi', deformar(P), Q, U, otro); P, Q, U = p['lo']
+            if 'comun' not in p:
+                P, Q, U = p['hi']; a = ndi.map_coordinates(s.ALTURA, [(1 - U[:, 1]) * s.TAM, U[:, 0] * s.TAM], order=1)
+                if a.any(): P = P + s._normales(P, Q) * a[:, None] * s.unidad
+                p['ohi'] = s.crear(p['nombre'] + '_hi', deformar(P), Q, U, otro)
+            P, Q, U = p['lo']
             if id(p) in ligeras: p['olo'] = s.crear(p['nombre'], *ligeras[id(p)], s.mat); continue
             o = p['olo'] = s.crear(p['nombre'], deformar(P), Q, U, s.mat)
             s._solo(o); m = o.modifiers.new('d', 'DECIMATE' if p['tris'] else 'TRIANGULATE')
             if p['tris']: m.ratio = min(1, p['tris'] / (2 * len(Q))); m.use_collapse_triangulate = True
             bpy.ops.object.modifier_apply(modifier='d')
         s.bajas = [p['olo'] for p in s.piezas]
-        s.aviso(f"{len(s.piezas)} placas; malla ligera {sum(len(o.data.polygons) for o in s.bajas)} triángulos, detallada {sum(len(p['ohi'].data.polygons) for p in s.piezas)} caras")
+        s.aviso(f"{len(s.piezas)} placas; malla ligera {sum(len(o.data.polygons) for o in s.bajas)} triángulos, detallada {sum(len(p['ohi'].data.polygons) for p in s.piezas if 'ohi' in p)} caras"); propias = [p for p in s.piezas if 'ohi' in p]
         IM = {}
         for n, c in (('tan', (.5, .5, 1, 1)), ('ao', (1, 1, 1, 1)), ('obj', (0, 0, 0, 1))):
-            IM[n] = bpy.data.images.new(n, s.TAM, s.TAM, float_buffer=True, is_data=True); IM[n].generated_color = c
+            t_ = s.TAM // 2 if n == 'ao' else s.TAM; IM[n] = bpy.data.images.new(n, t_, t_, float_buffer=True, is_data=True); IM[n].generated_color = c      # la oclusión es suave: a media resolución
 
         def hornear(clave, tipo, **k):
             nodo.image = IM[clave]; nt.nodes.active = nodo; bpy.ops.object.bake(type=tipo, use_clear=False, margin=6, **k)
-        for p in s.piezas: p['olo'].hide_render = p['ohi'].hide_render = True
+        for p in s.piezas: p['olo'].hide_render = True
+        for p in propias: p['ohi'].hide_render = True
         esc.cycles.samples = 1 if s.rapido else 4
-        for p in s.piezas:
+        for p in propias:
             lo, hi = p['olo'], p['ohi']; lo.hide_render = hi.hide_render = False; s._solo(lo); hi.select_set(True)
             k = dict(use_selected_to_active=True, cage_extrusion=8 * px, max_ray_distance=18 * px)
             hornear('tan', 'NORMAL', normal_space='TANGENT', **k); hornear('obj', 'NORMAL', normal_space='OBJECT', **k)
             lo.hide_render = hi.hide_render = True
         s.aviso('normales horneadas')
-        for p in s.piezas: bpy.data.objects.remove(p['ohi']); p['olo'].hide_render = False
+        for p in propias: bpy.data.objects.remove(p['ohi'])
+        for p in s.piezas: p['olo'].hide_render = False
         if cuerpo is not None: oc = s.crear('cuerpo', *cuerpo, np.zeros((len(cuerpo[0]), 2)), otro)
         mundo = bpy.data.worlds.new('m'); esc.world = mundo; mundo.light_settings.distance = distancia_ao; esc.cycles.samples = muestras[0 if s.rapido else 1]
-        s._solo(*s.bajas); hornear('ao', 'AO')
+        if propias: s._solo(*[p['olo'] for p in propias]); hornear('ao', 'AO')
         if cuerpo is not None: bpy.data.objects.remove(oc)
         s.IM = IM; s.aviso('oclusión horneada')
 
@@ -336,8 +358,17 @@ class Taller:
         for o in os_: o.select_set(True)
         bpy.context.view_layer.objects.active = os_[0]
 
+    comunes = ()
+
     def _leer(s, k):
-        a = np.empty(s.TAM * s.TAM * 4, np.float32); s.IM[k].pixels.foreach_get(a); return a.reshape(s.TAM, s.TAM, 4)[::-1, :, :3].astype(float)
+        t = s.IM[k].size[0]; a = np.empty(t * t * 4, np.float32); s.IM[k].pixels.foreach_get(a); a = a.reshape(t, t, 4)[::-1, :, :3].astype(float)
+        if t < s.TAM: a = np.repeat(escalar(a[..., 0], s.TAM, s.TAM)[..., None], 3, 2)
+        for (x, y, w, h), eu, ev in s.comunes:
+            q = (slice(y, y + h), slice(x, x + w)); H = ndi.gaussian_filter(s.ALTURA[q], .7) * s.unidad; n = np.stack([-np.gradient(H, axis=1) / max(eu, 1e-7), np.gradient(H, axis=0) / max(ev, 1e-7), np.ones(H.shape)], -1); n[..., :2] = np.clip(n[..., :2], -1.6, 1.6); n /= np.linalg.norm(n, axis=-1, keepdims=True)
+            if k == 'tan': a[q] = n * .5 + .5
+            elif k == 'ao': a[q] = np.clip(.80 + .35 * (H - ndi.gaussian_filter(H, 9 * s.ESC)) / max(H.max(), 1e-7), .4, 1)[..., None]
+            else: a[q] = np.stack([np.zeros(H.shape), -np.clip(.80 + .5 * n[..., 1], .2, 1), .35 + .5 * n[..., 0]], -1) * .5 + .5
+        return a
 
     # ------------------------------------------------------------------ pintura: el dibujo con luz, sombra y brillo de metal
     METAL = 0.55                                   # cuánto de metal tiene la chapa que no es oro (el esmalte, casi nada)
