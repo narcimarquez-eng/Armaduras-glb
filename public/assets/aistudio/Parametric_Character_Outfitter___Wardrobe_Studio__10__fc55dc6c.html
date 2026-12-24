@@ -46793,13 +46793,12 @@ const _T = {
   tajo: v => [['tajoA', v, { da: [.17, .33] }], ['tajoA_fin', v * 1.15, { x: 0 }]],
   tres: v => [['tajoA', v, { da: [.17, .33] }], ['tajoB', v, { x: .04, da: [.17, .36] }], ['tajoC', v, { x: .04, da: [.55, .76], fuerte: true }]],
   mazazo: v => [['mazazo', v, { a: 1.3, da: [.33, .47], fuerte: true }]],
-  tala: v => [['tala', v, { a: .8, da: [.06, .18] }]],
 };
 const _PUNOS = { normal_slash: [['directo', 1.1, { a: .8, da: [.14, .24] }]], normal_combo: [['jab', 1.1, { a: .5, da: [.11, .2], mano: 'L' }], ['directo', 1.1, { a: .5, da: [.14, .24] }], ['gancho', 1, { da: [.17, .28], fuerte: true }], ['gancho_fin', 1, { x: 0 }]], normal_heavy: [['gancho', .95, { da: [.17, .28], fuerte: true }], ['gancho_fin', 1, { x: 0 }]] };
 const GOLPES = {
   sword_1h: { normal_slash: _T.tajo(1.1), normal_combo: _T.tres(1.1), normal_heavy: _T.mazazo(1.1) },
   greatsword_2h: { normal_slash: _T.tajo(.95), normal_combo: _T.tres(.98), normal_heavy: _T.mazazo(.95) },
-  hacha_2m: { normal_slash: _T.tala(.9), normal_combo: [['tala', 1, { a: .5, da: [.06, .18] }], ['tajoB', .95, { x: .16, da: [.17, .36] }], ['tajoC', .95, { x: .04, da: [.55, .76], fuerte: true }]], normal_heavy: _T.mazazo(.9) },
+  hacha_2m: { normal_slash: _T.tajo(.88), normal_combo: _T.tres(.92), normal_heavy: _T.mazazo(.88) },
   dagger: { normal_slash: _T.tajo(1.35), normal_combo: [['jab', 1.3, { a: .42, da: [.11, .2], mano: 'L', punta: 1 }], ['directo', 1.3, { a: .42, da: [.14, .24], punta: 1 }], ['tajoB', 1.15, { x: .12, da: [.17, .36], gira: 1 }], ['tajoB_fin', 1.35, { x: 0 }]], normal_heavy: [['gancho', 1.05, { da: [.17, .28], fuerte: true }], ['gancho_fin', 1.1, { x: 0 }]] },
   lance: { normal_slash: [['directo', 1, { a: .85, da: [.14, .24], punta: 1 }]], normal_combo: [['directo', 1.1, { a: .5, da: [.14, .24], punta: 1 }], ['tajoA', 1, { x: .14, da: [.17, .33] }], ['tajoB', 1, { x: .04, da: [.17, .36], fuerte: true }], ['tajoB_fin', 1.1, { x: 0 }]], normal_heavy: [['lanzada', 1.05, { da: [.33, .44], fuerte: true }]] },
   staff: { normal_slash: [['conjuro_ini', 1.3, { da: [.3, .5], mano: 'L', magia: true }], ['conjuro', 1.2, { x: .04, magia: true }], ['conjuro_fin', 1, { x: .04, magia: true }]], normal_combo: [..._T.tajo(1.1).slice(0, 1), ['tajoA_fin', 1.3, { x: 0, a: .55 }], ['conjuro_ini', 1.4, { x: .14, da: [.3, .5], mano: 'L', magia: true }], ['conjuro', 1, { x: .04, magia: true }], ['conjuro_fin', 1, { x: .04, magia: true }]], normal_heavy: _T.mazazo(1) },
