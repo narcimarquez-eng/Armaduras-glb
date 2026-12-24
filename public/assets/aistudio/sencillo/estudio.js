@@ -181,12 +181,14 @@
     const limpia = (t) => t.replace(/^[★✦]\s*/, '').replace(/\s*\(.*\)\s*$/, ''), PROPIO = { idle: 'En guardia', none: 'Quieto', walk: 'Andar', run: 'Correr', jump: 'Saltar', crouch: 'Agacharse', swim: 'Nadar', victory: 'Victoria', death: 'Morir', dodge: 'Esquivar', hit: 'Recibir golpe', normal_slash: 'Golpe', normal_combo: 'Tres golpes', normal_heavy: 'Golpe pesado', attack: 'Combo del arma' };
     const anims = [...$('anim-select').querySelectorAll('optgroup')].map(g => [...g.children].map(o => ({ v: o.value, t: PROPIO[o.value] || limpia(o.textContent) })));
     const botonAnim = (a) => el('button', { type: 'button', clase: 's-chip', 'data-s-anim': a.v, alPulsar: () => { animar(a.v); pintar(); } }, a.t.replace(/^[^:]*:\s*/, ''));
-    const grupoAnim = (l) => el('div', { clase: 's-chips' }, l.map(botonAnim)), deArma = (a) => /^[^:]+:/.test(a.t), comun = (a) => a.v === 'dodge' || a.v === 'hit', suyas = el('div', { clase: 's-chips' }), secSuyas = seccion('Con su arma', suyas);
+    const grupoAnim = (l) => el('div', { clase: 's-chips' }, l.map(botonAnim)), deArma = (a) => /^[^:]+:/.test(a.t), comun = (a) => a.v === 'dodge' || a.v === 'hit', suyas = el('div', { clase: 's-chips' }), secSuyas = seccion('Con su arma', suyas), secGolpes = seccion('Golpes', grupoAnim(anims[1]));
     const sonido = el('button', { type: 'button', clase: 's-sec-b', alPulsar: () => { $('btn-skill-sfx-toggle').click(); pintar(); } }, 'Sonido');
+    // Lo cotidiano: arriba si va de aldeano, abajo con las demás si lleva armadura
+    const vidaChips = grupoAnim(anims[5]), oficioChips = grupoAnim(anims[6]), botonesOficio = [...oficioChips.children], otrasChips = el('div', { clase: 's-chips' }), secVida = seccion('Vida diaria', vidaChips), secOficio = seccion('Su oficio', oficioChips), otras = el('div', { clase: 's-sub' }, el('h3', {}, 'Vida diaria y oficios'), otrasChips);
     const tAnimacion = el('div', { clase: 's-tab', id: 's-tab-animacion' },
       el('div', { clase: 's-fila' }, el('button', { type: 'button', clase: 's-sec-b', alPulsar: () => $('btn-restart-anim').click() }, 'Repetir'), sonido),
-      seccion('Moverse', grupoAnim([...anims[0], ...anims[2].filter(comun)])), secSuyas, seccion('Golpes', grupoAnim(anims[1])),
-      plegable('Todas las demás', el('p', { clase: 's-nota' }, 'Estas no van en la descarga, salvo que lo marques en «Descargar». Las de arco cambian el arma por un arco.'), el('div', { clase: 's-sub' }, el('h3', {}, 'Combate'), grupoAnim(anims[2].filter(a => !comun(a)))), el('div', { clase: 's-sub' }, el('h3', {}, 'Especiales'), grupoAnim([...anims[3].filter(a => !deArma(a)), ...anims[4]])), ...['Espada', 'Daga', '2M', 'Arco'].map(g => el('div', { clase: 's-sub' }, el('h3', {}, { Espada: 'Espada', Daga: 'Dagas', '2M': 'Dos manos', Arco: 'Arco' }[g]), grupoAnim(anims[3].filter(a => a.t.startsWith(g)))))));
+      seccion('Moverse', grupoAnim([...anims[0], ...anims[2].filter(comun)])), secOficio, secVida, secSuyas, secGolpes,
+      plegable('Todas las demás', el('p', { clase: 's-nota' }, 'Estas no van en la descarga, salvo que lo marques en «Descargar». Las de arco cambian el arma por un arco.'), otras, el('div', { clase: 's-sub' }, el('h3', {}, 'Combate'), grupoAnim(anims[2].filter(a => !comun(a)))), el('div', { clase: 's-sub' }, el('h3', {}, 'Especiales'), grupoAnim([...anims[3].filter(a => !deArma(a)), ...anims[4]])), ...['Espada', 'Daga', '2M', 'Arco'].map(g => el('div', { clase: 's-sub' }, el('h3', {}, { Espada: 'Espada', Daga: 'Dagas', '2M': 'Dos manos', Arco: 'Arco' }[g]), grupoAnim(anims[3].filter(a => a.t.startsWith(g)))))));
 
     // --- Guardados
     const tGuardados = el('div', { clase: 's-tab', id: 's-tab-guardados' }, hueco('fichas-panel'), el('p', { clase: 's-nota' }, 'Se guardan en este navegador. Descarga una copia de vez en cuando para no perderlos.'));
@@ -249,6 +251,9 @@
       marca('data-s-color', Object.keys(PELOS).find(k => PELOS[k][1] === M.HAIR_CONFIG.colorRoot && PELOS[k][2] === M.HAIR_CONFIG.colorTip)); if (C) { marca('data-s-piel', String(C.colors.skin).toLowerCase()); marca('data-s-ojos', String(C.colors.eyes).toLowerCase()); }
       const clase = v ? 'none' : M.getWeaponClassId(S.equipment.weapon || 0), activa = S.activeWeaponSkill && S.activeWeaponSkill.id; secSuyas.hidden = clase === 'none';
       if (clase !== armaVista || suyas.dataset.activa !== String(activa)) { armaVista = clase; suyas.dataset.activa = String(activa); suyas.textContent = ''; if (clase !== 'none') document.querySelectorAll('#weapon-skills-list [data-skill-id]').forEach(b => suyas.append(el('button', { type: 'button', clase: 's-chip', 'aria-pressed': String(b.dataset.skillId === activa), alPulsar: () => { const x = document.querySelector(`#weapon-skills-list [data-skill-id="${b.dataset.skillId}"]`); if (x) x.click(); pintar(); } }, b.querySelector('.truncate').textContent.replace(/\s*\(2M\)/, '')))); }
+      // Un aldeano enseña lo cotidiano y lo de su oficio; con armadura, eso baja a «Todas las demás»
+      const tareas = v ? M.tareasDe(v) : []; secVida.hidden = secOficio.hidden = !v; secGolpes.hidden = Boolean(v);
+      if (v) secVida.append(vidaChips); else otrasChips.before(vidaChips); botonesOficio.forEach(b => (tareas.includes(b.dataset.sAnim) ? oficioChips : otrasChips).append(b));
       if (activa) app.querySelectorAll('[data-s-anim]').forEach(b => b.setAttribute('aria-pressed', 'false'));
       const mudo = $('skill-sfx-icon-on').classList.contains('hidden'); sonido.textContent = mudo ? 'Sonido: no' : 'Sonido: sí';
     }
