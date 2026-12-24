@@ -29,7 +29,7 @@
 
   <!-- Pantalla sencilla (la que se ve al abrir) -->
   <div id="s-app"></div>
-  <script src="sencillo/estudio.js?v=9"></script>
+  <script src="sencillo/estudio.js?v=10"></script>
 
   <!-- Header Superior -->
   <header class="absolute top-0 left-0 right-0 z-20 flex items-center justify-between px-3 sm:px-6 py-2.5 sm:py-3.5 pointer-events-none">
@@ -42033,8 +42033,27 @@
       });
       root.traverse(n => { if (n.isMesh) n.userData = {}; }); sal.quitados = quitados; return sal;
     }
+    // Pelo para la web: se queda con parte de los mechones y ensancha los que quedan, así cubre lo mismo con menos
+    function aclaraPelo(P, U, idx, parte = .45, ancho = 1.6) {
+      const n = P.length / 3, padre = new Int32Array(n).map((_, i) => i), raiz = i => { while (padre[i] !== i) i = padre[i] = padre[padre[i]]; return i; };
+      for (let i = 0; i < idx.length; i += 3) { const a = raiz(idx[i]); padre[raiz(idx[i + 1])] = a; padre[raiz(idx[i + 2])] = a; }
+      const mechon = new Map(); for (const i of new Set(idx)) { const q = raiz(i); if (!mechon.has(q)) mechon.set(q, []); mechon.get(q).push(i); }
+      // En una melena, los trozos cortos son trenzas: se quedan como están
+      const largo = L => { let m = 0; for (let e = 0; e < 3; e++) { let a = 1e9, z = -1e9; L.forEach(i => { const q = P[i * 3 + e]; if (q < a) a = q; if (q > z) z = q; }); m += (z - a) ** 2; } return Math.sqrt(m); };
+      const gordo = L => { const f = new Map(); let m = 0; L.forEach(i => { const v = Math.round(U[i * 2 + 1] * 512), c = (f.get(v) || 0) + 1; f.set(v, c); if (c > m) m = c; }); return m > 4; };
+      const cortos = new Set(); let nc = 0, nt = 0; mechon.forEach((L, q) => { nt += L.length; if (largo(L) < .1 || gordo(L)) { cortos.add(q); nc += L.length; } }); if (nc > nt * .45) cortos.clear();
+      const queda = new Set(); let k = 0;
+      mechon.forEach((L, q) => {
+        if (cortos.has(q)) return void queda.add(q);
+        k += parte; if (k < 1) return; k -= 1; queda.add(q);
+        const filas = new Map(); L.forEach(i => { const f = Math.round(U[i * 2 + 1] * 512); if (!filas.has(f)) filas.set(f, []); filas.get(f).push(i); });
+        filas.forEach(F => { if (F.length < 2) return; for (let e = 0; e < 3; e++) { const m = F.reduce((a, i) => a + P[i * 3 + e], 0) / F.length; F.forEach(i => { P[i * 3 + e] = m + (P[i * 3 + e] - m) * ancho; }); } });
+      });
+      const sal = []; for (let i = 0; i < idx.length; i += 3) if (queda.has(raiz(idx[i]))) sal.push(idx[i], idx[i + 1], idx[i + 2]); return sal;
+    }
+
     function buildLightweightExportScene(opts = {}) {
-      const { armorOnly = false, maxTex = 512, clips = [], simplifyRatio = 1.0, simplifyError = 0.003 } = opts;
+      const { armorOnly = false, maxTex = 512, clips = [], simplifyRatio = 1.0, simplifyError = 0.003, web = false } = opts;
       const root = mannequinRoot;
       root.updateMatrixWorld(true);
 
@@ -42074,6 +42093,7 @@
       const imgIds = new Map(); let imgCounter = 0;
       const imgId = (img) => { if (!img) return 'none'; if (!imgIds.has(img)) imgIds.set(img, ++imgCounter); return imgIds.get(img); };
       const texCache = new Map();
+      let caraWeb = false;      // en la versión web solo la cara y lo que más se mira conservan 512
       const lightTex = (tex, isColor, alfa = false) => {
         if (!tex || !tex.image) return null;
         const key = imgId(tex.image) + '|' + tex.repeat.x.toFixed(3) + '|' + tex.repeat.y.toFixed(3);
@@ -42083,7 +42103,7 @@
           const img = tex.image;
           const w = img.width, h = img.height;
           if (w && h) {
-            const s = Math.min(1, maxTex / Math.max(w, h));
+            const s = Math.min(1, (caraWeb ? 512 : maxTex) / Math.max(w, h));
             const c = document.createElement('canvas');
             c.width = Math.max(4, Math.round(w * s)); c.height = Math.max(4, Math.round(h * s));
             const ctx = c.getContext('2d');
@@ -42136,7 +42156,7 @@
         if (hairTexCache.has(key)) return hairTexCache.get(key);
         let out = null;
         try {
-          const W = m.userData.atlasFino ? 1024 : 256, H = m.userData.atlasFino ? 1024 : 512;
+          const W = m.userData.atlasFino ? (web ? 512 : 1024) : 256, H = m.userData.atlasFino ? (web ? 512 : 1024) : 512;
           const c = document.createElement('canvas'); c.width = W; c.height = H;
           const ctx = c.getContext('2d');
           ctx.drawImage(am.image, 0, 0, W, H);
@@ -42193,6 +42213,7 @@
           m.map ? imgId(m.map.image) + ':' + m.map.repeat.x.toFixed(2) : '-', m.normalMap ? imgId(m.normalMap.image) + ':' + m.normalMap.repeat.x.toFixed(2) : '-',
           m.transparent ? (m.opacity || 1).toFixed(2) : '1', m.side, m.vertexColors ? 'vc' : '', m.emissiveMap ? imgId(m.emissiveMap.image) : ''].join('|');
         if (matCache.has(key)) return matCache.get(key);
+        caraWeb = web && /^(Piel_Rostro|Falda|Camisa|Tunica|Peto)/.test(m.name || '');
         const nm = new THREE.MeshStandardMaterial({
           name: (m.name || (m.isShaderMaterial ? 'Cabello' : 'Material')) + '_' + matCache.size,
           // El visor de la app no aplica gamma sRGB: convertir para que en Blender/Unity/three se vea igual
@@ -42304,18 +42325,24 @@
           }
           remap[i] = id;
         }
-        const idx = [];
+        let idx = [];
         for (let i = 0; i < b.idx.length; i += 3) {
           const a = remap[b.idx[i]], c1 = remap[b.idx[i + 1]], c2 = remap[b.idx[i + 2]];
           if (a !== c1 && c1 !== c2 && a !== c2) idx.push(a, c1, c2);
         }
+        const pelo = web && /^Cabello/.test(b.mat.name) && b.mat.map; if (pelo) idx = aclaraPelo(P, U, idx);
         let finalIdx = idx, fP = P, fN = N, fU = U, fC = C;
         // Simplificación con meshoptimizer (bordes y costuras UV bloqueados para no deformar las placas)
         const MS = window.MeshoptSimplifier;
-        if (simplifyRatio < 0.999 && !/^(Cint|Falda)/.test(b.dp.origen) && MS && MS.supported !== false && idx.length > 600) {
+        if (simplifyRatio < 0.999 && (web || !/^(Cint|Falda)/.test(b.dp.origen)) && MS && MS.supported !== false && idx.length > 600) {
           try {
             const target = Math.max(300, Math.floor(idx.length * simplifyRatio / 3) * 3);
-            const res = MS.simplify(new Uint32Array(idx), new Float32Array(P), 3, target, simplifyError, ['LockBorder']);
+            let res;
+            if (web) {      // cuenta también el brillo y el dibujo de la tela, para que los bordados no se estiren
+              const n = P.length / 3, at = new Float32Array(n * 5); for (let i = 0; i < n; i++) at.set([N[i * 3], N[i * 3 + 1], N[i * 3 + 2], U[i * 2], U[i * 2 + 1]], i * 5);
+              const [parte, error] = pelo ? [.42, .012] : /^Piel_Rostro/.test(b.mat.name) ? [.35, .012] : /^Piel_/.test(b.mat.name) ? [.3, .015] : b.dp.tela || /^(Falda|Camisa|Faja|Tunica)/.test(b.dp.origen) || /^Oro_Adorno/.test(b.mat.name) ? [.4, .01] : [.12, .03]; MS.useExperimentalFeatures = true;
+              res = MS.simplifyWithAttributes(new Uint32Array(idx), new Float32Array(P), 3, at, 5, pelo ? [0, 0, 0, .1, .1] : [.06, .06, .06, .3, .3], Math.max(300, Math.floor(idx.length * parte / 3) * 3), error);
+            } else res = MS.simplify(new Uint32Array(idx), new Float32Array(P), 3, target, simplifyError, ['LockBorder']);
             const sIdx = res[0];
             if (sIdx && sIdx.length >= 3) {
               const used = new Int32Array(P.length / 3).fill(-1);
@@ -42540,10 +42567,10 @@
       return meshoptLoadPromise;
     }
 
-    function exportLightweightGLB(armorOnly = false, alta = false) {
+    function exportLightweightGLB(armorOnly = false, alta = false, web = false) {
       if (faltanBlender()) { showToast('La armadura todavía se está cargando: prueba en unos segundos'); return; }
       if (typeof THREE.GLTFExporter === 'undefined' || !mannequinRoot) { showToast("Exportador no disponible"); return; }
-      showToast(alta ? 'Preparando el archivo…' : 'Preparando GLB ligero…');
+      showToast(alta || web ? 'Preparando el archivo…' : 'Preparando GLB ligero…');
       flushPaintedBake();
       Promise.all([loadMeshoptSimplifier(), cargaUtiles()]).then(([MS]) => {
         const restoreBow = prepareBowForExport();
@@ -42551,15 +42578,15 @@
           if (typeof restoreBindPose === 'function') restoreBindPose();
           if (typeof restoreAllClothRestPose === 'function') restoreAllClothRestPose();
           const conU = armorOnly ? { clips: getLightExportClips(alta || !todasLasAnimaciones ? 30 : 15), quita() { } } : clipsConUtiles(getLightExportClips(alta || !todasLasAnimaciones ? 30 : 15)), clips = conU.clips;
-          const built = buildLightweightExportScene({ armorOnly, maxTex: alta ? 2048 : 512, clips, simplifyRatio: MS && !alta ? 0.5 : 1.0, simplifyError: 0.0025 });
+          const built = buildLightweightExportScene({ armorOnly, maxTex: alta ? 2048 : web ? 256 : 512, clips, web, simplifyRatio: MS && !alta ? 0.5 : 1.0, simplifyError: 0.0025 });
           conU.quita(); built.scene.traverse(n => { if (/^Util_/.test(n.name) && n.name !== 'Util_cofre_tapa' && !n.isMesh) n.scale.setScalar(1e-4); });      // sin animación no se ven
           restoreBow();                      // la escena ligera ya es una copia: el arco del visor vuelve a su sitio
           const exporter = new THREE.GLTFExporter();
           exporter.parse(built.scene, async (rawGlb) => {
             const glb = await texturasJPEG(quantizeGLBBuffer(rawGlb), alta ? 0.92 : 0.86);
             const mb = (glb.byteLength / (1024 * 1024)).toFixed(2);
-            saveArrayBuffer(glb, alta ? 'Personaje_Armadura_Unificada.glb' : armorOnly ? `Armadura_Ligera_${Date.now()}.glb` : `Personaje_Armadura_Ligero_${Date.now()}.glb`);
-            showToast(`${alta ? 'Máxima calidad' : 'GLB ligero'}: ${mb} MB · ${Math.round(built.triangles / 1000)}k triángulos · ${clips.length} animaciones${archeryRig ? '' : ' (sin tiro con arco: equipa un arco)'}`);
+            saveArrayBuffer(glb, alta ? 'Personaje_Armadura_Unificada.glb' : armorOnly ? `Armadura_Ligera_${Date.now()}.glb` : web ? `Personaje_Web_${Date.now()}.glb` : `Personaje_Armadura_Ligero_${Date.now()}.glb`);
+            showToast(`${alta ? 'Máxima calidad' : web ? 'Para juego web' : 'GLB ligero'}: ${mb} MB · ${Math.round(built.triangles / 1000)}k triángulos · ${clips.length} animaciones${archeryRig ? '' : ' (sin tiro con arco: equipa un arco)'}`);
             built.scene.traverse(n => { if (n.isMesh) n.geometry.dispose(); });
           }, (err) => { console.error(err); showToast('Error al exportar GLB ligero'); }, { binary: true, animations: clips, maxTextureSize: alta ? 2048 : 512 });
         } catch (err) {

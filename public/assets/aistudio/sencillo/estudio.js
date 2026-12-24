@@ -208,7 +208,8 @@
       el('label', {}, 'Color', opciones('Color', [['', 'El del conjunto'], ['azar', 'Al azar']], '', v => { E.azar.color = v; })),
       el('fieldset', {}, el('legend', {}, 'No cambiar'), candado('cara', 'Cara'), candado('pelo', 'Pelo'), candado('cuerpo', 'Cuerpo'), candado('armadura', 'Ropa')));
     const opBajar = el('div', { clase: 's-menu s-der', id: 's-menu-bajar', hidden: true },
-      el('button', { type: 'button', clase: 's-op', alPulsar: () => { menu(null); M.exportLightweightGLB(false); } }, el('b', {}, 'Ligero'), el('span', {}, 'De 5 a 10 MB. Para juegos y web.')),
+      el('button', { type: 'button', clase: 's-op', alPulsar: () => { menu(null); M.exportLightweightGLB(false); } }, el('b', {}, 'Ligero'), el('span', {}, 'De 7 a 12 MB. Para el protagonista o verlo de cerca.')),
+      el('button', { type: 'button', clase: 's-op', id: 's-bajar-web', alPulsar: () => { menu(null); M.exportLightweightGLB(false, false, true); } }, el('b', {}, 'Para juego web'), el('span', {}, 'De 3 a 5 MB. Para tener muchos a la vez.')),
       el('button', { type: 'button', clase: 's-op', alPulsar: () => { menu(null); M.showToast('Preparando el archivo…'); setTimeout(() => M.exportSlotToGLB('full_character'), 60); } }, el('b', {}, 'Máxima calidad'), el('span', {}, 'De 10 a 30 MB. Para Blender.')),
       el('button', { type: 'button', clase: 's-op', alPulsar: () => { menu(null); M.takeSnapshot(); } }, el('b', {}, 'Foto'), el('span', {}, 'Imagen de lo que ves ahora.')),
       el('label', { clase: 's-todas' }, el('input', { type: 'checkbox', id: 's-todas-anim', alPulsar: (e) => { M.todasLasAnimaciones = e.target.checked; } }), el('span', {}, 'Con todas las animaciones', el('small', { id: 's-cuantas-anim' }))));
