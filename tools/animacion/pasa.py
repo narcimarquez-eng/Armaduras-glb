@@ -51,7 +51,8 @@ if __name__=='__main__':
     for clave,f,nom,fps,op in (('idle',u1,'Idle_Loop',12,{}),('walk',u1,'Walk_Loop',30,{}),('run',u1,'Jog_Fwd_Loop',30,dict(vuelo=.4)),('crouch',u1,'Crouch_Fwd_Loop',20,{}),('death',u1,'Death01',30,dict(suelo=.17,brazo=.22)),('swim',u1,'Swim_Fwd_Loop',24,G),
         ('tajoA',u2,'Sword_Regular_A',30,G),('tajoA_fin',u2,'Sword_Regular_A_Rec',20,G),('tajoB',u2,'Sword_Regular_B',30,G),('tajoB_fin',u2,'Sword_Regular_B_Rec',20,G),('tajoC',u2,'Sword_Regular_C',30,dict(brazo=.12,hasta=1.6)),('mazazo',u1,'Sword_Attack',30,G),('tala',u2,'TreeChopping_Loop',30,G),
         ('directo',u1,'Punch_Cross',30,G),('jab',u1,'Punch_Jab',30,G),('gancho',u2,'Melee_Hook',30,G),('gancho_fin',u2,'Melee_Hook_Rec',20,G),('lanzada',u2,'OverhandThrow',30,G),
-        ('conjuro_ini',u1,'Spell_Simple_Enter',30,G),('conjuro',u1,'Spell_Simple_Shoot',30,G),('conjuro_fin',u1,'Spell_Simple_Exit',20,G),('voltereta',u1,'Roll',30,dict(brazo=.05,suelo=.17)),('tocado',u1,'Hit_Chest',30,G),('salto',u1,'Jump_Start',30,G),('aterriza',u1,'Jump_Land',30,G)):
+        ('conjuro_ini',u1,'Spell_Simple_Enter',30,G),('conjuro',u1,'Spell_Simple_Shoot',30,G),('conjuro_fin',u1,'Spell_Simple_Exit',20,G),('voltereta',u1,'Roll',30,dict(brazo=.05,suelo=.17)),('tocado',u1,'Hit_Chest',30,G),('salto',u1,'Jump_Start',30,G),('aterriza',u1,'Jump_Land',30,G),
+        ('embestida',u2,'Sword_Dash_RM',30,G),('carga',u2,'Shield_Dash_RM',30,G),('escudazo',u2,'Shield_OneShot',30,G),('bloqueo',u2,'Sword_Block',30,G),('brinco',u2,'NinjaJump_Start',30,G),('cae',u2,'NinjaJump_Land',30,G),('conjuro_quieto',u1,'Spell_Simple_Idle_Loop',12,G)):
         T,n,Q,PP=convierte(f,nom,fps,**op)
         if clave in ('idle','walk','run','crouch','swim'):
             cierra=lambda: float(np.degrees(2*np.arccos(np.clip(np.abs((Q[0]*Q[-1]).sum(-1)),0,1))).max())
