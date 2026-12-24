@@ -116,7 +116,7 @@ def rampas(T):
 def _yelmo(k):
     """Yelmo del fénix: pico sobre la frente, alas a los lados y cresta de plumas de fuego."""
     T, M = k.T, k.M; T.unidad = .0005; T.colocar('c', 8, 8, 1.30, (0, 0, 1100, 520)); T.colocar('n', 8, 700, 1.30, (0, 0, 1100, 460)); T.colocar('m', 1450, 8, 1.35, (0, 0, 420, 520)); A, C, D, O, J = vo.zonas(T, (8, 1320, 2030, 710), 5); vo.pinta(T, A, 'pluma', BERMELLON * 1.9); vo.pinta(T, C, 'pluma', NARANJA * 1.2); vo.pinta(T, D, 'pluma', AMBAR); vo.pinta(T, O, 'metal', ORO); vo.pinta(T, J, 'brillo', (1., .7, .4))
-    pto = vo.yelmo_pesado(k, [(0, 1.0, 0), (.30, 1.0, .052), (.60, .83, .100), (.85, .45, .131), (1, .006, .141)]); vo.cubre_nuca(k, 'n', 460, 116, 1.955, .020, .150, .050); cab, C0 = vo.cabeza()
+    pto = vo.yelmo_pesado(k, [(0, 1.0, 0), (.30, 1.0, .052), (.60, .83, .100), (.85, .45, .131), (1, .006, .141)]); vo.cubre_nuca(k, 'n', 460, 116, 1.972, .020, .150, .050); cab, C0 = vo.cabeza()
     for s in (1, -1):
         def carr(c, q, h, s=s): th = s * (82 - (c - 210) / 210 * 28); t = q / 520.; return vo.polar(th, cab(th, 1.945) + .019 - .024 * t + .008 * np.cos((c - 210) / 210 * 1.4) + np.asarray(h) * T.unidad, 1.955 - .160 * t, C0)
         T.mapas['m'] = carr; k.cara(f'carrillera{s}', 'm', M['m'], 1500, canto=8)

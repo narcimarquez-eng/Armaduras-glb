@@ -98,13 +98,13 @@ PERFIL = [(0, 1.0, 0), (.30, 1.0, .050), (.60, .82, .098), (.85, .44, .130), (1,
 def _yelmo(k):
     """Yelmo de jabalí: jeta sobre la frente, colmillos, orejas y crin erizada."""
     T, M = k.T, k.M; T.unidad = .0005; T.colocar('c', 8, 8, 1.30, (0, 0, 1100, 520)); T.colocar('n', 8, 700, 1.30, (0, 0, 1100, 460)); T.colocar('m', 1450, 8, 1.35, (0, 0, 420, 520)); HU, PE, BR, CU = vo.zonas(T, (8, 1320, 2030, 700), 4); vo.pinta(T, HU, 'cuerno', HUESO * 1.05); vo.pinta(T, PE, 'pluma', PELO * 1.3); vo.pinta(T, BR, 'metal', ORO * .85); vo.pinta(T, CU, 'laca', CASTANO)
-    pto = vo.yelmo_pesado(k, PERFIL, baja=lambda th, v: -.012 * np.cos(np.radians(th)) * (1 - v)); vo.cubre_nuca(k, 'n', 460, 112, 1.955, .020, .150, .045); cab, C0 = vo.cabeza()
+    pto = vo.yelmo_pesado(k, PERFIL, baja=lambda th, v: -.012 * np.cos(np.radians(th)) * (1 - v)); vo.cubre_nuca(k, 'n', 460, 112, 1.972, .020, .150, .045); cab, C0 = vo.cabeza()
     for s in (1, -1):
         def carr(c, q, h, s=s): th = s * (84 - (c - 210) / 210 * 26); t = q / 520.; return vo.polar(th, cab(th, 1.945) + .020 - .020 * t + .010 * np.cos((c - 210) / 210 * 1.4) + np.asarray(h) * T.unidad, 1.955 - .155 * t, C0)
         T.mapas['m'] = carr; k.cara(f'carrillera{s}', 'm', M['m'], 1500, canto=8)
-    p = pto(550, 60, 10); vo.tubo(T, 'jeta', [p + (0, .030, .006), p + (0, -.004, .004), p + (0, -.044, -.006), p + (0, -.066, -.010), p + (0, -.071, -.011)], [.034, .037, .030, .0325, .024], BR, '', 14, 13)
+    p = pto(550, 60, 10); vo.tubo(T, 'jeta', [p + (0, .030, .006), p + (0, -.004, .004), p + (0, -.044, -.006), p + (0, -.066, -.010), p + (0, -.0705, -.011), p + (0, -.0712, -.011)], [.034, .037, .030, .0325, .029, .0006], BR, '', 14, 13)
     for s in (1, -1):
-        vo.tubo(T, f'nariz{s}', [p + (s * .012, -.0700, -.007), p + (s * .012, -.0735, -.0075)], [.0058, .0050], CU, '', 8, 4); vo.cuerno(T, f'colmillo{s}', [p + (s * .022, -.030, -.014), p + (s * .050, -.056, -.020), p + (s * .062, -.074, .010), p + (s * .056, -.074, .052)], .0110, HU, '', 9, 12); vo.cuerno(T, f'menor{s}', [p + (s * .024, -.044, -.012), p + (s * .038, -.066, -.010), p + (s * .040, -.076, .014)], .0065, HU)
+        vo.tubo(T, f'nariz{s}', [p + (s * .012, -.0700, -.007), p + (s * .012, -.0728, -.0075), p + (s * .012, -.0732, -.0075)], [.0058, .0052, .0004], CU, '', 8, 5); vo.cuerno(T, f'colmillo{s}', [p + (s * .022, -.030, -.014), p + (s * .050, -.056, -.020), p + (s * .062, -.074, .010), p + (s * .056, -.074, .052)], .0110, HU, '', 9, 12); vo.cuerno(T, f'menor{s}', [p + (s * .024, -.044, -.012), p + (s * .038, -.066, -.010), p + (s * .040, -.076, .014)], .0065, HU)
         q = pto(550 + s * 172, 330, 0); d = np.array([s * .75, .10, .75]); vo.hoja(T, f'oreja{s}', [q - d * .010, q + d * .026, q + d * .054, q + d * .078], [.018, .022, .015, .001], [.008, .007, .005, .001], BR, (.7, -.2, -s * .7), '', 9, 10, .22, 1.2)
     for i in range(15):                            # crin
         t = i / 14; a = np.radians(28 + 138 * t); R = np.array([0, -C0[1] - np.cos(a) * .118 + .0, 1.968 + np.sin(a) * .118]); n = np.array([0, -np.cos(a) * .75 + .5, np.sin(a) + .10]); [vo.pluma(T, f'crin{i}{j}', R + (j * .006, 0, -.012), n + (j * .16, .10 * abs(j), 0), .078 + .034 * np.sin(np.pi * t) - .014 * abs(j), .0115, PE, (.25, .97 * np.sin(a), .97 * np.cos(a)), '', (0, .030, -.006), .0035) for j in (-1, 0, 1)]

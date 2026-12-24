@@ -134,9 +134,9 @@ def _galea(k):
     for s in (1, -1):
         def carr(c, q, h, s=s): th = s * (78 - (c - 210) / 210 * 30); t = q / 520.; return vo.polar(th, cab(th, 1.945) + .017 - .026 * t + .006 * np.cos((c - 210) / 210 * 1.4) + np.asarray(h) * T.unidad, 1.948 - .160 * t, C0)
         T.mapas['m'] = carr; k.cara(f'carrillera{s}', 'm', M['m'], 1700, canto=8)
-    R = lambda a, r: np.array([r * np.cos(a), -C0[1] + .012, 1.960 + r * np.sin(a) * 1.02])
-    vo.tubo(T, 'guia', [R(a, .148) for a in np.radians(np.linspace(8, 172, 9))], .0085, OR_, '', 9, 26)
-    for i, a in enumerate(np.radians(np.linspace(6, 174, 27))): d = (np.cos(a), .03 * (-1)**i, np.sin(a)); vo.pluma(T, f'crin{i}', R(a, .144) + (0, .007 * (-1)**i, 0), d, .086 + .012 * np.sin(a), .0150, CR, (-np.sin(a), 0, np.cos(a)), '', (0, 0, 0), .0062, 0)
+    R = lambda a, r: np.array([(r - .021) * np.cos(a), -C0[1] + .012, 1.966 + r * np.sin(a)])
+    vo.tubo(T, 'guia', [R(a, .148) for a in np.radians(np.linspace(10, 170, 13))], .0085, OR_, '', 9, 26)
+    for i, a in enumerate(np.radians(np.linspace(12, 168, 27))): d = (np.cos(a), .03 * (-1)**i, np.sin(a)); vo.pluma(T, f'crin{i}', R(a, .144) + (0, .007 * (-1)**i, 0), d, .086 + .012 * np.sin(a), .0150, CR, (-np.sin(a), 0, np.cos(a)), '', (0, 0, 0), .0062, 0)
     vo.a_la_cabeza(k, 'Capucha_Dragon' + SUF, .05, 2.0)
 
 
