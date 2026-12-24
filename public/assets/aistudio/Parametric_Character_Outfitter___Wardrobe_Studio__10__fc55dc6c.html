@@ -9255,24 +9255,25 @@
       if (h.lengthSq() < 1e-4) h.set(0, 0, 1).applyQuaternion(muslo).setY(0); h.normalize().multiplyScalar(Math.sqrt(1 - c * c)); h.y = -c; s.copy(h);
     }
     const enReposo = (n, hasta) => { const M = new THREE.Matrix4(), m = new THREE.Matrix4(), uno = new THREE.Vector3(1, 1, 1); for (; n && n !== hasta; n = n.parent) M.premultiply(m.compose(n.userData.bindPos || n.position, n.userData.bindQuat || n.quaternion, n.userData.bindPos ? uno : n.scale)); return M; };
+    const _faldaQ = new THREE.Quaternion();
     // Con el muslo levantado, la falda del visor se apoya donde la pone el .glb: encima del muslo y colgando desde la rodilla
     function faldaSentada(entry) {
       const rg = entry.rootGroup, sm = THREE.MathUtils.smoothstep, V = () => new THREE.Vector3(), abajo = new THREE.Vector3(0, -1, 0); let S = entry.sentada;
       if (!S) {
         const R = enReposo(rg, mannequinRoot), J = {}; ['Thigh', 'Shin'].forEach(h => ['L', 'R'].forEach(l => { J[h + l] = V().setFromMatrixPosition(enReposo(bonesMap[h + '_' + l], mannequinRoot)); })); const cad = (J.ThighL.y + J.ThighR.y) / 2, rod = (J.ShinL.y + J.ShinR.y) / 2, sL = Math.sign(J.ThighL.x) || 1; let bajo = 9;
-        S = entry.sentada = { B: {}, J, n: entry.nodes.map(nd => { const p = nd.rest.clone().applyMatrix4(R), baja = sm(cad - p.y, .04, .30), a = .045 + .045 * baja, g = (1 - sm(p.y, cad - .10, cad + .05)) * (1 - .08 * baja); bajo = Math.min(bajo, p.y); if (nd.radOut) p.addScaledVector(nd.radOut, .03 * g); return { p, g, k: sm(p.x * sL, -a, a), b: 1 - sm(p.y, rod - .10, rod + .11) }; }) }; S.largo = Math.max(.05, rod - bajo);
+        S = entry.sentada = { B: {}, J, n: entry.nodes.map(nd => { const p = nd.rest.clone().applyMatrix4(R), baja = sm(cad - p.y, .04, .30), a = .045 + .045 * baja, g = (1 - sm(p.y, cad - .10, cad + .05)) * (1 - .08 * baja); bajo = Math.min(bajo, p.y); const q = 1 - sm(p.y, rod - .10, rod + .11); if (nd.radOut) p.addScaledVector(nd.radOut, g * (.045 + .06 * q * (1 - q))); return { p, g, k: sm(p.x * sL, -a, a), b: 1 - sm(p.y, rod - .10, rod + .11) }; }) }; S.largo = Math.max(.05, rod - bajo);
         for (const l of ['L', 'R']) S.B[l] = enReposo(bonesMap['Thigh_' + l], mannequinRoot).invert();
       }
       let act = 0; const inv = new THREE.Matrix4().copy(rg.matrixWorld).invert(), G = {}, piso = mannequinRoot.parent ? mannequinRoot.parent.getWorldPosition(V()).y : 0;
       for (const l of ['L', 'R']) {
         const m = bonesMap['Thigh_' + l], k = V().setFromMatrixPosition(bonesMap['Shin_' + l].matrixWorld), a = V().setFromMatrixPosition(m.matrixWorld), e = V().setFromMatrixPosition(bonesMap['Ankle_' + l].matrixWorld), dt = k.clone().sub(a).normalize(), ds = e.sub(k).normalize(), qm = m.getWorldQuaternion(new THREE.Quaternion()), T = new THREE.Matrix4().multiplyMatrices(m.matrixWorld, S.B[l]);
-        act = Math.max(act, sm(dt.angleTo(V().set(0, -1, 0).transformDirection(rg.matrixWorld)), .7, 1.25)); const s = cuelgaFalda(dt, ds, qm); tumbaFalda(s, ds, qm, k.y - piso, S.largo);
+        act = Math.max(act, sm(dt.angleTo(V().set(0, -1, 0).transformDirection(rg.matrixWorld)), .55, 1.05)); const s = cuelgaFalda(dt, ds, qm); tumbaFalda(s, ds, qm, k.y - piso, S.largo);
         const q = new THREE.Quaternion().setFromUnitVectors(abajo.clone().applyQuaternion(qm), s); G[l] = { T, q, k };
       }
-      entry.act = act; if (act < .01) return; const x = V(), y = V(), suma = V();
+      entry.act = act; if (act < .01) return; const x = V(), suma = V();
       entry.nodes.forEach((nd, i) => {
         if (nd.pinned) return; const w = S.n[i]; suma.copy(nd.rest).multiplyScalar(1 - w.g);
-        for (const l of ['L', 'R']) { const f = w.g * (l === 'L' ? w.k : 1 - w.k); if (f < .002) continue; x.copy(w.p).applyMatrix4(G[l].T); y.copy(x).sub(G[l].k).applyQuaternion(G[l].q).add(G[l].k); x.lerp(y, w.b).applyMatrix4(inv); suma.addScaledVector(x, f); }
+        for (const l of ['L', 'R']) { const f = w.g * (l === 'L' ? w.k : 1 - w.k); if (f < .002) continue; x.copy(w.p).applyMatrix4(G[l].T); x.sub(G[l].k).applyQuaternion(_faldaQ.identity().slerp(G[l].q, w.b)).add(G[l].k).applyMatrix4(inv); suma.addScaledVector(x, f); }
         const base = nd.meta || nd.rest; nd.meta = (nd.metaS || (nd.metaS = V())).copy(base).lerp(suma, act);
       });
     }
@@ -41779,13 +41780,15 @@
           }
         });
         for (const l of ['L', 'R']) {
-          const n = T.length, bucle = n > 4 && D[l][0].angleTo(D[l][n - 1]) < .05, V = []; let ant = null;
+          const n = T.length, bucle = n > 4 && D[l][0].angleTo(D[l][n - 1]) < .05, V = [], XP = []; let ant = null;
           for (let i = 0; i < n; i++) {
             const s = new THREE.Vector3(); for (let k = -3; k <= 3; k++) { let j = i + k; if (bucle) j = ((j % (n - 1)) + n - 1) % (n - 1); else j = Math.max(0, Math.min(n - 1, j)); s.addScaledVector(D[l][j], 4 - Math.abs(k)); } s.normalize();
             tumbaFalda(s, E[l][i], M[l][i], K[l][i] - piso, largo);
             const mu = M[l][i], dt = abajo.clone().applyQuaternion(mu), q = mu.clone().invert().multiply(new THREE.Quaternion().setFromUnitVectors(dt, s)).multiply(mu); if (ant && ant.dot(q) < 0) q.set(-q.x, -q.y, -q.z, -q.w); ant = q; V.push(q.x, q.y, q.z, q.w);
+            // al doblarse mucho, la rodilla de tela se saca un poco para que no se coma la de carne
+            const x = dt.clone().sub(s), th = dt.angleTo(s); x.lengthSq() > 1e-6 ? x.normalize().multiplyScalar(.17 * (1 - Math.cos(th / 2))).applyQuaternion(mu.clone().invert()) : x.set(0, 0, 0); x.add(F[l].position); XP.push(x.x, x.y, x.z);
           }
-          clip.tracks.push(new THREE.QuaternionKeyframeTrack('Falda_' + l + '.quaternion', T, V));
+          clip.tracks.push(new THREE.QuaternionKeyframeTrack('Falda_' + l + '.quaternion', T, V), new THREE.VectorKeyframeTrack('Falda_' + l + '.position', T, XP));
         }
       });
       guarda.forEach(([n, p, q, s]) => { n.position.copy(p); n.quaternion.copy(q); n.scale.copy(s); }); root.updateMatrixWorld(true);
@@ -41866,7 +41869,7 @@
       piezas.forEach(z => { const f = z.blando && (z.tela || /^Fald/.test(z.nom)) && /^(Torso|Thigh_[LR])$/.test(z.casa); for (let i = 1; i < z.pos.length; i += 3) { if (f) bajo = Math.min(bajo, z.pos[i]); if (/^Ankle/.test(z.casa)) piso = Math.min(piso, z.pos[i]); } });
       if (clips && clips.length && bajo < rodilla + .04) {
         conFalda.si = true; for (const l of ['L', 'R']) { const b = new THREE.Object3D(); b.name = 'Falda_' + l; H['Thigh_' + l].add(b); b.position.copy(H['Thigh_' + l].worldToLocal(J['Shin_' + l].clone())); huesos.push(b); }
-        root.updateMatrixWorld(true); grabaFalda(root, clips, huesos, J, Math.max(.05, rodilla - bajo), piso);
+        root.updateMatrixWorld(true); grabaFalda(root, clips, { L: huesos[huesos.length - 2], R: huesos[huesos.length - 1] }, J, Math.max(.05, rodilla - bajo), piso);
       }
       const esqueleto = new THREE.Skeleton(huesos), grupos = new Map(), enRoot = root.matrixWorld.clone().invert();
       const tipo = z => /^Manga/.test(z.nom) ? 'manga' : /Calzon_Aldea/.test(z.nom) ? 'pantalon' : z.tela || /^Fald/.test(z.nom) ? 'falda' : '';
