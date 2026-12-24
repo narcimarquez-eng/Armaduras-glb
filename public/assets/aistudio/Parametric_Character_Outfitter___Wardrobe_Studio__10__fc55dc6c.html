@@ -2410,6 +2410,18 @@
         colors: { secondaryColor: '#7a6a50', clothColor: '#1c1816', surfaceTexture: 'lion_painted' }
       },
       {
+        name: '★ Esqueleto guerrero (Blender)', enemigo: 'esqueleto_guerrero',
+        desc: 'Equipo del esqueleto guerrero, hecho en Blender: yelmo remachado con nasal, coraza oxidada y reventada con bandolera, hombreras de tres launas, brazales, dos cinturones con bolsas, falda a jirones, rodilleras, grebas y escarpes, espada mellada y escudo redondo roto',
+        gear: { underlayer: 1, helmet: 0, shoulders: 0, torso: 5, gloves: 0, belt: 0, tassets: 0, cuisses: 0, knees: 0, boots: 0, weapon: 5 },
+        texturePreset: 'dynasty_celestial_rose',
+        glow: '#ff3a1a',
+        fit: { paintedLook: true, paintedDye: true,
+               blenderTorso: { idx: 77, torso: 5 }, blenderShoulders: { idx: 60, torso: 5 }, blenderGloves: { idx: 50, gloves: 0 },
+               blenderBelt: { idx: 54, belt: 0 }, blenderTassets: { idx: 60, tassets: 0 }, blenderBoots: { idx: 61, boots: 0 }, blenderHelmet: { idx: 53, helmet: 0 },
+               blenderWeapon: { idx: 117, weapon: 5 }, blenderShield: { idx: 50, weapon: 5 }, gemColor: '#a01808' },
+        colors: { secondaryColor: '#7a6a50', clothColor: '#1c1816', surfaceTexture: 'lion_painted' }
+      },
+      {
         name: '★ Caballero Dragón (Blender)', grado: 'SR', clase: 'pesada',
         desc: 'Armadura pesada completa hecha en Blender: coraza de obsidiana con alas plegadas y un corazón de brasa sujeto por garras, hombreras de cabeza de dragón con cuernos, brazales con espolones, cinto con el ojo del dragón, faldar de escamas y paños rojo sangre que se mueven al andar, quijotes, grebas con espolón, corona de cuernos y mandoble de fuego',
         gear: { underlayer: 1, helmet: 0, shoulders: 0, torso: 5, gloves: 0, belt: 0, tassets: 0, cuisses: 0, knees: 0, boots: 0, weapon: 2, shield: 0 },
@@ -27347,7 +27359,7 @@
             }
           }
 
-          const outerW = (0.0085 + 0.009 * boltIntensity) * (bi >= 8 ? 1.15 : 1.0);
+          const outerW = (0.0045 + 0.004 * boltIntensity) * (bi >= 8 ? 1.15 : 1.0);
           const coreW = outerW * 0.36;
           for (let s = 0; s < BOW_STRING_BOLT_SEGS; s++) {
             const frac = (s + 0.5) / BOW_STRING_BOLT_SEGS;
@@ -27356,7 +27368,7 @@
             } else {
               _bowColW.copy(_bowColA).lerp(_bowColB, (frac + (bi % 2) * 0.35) % 1.0);
             }
-            const bright = (0.55 + 0.75 * boltIntensity);
+            const bright = (0.35 + 0.45 * boltIntensity);
             writeBowQuad(_bowPts[s], _bowPts[s + 1], outerW, _bowColW.r * bright, _bowColW.g * bright, _bowColW.b * bright);
             writeBowQuad(_bowPts[s], _bowPts[s + 1], coreW, 1.0 * bright, 0.98 * bright, 1.0 * bright);
           }
@@ -30122,7 +30134,7 @@
       };
       mira(mannequinRoot);
       // Bajo un peto o una camisa, la caja de costillas se estrecha para no asomar
-      const T = hay && (slotArmorMeshes.torso || []).find(o => o.name === 'Hueso_Torso'), viste = T && Boolean(STATE.fit.blenderTorso) && !(slotArmorMeshes.torso || []).some(o => /^Correas_/.test(o.name)); if (T) T.scale.set(viste ? .86 : 1, 1, viste ? .84 : 1);
+      const T = hay && (slotArmorMeshes.torso || []).find(o => o.name === 'Hueso_Torso'), viste = T && Boolean(STATE.fit.blenderTorso) && !(slotArmorMeshes.torso || []).some(o => /^(Correas_|Coraza_Esqueleto)/.test(o.name)); if (T) T.scale.set(viste ? .86 : 1, 1, viste ? .84 : 1);
     }
     function ponerPiezaBlender(d, k) {
       const tpl = PETO_BLENDER.cache[k], tBox = getWorldBoxOfParts(['torso']);
@@ -33405,6 +33417,7 @@
         };
 
         for (let bi = 0; bi < VFX_BODY_BOLT_COUNT; bi++) {
+          if (bi % 5 > 1) continue;
           // 0..19: circuitos corporales + conductos al arma; 20..27: 8 ramificaciones de aura/arma
           const isBranch = bi >= bodyBoltSplit;
           const isWeaponBranch = isBranch && !archeryRig && span && drainK > 0.42 && bi >= (bodyBoltSplit + 4);
@@ -33418,7 +33431,7 @@
             circuit = _BODY_CIRCUITS[bi % _BODY_CIRCUITS.length];
           }
           const boltPulse = 0.65 + 0.35 * Math.sin(t * 15.0 + bi * 1.9);
-          const jitterBase = (p.boltJitter || 0.12) * (isBranch ? 1.30 : 1.08) * (0.78 + 0.42 * inten);
+          const jitterBase = (p.boltJitter || 0.12) * (isBranch ? 0.75 : 0.60) * (0.78 + 0.42 * inten);
 
           // Construir los 11 puntos fractales del rayo
           for (let s = 0; s <= VFX_BODY_BOLT_SEGS; s++) {
@@ -33483,19 +33496,20 @@
               segScale = (0.72 + 0.78 * drainK);
             }
             const taper = isBranch ? (1.0 - u * 0.68) : (0.60 + 0.40 * Math.sin(u * Math.PI));
-            const outerW = (isBranch ? 0.017 : 0.024) * taper * (0.78 + 0.52 * surge) * inten * (0.34 + 0.66 * Math.min(1.40, segScale));
+            const outerW = (isBranch ? 0.0075 : 0.0100) * taper * (0.78 + 0.52 * surge) * inten * (0.34 + 0.66 * Math.min(1.40, segScale));
             const coreW = outerW * 0.40;
 
             _getEnergyColorAt(_vfxColWork, cfg, u, t, bi);
-            const br = (0.82 + 0.48 * surge) * boltPulse * (isBranch && !isWeaponBranch ? 0.92 : 1.0) * segScale;
+            const br = (0.42 + 0.30 * surge) * boltPulse * (isBranch && !isWeaponBranch ? 0.92 : 1.0) * segScale;
             writeQuad(_boltPts[s], _boltPts[s + 1], outerW, _vfxColWork.r * br, _vfxColWork.g * br, _vfxColWork.b * br);
 
-            const cr = Math.min(1, _vfxColWork.r * 0.32 + 0.78) * br;
-            const cg = Math.min(1, _vfxColWork.g * 0.32 + 0.78) * br;
-            const cb = Math.min(1, _vfxColWork.b * 0.32 + 0.78) * br;
+            const cr = Math.min(1, _vfxColWork.r * 0.70 + 0.30) * br;
+            const cg = Math.min(1, _vfxColWork.g * 0.70 + 0.30) * br;
+            const cb = Math.min(1, _vfxColWork.b * 0.70 + 0.30) * br;
             writeQuad(_boltPts[s], _boltPts[s + 1], coreW, cr, cg, cb);
           }
         }
+        COMBAT_VFX.bodyBolts.geometry.setDrawRange(0, quadCursor * 6);
         bPos.needsUpdate = true;
         bCol.needsUpdate = true;
         COMBAT_VFX.bodyBolts.visible = true;
@@ -37937,7 +37951,8 @@
     };
     // Enemigos: persona con cuerpo de huesos y el conjunto que le toca
     const ENEMIGOS = {
-      esqueleto_arquero: { n: 'Esqueleto arquero', d: 'Tirador no muerto, con ojos de brasa', huesos: 1, conjunto: 'esqueleto_arquero', q: ['hombre', 'heroe', '#d8c9a4', '#ff2010', 'p_corto', ['#0c0b0d', '#2c2b30', '#6d6e78'], {}, {}] }
+      esqueleto_arquero: { n: 'Esqueleto arquero', d: 'Tirador no muerto, con ojos de brasa', huesos: 1, conjunto: 'esqueleto_arquero', q: ['hombre', 'heroe', '#d8c9a4', '#ff2010', 'p_corto', ['#0c0b0d', '#2c2b30', '#6d6e78'], {}, {}] },
+      esqueleto_guerrero: { n: 'Esqueleto guerrero', d: 'Soldado no muerto con la armadura oxidada', huesos: 1, conjunto: 'esqueleto_guerrero', q: ['hombre', 'heroe', '#d8c9a4', '#ff2010', 'p_corto', ['#0c0b0d', '#2c2b30', '#6d6e78'], {}, {}] }
     };
     const cuerpoDeHuesos = (i) => { if (i) STATE.fit.blenderHuesos = { idx: i }; else delete STATE.fit.blenderHuesos; };
     function ponerPersonaje(o) {
@@ -42390,7 +42405,7 @@
             let res;
             if (web) {      // cuenta también el brillo y el dibujo de la tela, para que los bordados no se estiren
               const n = P.length / 3, at = new Float32Array(n * 5); for (let i = 0; i < n; i++) at.set([N[i * 3], N[i * 3 + 1], N[i * 3 + 2], U[i * 2], U[i * 2 + 1]], i * 5);
-              const [parte, error] = /^Ojos_Fuego/.test(b.mat.name) ? [1, 0] : /_Esqueleto/.test(b.mat.name) && /^(Carcaj|Arco|Nodo)/.test(b.mat.name) ? [.5, .004] : pelo ? [.42, .012] : /^Piel_Rostro/.test(b.mat.name) ? [.35, .012] : /^Piel_/.test(b.mat.name) ? [.3, .015] : b.dp.tela || /^(Falda|Camisa|Faja|Tunica)/.test(b.dp.origen) || /^Oro_Adorno/.test(b.mat.name) ? [.4, .01] : [.12, .03]; MS.useExperimentalFeatures = true;
+              const [parte, error] = /^Ojos_Fuego/.test(b.mat.name) ? [1, 0] : /_Esqueleto/.test(b.mat.name) && /^(Carcaj|Arco|Nodo|Escudo|Espada|Yelmo)/.test(b.mat.name) ? [.5, .004] : pelo ? [.42, .012] : /^Piel_Rostro/.test(b.mat.name) ? [.35, .012] : /^Piel_/.test(b.mat.name) ? [.3, .015] : b.dp.tela || /^(Falda|Camisa|Faja|Tunica)/.test(b.dp.origen) || /^Oro_Adorno/.test(b.mat.name) ? [.4, .01] : [.12, .03]; MS.useExperimentalFeatures = true;
               res = MS.simplifyWithAttributes(new Uint32Array(idx), new Float32Array(P), 3, at, 5, pelo ? [0, 0, 0, .1, .1] : [.06, .06, .06, .3, .3], Math.max(300, Math.floor(idx.length * parte / 3) * 3), error);
             } else res = MS.simplify(new Uint32Array(idx), new Float32Array(P), 3, target, simplifyError, ['LockBorder']);
             const sIdx = res[0];
