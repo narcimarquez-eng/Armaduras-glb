@@ -915,6 +915,10 @@
               <span>🧝 Élfica</span>
               <span class="text-[8px] text-slate-400 font-normal">Orejas al Aire y Trenzas</span>
             </button>
+            <button data-cut="p_cresta" class="hair-cut-btn p-2 rounded-xl text-left border border-white/5 bg-slate-950/70 text-slate-300 hover:text-white text-[10px] font-semibold flex flex-col gap-0.5">
+              <span>🪓 Cresta</span>
+              <span class="text-[8px] text-slate-400 font-normal">Lados Rapados</span>
+            </button>
             <button data-cut="p_orco" class="hair-cut-btn p-2 rounded-xl text-left border border-white/5 bg-slate-950/70 text-slate-300 hover:text-white text-[10px] font-semibold flex flex-col gap-0.5">
               <span>👹 Guerrero Orco</span>
               <span class="text-[8px] text-slate-400 font-normal">Trenzas con Anillas de Oro</span>
@@ -2419,6 +2423,18 @@
                blenderTorso: { idx: 77, torso: 5 }, blenderShoulders: { idx: 60, torso: 5 }, blenderGloves: { idx: 50, gloves: 0 },
                blenderBelt: { idx: 54, belt: 0 }, blenderTassets: { idx: 60, tassets: 0 }, blenderBoots: { idx: 61, boots: 0 }, blenderHelmet: { idx: 53, helmet: 0 },
                blenderWeapon: { idx: 117, weapon: 5 }, blenderShield: { idx: 50, weapon: 5 }, gemColor: '#a01808' },
+        colors: { secondaryColor: '#7a6a50', clothColor: '#1c1816', surfaceTexture: 'lion_painted' }
+      },
+      {
+        name: '★ Orco guerrero (Blender)', enemigo: 'orco_guerrero',
+        desc: 'Equipo del orco guerrero, hecho en Blender a la medida de su cuerpo: peto de hierro negro con launas y correas en aspa, hombreras con pinchos sobre manga de malla, brazales de púas, cinto con hebilla redonda, faldón con tiras remachadas y escarcelas, grebas, todo con piel tupida, hacha mellada y escudo de tablas',
+        gear: { underlayer: 0, helmet: 0, shoulders: 0, torso: 5, gloves: 0, belt: 0, tassets: 0, cuisses: 0, knees: 0, boots: 0, weapon: 6 },
+        texturePreset: 'dynasty_celestial_rose',
+        glow: '#ff7a2a',
+        fit: { paintedLook: true, paintedDye: true,
+               blenderTorso: { idx: 78, torso: 5 }, blenderShoulders: { idx: 61, torso: 5 }, blenderGloves: { idx: 51, gloves: 0 },
+               blenderBelt: { idx: 55, belt: 0 }, blenderTassets: { idx: 61, tassets: 0 }, blenderBoots: { idx: 62, boots: 0 },
+               blenderWeapon: { idx: 118, weapon: 6 }, blenderShield: { idx: 51, weapon: 6 }, gemColor: '#a04808' },
         colors: { secondaryColor: '#7a6a50', clothColor: '#1c1816', surfaceTexture: 'lion_painted' }
       },
       {
@@ -9236,16 +9252,22 @@
 
     // Cada punto de la falda cae sobre su lado del muslo: los de delante por encima, los de detrás por debajo.
     // Solo cuenta la tela que cubre el muslo (por su largo desde la cintura); el resto cuelga desde la rodilla.
+    const _musloMed = { g: null, z: 0 };
+    function gruesoMuslo() {
+      const m = mannequinRoot && mannequinRoot.getObjectByName('Thigh_L_Mesh'); if (!m || !m.geometry) return 0;
+      if (_musloMed.g !== m.geometry) { m.geometry.computeBoundingBox(); _musloMed.g = m.geometry; _musloMed.z = m.geometry.boundingBox.max.z; } return _musloMed.z;
+    }
     function faldaPorDelante(entry, caps) {
+      const delante = gruesoMuslo() + .020;
       for (const cap of caps) {
         if (cap.role !== 'thigh') continue;
         const L = cap.a.distanceTo(cap.b); if (L < 1e-3) continue;
         const dx = (cap.b.x - cap.a.x) / L, dy = (cap.b.y - cap.a.y) / L, dz = (cap.b.z - cap.a.z) / L;
         let nx = -dz * dx, ny = -dz * dy, nz = 1 - dz * dz; const nl = Math.hypot(nx, ny, nz); if (nl < .15) continue; nx /= nl; ny /= nl; nz /= nl;
-        const lx = ny * dz - nz * dy, ly = nz * dx - nx * dz, lz = nx * dy - ny * dx, R = cap.r + (entry.tabardo ? .105 : .055), techo = cap.a.y + R;
+        const lx = ny * dz - nz * dy, ly = nz * dx - nx * dz, lz = nx * dy - ny * dx, R0 = cap.r + (entry.tabardo ? .105 : .055), techo = cap.a.y + R0;
         for (const nd of entry.nodes) {
           if (nd.pinned || cap.a.y - nd.rest.y > L * 1.04) continue;
-          const s = nd.rest.z > .03 ? 1 : (nd.rest.z < -.05 ? -1 : 0); if (!s) continue;
+          const s = nd.rest.z > .03 ? 1 : (nd.rest.z < -.05 ? -1 : 0), R = s > 0 && delante > .165 ? Math.max(R0, delante) : R0; if (!s) continue;
           const x = nd.cur.x - cap.a.x, y = nd.cur.y - cap.a.y, z = nd.cur.z - cap.a.z, lat = Math.abs(x * lx + y * ly + z * lz); if (lat >= R) continue;
           const t = x * dx + y * dy + z * dz; if (t < -.06) continue;
           const q = Math.max(0, Math.sqrt(R * R - lat * lat) - s * (x * nx + y * ny + z * nz)) * s;
@@ -26019,7 +26041,7 @@
           mesh.visible = mesh.userData.ropaInterior ? (mesh.userData.alta ? Boolean(vCfg && aldeaNueva()) : !(mode > 0 || (vCfg && !(aldeaNueva() && !mesh.userData.arriba)))) : !hideShortsForLowerArmor;
           const orig = originalSkinMaterials.get(mesh.uuid);
           if (orig) mesh.material = orig;
-          if (mesh.userData.ropaInterior) { const n = vCfg && aldeaNueva(); const k = n ? (mesh.userData.alta ? 1.0 : .955) : 1; mesh.scale.set(k, 1, k); if (n && pantalonHoy() && mesh.parent && /^Thigh/.test(mesh.parent.name)) mesh.visible = false; if (n) mesh.material = matCalzas(); }
+          if (mesh.userData.ropaInterior) { const n = vCfg && aldeaNueva(); const k = n ? (mesh.userData.alta ? 1.0 : .955) : 1; mesh.scale.set(k, 1, k); if (n && pantalonHoy() && mesh.parent && /^Thigh/.test(mesh.parent.name)) mesh.visible = false; if (n) mesh.material = matCalzas(); else { if (!mesh.userData.linoOscuro) mesh.userData.linoOscuro = new THREE.MeshStandardMaterial({ name: 'Lino_oscuro', color: '#17110d', roughness: .95, metalness: 0, side: THREE.DoubleSide }); mesh.material = mesh.userData.linoOscuro; } }
           return;
         }
         // Cuando hay botas puestas, el pie interior lleva forro oscuro de cuero/calcetín protector (cero piel descalza)
@@ -37650,6 +37672,7 @@
       p_trenza: { name: 'Trenza', url: 'peinados/trenza.glb', tarjetas: true },
       p_elfica: { name: 'Élfica con trenzas', url: 'peinados/elfica.glb', tarjetas: true },
       p_orco: { name: 'Guerrero orco', url: 'peinados/orco.glb', tarjetas: true },
+      p_cresta: { name: 'Cresta', url: 'peinados/cresta.glb', tarjetas: true },
       p_halcon: { name: 'Trenzas del norte', url: 'peinados/halcon.glb', tarjetas: true },
       p_mono: { name: 'Moño Alto', url: 'peinados/mono.glb', tarjetas: true },
       p_rizos: { name: 'Rizos', url: 'peinados/rizos.glb', tarjetas: true },
@@ -37811,7 +37834,7 @@
         if (p.sombraF > 0 && W[j + 1] > 3) { a = Math.min(.9, W[j + 1] / 190 * p.sombraF); r += (Z[0] - r) * a; g += (Z[1] - g) * a; b += (Z[2] - b) * a; }
         if (p.linea > 0 && X2[j + 1] > 3) { a = X2[j + 1] / 255 * p.linea * .9; r += (.05 - r) * a; g += (.035 - g) * a; b += (.035 - b) * a; }
         if (fB > 0 && Q[j + iB] > 3) { const m = Q[j + iB] / 255; a = m * (sB + (1 - sB) * Math.min(1, fB * 1.15) * D.pelitos[i] / 255) * (.82 + .3 * ru); if (a > .96) a = .96; r += (H[0] - r) * a; g += (H[1] - g) * a; b += (H[2] - b) * a; }
-        if (pe > 3) { a = pe / 255 * qA; r += (R0[0] - r) * a; g += (R0[1] - g) * a; b += (R0[2] - b) * a; }
+        if (pe > 3) { a = pe / 255 * qA * (hairGlbKey === 'p_cresta' ? .76 + .16 * D.pelitos[i] / 255 : 1); r += (R0[0] - r) * a; g += (R0[1] - g) * a; b += (R0[2] - b) * a; }
         if (fC && JJ[j + iC] > 3) { a = Math.min(.94, JJ[j + iC] * fC * 1.45); r += (Ce[0] - r) * a; g += (Ce[1] - g) * a; b += (Ce[2] - b) * a; }
         if (hal && HQ[j] > 3) { a = HQ[j] / 255 * hal * .96; r += (Ce[0] - r) * a; g += (Ce[1] - g) * a; b += (Ce[2] - b) * a; }
         for (const c of capas) {
@@ -37952,7 +37975,8 @@
     // Enemigos: persona con cuerpo de huesos y el conjunto que le toca
     const ENEMIGOS = {
       esqueleto_arquero: { n: 'Esqueleto arquero', d: 'Tirador no muerto, con ojos de brasa', huesos: 1, conjunto: 'esqueleto_arquero', q: ['hombre', 'heroe', '#d8c9a4', '#ff2010', 'p_corto', ['#0c0b0d', '#2c2b30', '#6d6e78'], {}, {}] },
-      esqueleto_guerrero: { n: 'Esqueleto guerrero', d: 'Soldado no muerto con la armadura oxidada', huesos: 1, conjunto: 'esqueleto_guerrero', q: ['hombre', 'heroe', '#d8c9a4', '#ff2010', 'p_corto', ['#0c0b0d', '#2c2b30', '#6d6e78'], {}, {}] }
+      esqueleto_guerrero: { n: 'Esqueleto guerrero', d: 'Soldado no muerto con la armadura oxidada', huesos: 1, conjunto: 'esqueleto_guerrero', q: ['hombre', 'heroe', '#d8c9a4', '#ff2010', 'p_corto', ['#0c0b0d', '#2c2b30', '#6d6e78'], {}, {}] },
+      orco_guerrero: { n: 'Orco guerrero', d: 'Bruto de vanguardia con cresta, hacha y escudo', conjunto: 'orco_guerrero', q: ['orco', 'orco', '#6c7a4e', '#b3261e', 'p_cresta', ['#0c0b0d', '#26211e', '#5a4c40'], {}, {}] }
     };
     const cuerpoDeHuesos = (i) => { if (i) STATE.fit.blenderHuesos = { idx: i }; else delete STATE.fit.blenderHuesos; };
     function ponerPersonaje(o) {

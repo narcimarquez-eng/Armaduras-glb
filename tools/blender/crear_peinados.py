@@ -356,6 +356,16 @@ def orco(p):
     _medio_recogido(p, cuero_orco)
 
 
+def cresta(p):
+    """Cresta de guerrero: lados rapados y una franja de pelo tieso de la frente a la nuca, más alta en la coronilla y vencida hacia atrás."""
+    r = p.r; MED = .023          # los lados los pinta la sombra de pelo de la piel
+    perfil = lambda P: (.030 + .050 * suave(.105, .035, Z(P)) - .034 * suave(-.055, -.115, Z(P))) * suave(.045, .10, Y(P)); atras = lambda P: .30 + .55 * suave(.09, -.02, Z(P)); cero = lambda P, f: np.zeros(len(P)); libre = lambda P, f: np.full(len(P), .02)
+    sube = lambda P, f, n: n * ej(.25, 1, 1) + vec(-X(P) * 7, .35 * suave(.10, .17, Y(P)), -atras(P) * (.35 + 1.3 * f)); den = lambda q: np.abs(X(q)) < MED
+    for k, l, w, luz in ((150, .80, .0145, .62), (170, .92, .0125, .85), (150, 1.05, .0105, 1.05)):
+        R = p.raices(k, den); C = p.crece(R, np.maximum(.012, perfil(R)) * l * r.uniform(.82, 1.14, len(R)), sube, libre, K=14, pega=cero, inercia=.8, capa=1); C = C - LISO.n(R)[:, None] * .028 * (1 - suave(0, .45, np.linspace(0, 1, C.shape[1])))[None, :, None]; lado = np.sign(X(R) + 1e-6)[:, None, None] * ej(1, 0, 0) * np.ones(C.shape)
+        p.cintas(C, w, r.integers(2, 7, len(C)), .55 + .4 * luz, r.random(len(C)), n=8, m=3, giro=r.normal(0, .5, len(C)), comba=.15, luz=luz, v0=.02, afina=.55, normales=lambda P, L=lado: norma(L[:, :1] + ej(0, .35, 0)) * np.ones(P.shape))
+
+
 def cuero_halcon(P, baja=0.0):
     """Frente despejada con un pico suave, entradas marcadas y patilla hasta media oreja."""
     x, y, z = np.abs(P[..., 0]) * 1e3, (P[..., 1] + baja) * 1e3, P[..., 2] * 1e3
@@ -447,8 +457,8 @@ def rizos(p): _rizado(p, .040, .075, ((150, .5, .75), (165, .8, 1.), (110, 1., 1
 def afro(p): _rizado(p, .060, .074, ((190, .45, .7), (210, .75, .95), (190, 1., 1.15)), .0040, 2.0, .05, .019, True)
 
 
-ESTILOS = {'corto': corto, 'revuelto': revuelto, 'raya': raya, 'larga': larga, 'ondas': ondas, 'bob': bob, 'coleta': coleta, 'trenza': trenza, 'mono': mono, 'elfica': elfica, 'orco': orco, 'halcon': halcon, 'rizos': rizos, 'afro': afro}
-LARGO = {'corto': 0.075, 'revuelto': 0.12, 'raya': 0.17, 'bob': 0.34, 'coleta': 0.6, 'trenza': 0.55, 'mono': 0.55, 'elfica': 0.60, 'orco': 0.42, 'halcon': 0.45, 'rizos': 0.11, 'afro': 0.1, 'larga': 0.62, 'ondas': 0.58}      # hasta dónde llega el degradado de raíz a punta
+ESTILOS = {'corto': corto, 'revuelto': revuelto, 'raya': raya, 'larga': larga, 'ondas': ondas, 'bob': bob, 'coleta': coleta, 'trenza': trenza, 'mono': mono, 'elfica': elfica, 'orco': orco, 'halcon': halcon, 'cresta': cresta, 'rizos': rizos, 'afro': afro}
+LARGO = {'corto': 0.075, 'cresta': 0.08, 'revuelto': 0.12, 'raya': 0.17, 'bob': 0.34, 'coleta': 0.6, 'trenza': 0.55, 'mono': 0.55, 'elfica': 0.60, 'orco': 0.42, 'halcon': 0.45, 'rizos': 0.11, 'afro': 0.1, 'larga': 0.62, 'ondas': 0.58}      # hasta dónde llega el degradado de raíz a punta
 RIZADOS = ('rizos', 'afro'); TAPAN = ('larga', 'ondas', 'bob')          # éstos cubren las orejas: el estudio las pliega
 
 

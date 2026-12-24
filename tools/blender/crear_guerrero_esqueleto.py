@@ -8,54 +8,6 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from esqueleto_base import *
 
-ACERO, OXIDO, OXIDO_OSC, PARDO = A([.66, .645, .62]), A([.31, .175, .095]), A([.20, .115, .075]), A([.335, .270, .195])
-
-
-def chapa(remaches=(), tajos=(), roturas=(), borde=.0, sem=0, oxido=1.0, tono=ACERO, canto=True):
-    """Hierro viejo. remaches [(s, t, r)]; tajos [(s0, t0, s1, t1)], golpes de filo; roturas [(s, t, r)], agujeros con el óxido alrededor. En metros."""
-    def f(S, T, Lu, Lv):
-        a, b, c, e = r2(S, T, 26, sem), r2(S, T, 95, sem + 3), r2(S, T, 420, sem + 5), r2(S * .25 + T, T * .25 - S, 260, sem + 8, 3); d = np.minimum(np.minimum(T, Lv - T), np.minimum(S, Lu - S)) if canto else 9 + 0 * S
-        col = np.ones(S.shape + (1,)) * tono * (.80 + .30 * a + .22 * (c - .5))[..., None]; col = mez(col, tono * .60, .5 * suave(.50, .28, b)); H = .0022 * (a - .5) + .0006 * (b - .5) + .00025 * (c - .5)
-        ray = suave(.012, .0, np.abs(e - .5)) * suave(.44, .60, r2(S, T, 18, sem + 11)); col = mez(col, tono * 1.55, .55 * ray); H -= .0003 * ray
-        q = a * .68 + b * .32 + .10 * suave(.03, .0, d)
-        for x, y, r in roturas: q = q + .30 * suave(r * 2.3, r * .7, np.hypot(S - x, T - y))
-        for x, y, r in remaches: q = q + .10 * suave(r * 3.5, r, np.hypot(S - x, (T - y) * .6 - .3 * np.abs(T - y)))
-        ox = suave(.545, .66, q) * oxido; pic = suave(.50, .62, c) * ox; col = mez(col, OXIDO_OSC * (1 + .5 * c[..., None]), .85 * suave(0, .45, ox)); col = mez(col, OXIDO * (.65 + .75 * c[..., None]), suave(.35, 1, ox) * .9); H += .0007 * pic - .0005 * ox
-        me, ru = .86 - .75 * ox, .47 + .20 * (b - .5) + .42 * ox
-        for x0, y0, x1, y1 in tajos:
-            v = A([x1 - x0, y1 - y0]); L = np.linalg.norm(v); v /= L; u = (S - x0) * v[0] + (T - y0) * v[1]; w = np.abs((T - y0) * v[0] - (S - x0) * v[1]); g = .0042 * np.sin(np.pi * np.clip(u / L, 0, 1)); k = suave(g, g * .3, w) * (g > 1e-5); lab = suave(g + .0035, g, w) * (1 - k) * (g > 1e-5); H = H - .0030 * k + .0012 * lab; col = mez(col, OXIDO_OSC * .5, .9 * k); col = mez(col, tono * 1.30, .6 * lab)
-        if borde: g = suave(borde * 1.15, borde * .7, d); H += .0018 * g; col = mez(col, tono * 1.35, .35 * g * (1 - ox)); s = suave(borde * .35, 0, np.abs(d - borde * 1.4)); H -= .0010 * s; col = mez(col, OXIDO_OSC, .75 * s)
-        for x, y, r in remaches:
-            z = np.hypot(S - x, T - y); k = suave(r, r * .85, z); col = mez(col, OXIDO_OSC * .7, .8 * suave(r * 1.7, r, z)); col = mez(col, tono * (.75 + .55 * c[..., None]), k); H = H * (1 - k) + k * .0032 * np.sqrt(np.clip(1 - (z / r)**2, 0, 1)); me = me * (1 - k) + .8 * k; ru = ru * (1 - k) + .42 * k
-        return col, H, np.clip(me, 0, 1), np.clip(ru, .25, 1)
-    return f
-
-
-def fuera(c):
-    """Pone la cara buena del último parche mirando hacia fuera del punto c."""
-    p = K.P[-1]; V, T = p['V'], p['T']; n = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]])
-    if (n * (V[T].mean(1) - A(c))).sum() < 0: p['T'] = T[:, ::-1]
-
-
-def mella(P, amp, sem, paso=.012):
-    """Canto comido: mete puntos entre los de P y los mueve."""
-    r = np.random.default_rng(sem); P = A(P, float); S = []
-    for a, b in zip(P[:-1], P[1:]):
-        n = max(1, int(np.linalg.norm(b - a) / paso)); S += [a + (b - a) * k / n + (r.normal(size=2) * amp * (1 + 2.2 * (r.random() < .10)) if k else 0) for k in range(n)]
-    return [tuple(p) for p in S] + [tuple(P[-1])]
-
-
-def rotura(x, y, r, sem, alarga=1.0):
-    g = np.random.default_rng(sem); n = 9; q = np.arange(n) * 2 * np.pi / n + g.uniform(-.2, .2, n); k = r * g.uniform(.45, 1.15, n); return [(x + alarga * a * np.cos(b), y + a * np.sin(b)) for a, b in zip(k, q)]
-
-
-def hebilla(h, c, f, t, k, clave, ancho):
-    """Hebilla de hierro en c, sobre una correa que va en la dirección t y mira hacia f."""
-    f, t = f / np.linalg.norm(f), t / np.linalg.norm(t); W = np.cross(f, t); R = [c + t * x * k + W * z * k + f * .003 for x, z in ((-.017, -.020), (-.011, -.0285), (.014, -.0285), (.020, -.020), (.020, .020), (.014, .0285), (-.011, .0285), (-.017, .020), (-.017, -.020))]
-    for p, q in zip(R[:-1], R[1:]): K.tubo(h, metal(A([.50, .47, .43])), [p, q], .0040 * k, 6, 1, clave=clave)
-    K.tubo(h, metal(), [c - t * .016 * k + f * .004, c + t * .023 * k + f * .006], [.0030 * k, .0020 * k], 6, 1, clave=clave + '2'); K.banda(h, cuero(CUERO_OSC, .003), [c - t * .040 * k + W * x + f * .0015 for x in (-ancho * 1.12, 0, ancho * 1.12)], [f] * 3, .0075 * k, .0045, 2)
-
-
 if CUAL == 'yelmo':                                # -------- casco remachado con nasal y cubrenuca roto
     X = lambda a, y, rx, rz: np.stack([rx * np.sin(a), y + 0 * a, .024 + rz * np.cos(a)], -1); C0 = A([0, 1.93, .024]); LA = .118
     def cup(a, v, h=0.0): c = np.cos(v * np.pi / 2)**.86; return X(a, 1.924 + (.118 + h) * np.sin(v * np.pi / 2), (.1025 + h) * c, (.1310 + h) * c)
