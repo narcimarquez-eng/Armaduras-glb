@@ -103,7 +103,8 @@ def _arco():
 
 
 def _carcaj():
-    H = copia('laminas_halcon'); V, M = H.carcaj(); d = Sombra(400, 1360, 92); m = M['v'] * 1.0; d.reticula(m, OLIVA, 34, 40, 0)
+    H = copia('laminas_halcon'); V, M = H.carcaj(); d = Sombra(400, 1360, 92); m = M['v'] * 1.0; Base.cuero_(d, m, 0, 14, 8, 1.45, 16, 0); d.reticula(d.poli([(0, 0), (400, 0), (400, 230), (200, 300), (0, 230)]) * m, OLIVA * 1.4, 34, 40, 0)
+    # cuerpo de cuero pardo para que destaque sobre la escama verde de la espalda
     for y in (150, 620, 1060): d.banda([(-10, y - 20), (200, y + 6), (410, y)], 62, 1.0, None, m, 9, 5)
     d.emblema(200, 390, 74, m); d.colmillos(200, 850, 60, m); d.trazo([(0, 60), (400, 60)], 14, 9, m); return dict(v=d, p=V['p']), dict(v=M['v'], p=M['p'])
 
