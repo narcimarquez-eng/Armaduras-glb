@@ -1,5 +1,8 @@
 Origen: Universal Animation Library, de Quaternius (https://quaternius.com/packs/universalanimationlibrary.html).
 Muestra de 8 movimientos tal como la distribuye el paquete npm rigcheck 0.1.2.
+Los movimientos del estudio (andar, correr, golpes, voltereta...) salen de las dos bibliotecas completas, también CC0:
+  https://opengameart.org/content/universal-animation-library    (AnimationLibrary_Godot_Standard.glb)
+  https://opengameart.org/content/universal-animation-library-2  (UAL2_Standard.glb)
 
 -------------------------------------------------------
 License:

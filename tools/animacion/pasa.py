@@ -1,8 +1,9 @@
 """Pasa los movimientos de la Universal Animation Library (Quaternius, CC0) al esqueleto del estudio.
-Uso: python pasa.py quaternius_ual.glb salida.js   (necesita numpy)   -> tabla de cuaterniones locales (int16, base64) por animación"""
+Uso: python pasa.py AnimationLibrary_Godot_Standard.glb UAL2_Standard.glb salida.js   (necesita numpy)   -> tabla de cuaterniones locales (int16, base64) por animación"""
 import sys,base64,json; sys.path.insert(0,__import__('os').path.dirname(__file__)); from lee import *
 J=['pelvisRot','torsoRot','neckRot','head','shoulderL','shoulderR','elbowL','elbowR','wristL','wristR','hipL','hipR','kneeL','kneeR','ankleL','ankleR']
 SRC=dict(zip(J,'hips spine.003 neck head upper_arm.L upper_arm.R forearm.L forearm.R hand.L hand.R thigh.L thigh.R shin.L shin.R foot.L foot.R'.split()))
+UAL2={'hips':'pelvis','neck':'neck_01','head':'Head','spine.002':'spine_02','spine.003':'spine_03'}; UAL2.update({a+'.'+l:b+'_'+l.lower() for l in 'LR' for a,b in (('upper_arm','upperarm'),('forearm','lowerarm'),('hand','hand'),('thigh','thigh'),('shin','calf'),('foot','foot'),('f_middle.01','middle_01'))})      # la segunda biblioteca nombra los huesos de otra forma
 PAD=dict(torsoRot='pelvisRot',neckRot='torsoRot',head='neckRot',shoulderL='torsoRot',shoulderR='torsoRot',elbowL='shoulderL',elbowR='shoulderR',wristL='elbowL',wristR='elbowR',hipL='pelvisRot',hipR='pelvisRot',kneeL='hipL',kneeR='hipR',ankleL='kneeL',ankleR='kneeR')
 HIJO=dict(shoulderL='forearm.L',shoulderR='forearm.R',elbowL='hand.L',elbowR='hand.R',wristL='f_middle.01.L',wristR='f_middle.01.R',hipL='shin.L',hipR='shin.R',kneeL='foot.L',kneeR='foot.R')
 CAD,MUS,PAN,ANCHO=.270,.548,.522,.114; PUNTA,TALON=np.array([0,-.075,.17]),np.array([0,-.075,-.05])      # medidas del cuerpo de referencia
@@ -13,14 +14,18 @@ def arco(a,b):
 def ej(eje,a):
     c,s=np.cos(a),np.sin(a); return {'x':np.array([[1,0,0],[0,c,-s],[0,s,c]]),'y':np.array([[c,0,s],[0,1,0],[-s,0,c]]),'z':np.array([[c,-s,0],[s,c,0],[0,0,1]])}[eje]
 def orto(M): u,_,v=np.linalg.svd(M[:3,:3]); return u@v
-def convierte(f,nombre,fps,brazo=.27,suelo=0,vuelo=1):
-    j,N,P,base,A,acc=lee(f); no=[x.get('name','') for x in N]; ix=lambda k:no.index('DEF-'+k); R0=mundo(N,P,base); an=A[nombre]; T=max(x[0][-1] for x in an.values()); n=max(2,round(T*fps)); pos0=lambda k:R0[ix(k)][:3,3]
+_leido={}
+def convierte(f,nombre,fps,brazo=.27,suelo=0,vuelo=1,desde=0,hasta=None):
+    if f not in _leido: _leido[f]=lee(f)
+    j,N,P,base,A,acc=_leido[f]; no=[x.get('name','') for x in N]; ix=lambda k:no.index('DEF-'+k if 'DEF-'+k in no else UAL2[k]); R0=mundo(N,P,base); an=A[nombre]; T=max(x[0][-1] for x in an.values()); T=(hasta or T)-desde; n=max(2,round(T*fps)); raiz=no.index('root'); pos0=lambda k:R0[ix(k)][:3,3]
     cadera0=(pos0('thigh.L')+pos0('thigh.R'))/2; pierna=np.linalg.norm(pos0('thigh.L')-pos0('shin.L'))+np.linalg.norm(pos0('shin.L')-pos0('foot.L')); k=(MUS+PAN)/pierna
     alin={q:arco(np.array([0,-1.,0]),pos0(h)-pos0(SRC[q])) for q,h in HIJO.items()}
     alin.update({q:ej('z',np.pi/2 if q[-1]=='L' else -np.pi/2) for q in ('shoulderL','shoulderR','elbowL','elbowR','wristL','wristR')})
     Q,PP=[],[]
-    for t in np.linspace(0,T,n+1):
-        W=mundo(N,P,base,an,t); G={}
+    for t in np.linspace(desde,desde+T,n+1):
+        W=mundo(N,P,base,an,t); quieta=W[raiz][:3,3]*[1,0,1]; G={}      # sin el avance: el personaje se queda en el sitio
+        W=[w.copy() for w in W]
+        for w in W: w[:3,3]-=quieta
         for q in J: b=ix(SRC[q]); G[q]=orto(W[b])@orto(R0[b]).T@alin.get(q,np.eye(3))
         c=orto(W[ix('spine.002')])@orto(R0[ix('spine.002')]).T; q0,q1=m2q(G['torsoRot']),m2q(c); q1=q1*np.sign(q0@q1); G['torsoRot']=q2m(q0*.6+q1*.4)
         L={q:(G[PAD[q]].T@G[q] if q in PAD else G[q]) for q in J}
@@ -41,12 +46,19 @@ def convierte(f,nombre,fps,brazo=.27,suelo=0,vuelo=1):
     for i in range(1,len(Q)): s=np.sign((Q[i]*Q[i-1]).sum(-1)); s[s==0]=1; Q[i]*=s[:,None]
     return T,n,Q,PP
 if __name__=='__main__':
-    f,sal=sys.argv[1:3]; o=[]
-    for clave,nom,fps,op in (('idle','Idle_Loop',12,{}),('walk','Walk_Loop',30,{}),('run','Jog_Fwd_Loop',30,dict(vuelo=.4)),('sprint','Sprint_Loop',30,{}),('crouch','Crouch_Fwd_Loop',20,{}),('death','Death01',30,dict(suelo=.17,brazo=.22))):
+    # ual1 = AnimationLibrary_Godot_Standard.glb, ual2 = UAL2_Standard.glb (de opengameart.org/content/universal-animation-library y -2)
+    u1,u2,sal=sys.argv[1:4]; o=[]; G=dict(brazo=.12)
+    for clave,f,nom,fps,op in (('idle',u1,'Idle_Loop',12,{}),('walk',u1,'Walk_Loop',30,{}),('run',u1,'Jog_Fwd_Loop',30,dict(vuelo=.4)),('crouch',u1,'Crouch_Fwd_Loop',20,{}),('death',u1,'Death01',30,dict(suelo=.17,brazo=.22)),('swim',u1,'Swim_Fwd_Loop',24,G),
+        ('tajoA',u2,'Sword_Regular_A',30,G),('tajoA_fin',u2,'Sword_Regular_A_Rec',20,G),('tajoB',u2,'Sword_Regular_B',30,G),('tajoB_fin',u2,'Sword_Regular_B_Rec',20,G),('tajoC',u2,'Sword_Regular_C',30,dict(brazo=.12,hasta=1.6)),('mazazo',u1,'Sword_Attack',30,G),('tala',u2,'TreeChopping_Loop',30,G),
+        ('directo',u1,'Punch_Cross',30,G),('jab',u1,'Punch_Jab',30,G),('gancho',u2,'Melee_Hook',30,G),('gancho_fin',u2,'Melee_Hook_Rec',20,G),('lanzada',u2,'OverhandThrow',30,G),
+        ('conjuro_ini',u1,'Spell_Simple_Enter',30,G),('conjuro',u1,'Spell_Simple_Shoot',30,G),('conjuro_fin',u1,'Spell_Simple_Exit',20,G),('voltereta',u1,'Roll',30,dict(brazo=.05,suelo=.17)),('tocado',u1,'Hit_Chest',30,G),('salto',u1,'Jump_Start',30,G),('aterriza',u1,'Jump_Land',30,G)):
         T,n,Q,PP=convierte(f,nom,fps,**op)
-        cierra=lambda: float(np.degrees(2*np.arccos(np.clip(np.abs((Q[0]*Q[-1]).sum(-1)),0,1))).max())
-        if clave!='death' and cierra()>1.5: Q=np.concatenate([Q,Q[:1]*np.sign((Q[0]*Q[-1]).sum(-1))[None,:,None]]); PP=np.concatenate([PP,PP[:1]]); T*=(n+1)/n; n+=1      # al ciclo le faltaba el último fotograma
-        if clave!='death': print(clave,'cierre del ciclo',round(float(np.degrees(2*np.arccos(np.clip(np.abs((Q[0]*Q[-1]).sum(-1)),0,1))).max()),2),'grados',np.round(np.abs(PP[0]-PP[-1]).max(),4),'m'); Q[-1]=Q[0]*np.sign((Q[0]*Q[-1]).sum(-1))[:,None]; PP[-1]=PP[0]
+        if clave in ('idle','walk','run','crouch','swim'):
+            cierra=lambda: float(np.degrees(2*np.arccos(np.clip(np.abs((Q[0]*Q[-1]).sum(-1)),0,1))).max())
+            if cierra()>1.5: Q=np.concatenate([Q,Q[:1]*np.sign((Q[0]*Q[-1]).sum(-1))[None,:,None]]); PP=np.concatenate([PP,PP[:1]]); T*=(n+1)/n; n+=1      # al ciclo le faltaba el último fotograma
+            if clave=='run':          # la rodilla original pega un salto al apoyar: se reparte entre los fotogramas vecinos
+                q=Q[:-1]; z=lambda d:np.roll(q,d,0)*np.sign((np.roll(q,d,0)*q).sum(-1))[...,None]; q=.5*q+.25*z(1)+.25*z(-1); Q=np.concatenate([q,q[:1]]); Q/=np.linalg.norm(Q,axis=-1)[...,None]
+            print(clave,'cierre del ciclo',round(cierra(),2),'grados'); Q[-1]=Q[0]*np.sign((Q[0]*Q[-1]).sum(-1))[:,None]; PP[-1]=PP[0]
         d=np.concatenate([np.round(Q.reshape(len(Q),-1)*32767),np.round(PP*10000)],1).clip(-32768,32767).astype('<i2'); print(clave,round(T,2),n,'pelvis y',np.round(PP[:,1].min(),3),np.round(PP[:,1].max(),3),d.nbytes)
         o.append(f"{clave}: [{T:.4f}, {n}, '{base64.b64encode(d.tobytes()).decode()}']")
     open(sal,'w').write('{ '+',\n  '.join(o)+' }')
