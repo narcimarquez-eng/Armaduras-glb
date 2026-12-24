@@ -400,6 +400,7 @@
           <option value="push">Empujar</option>
           <option value="phone">Hablar por teléfono</option>
           <option value="harvest">Cosechar</option>
+          <option value="hoe">Cavar con la azada</option>
           <option value="plant">Sembrar</option>
           <option value="water">Regar</option>
           <option value="chop">Talar</option>
@@ -9299,6 +9300,135 @@
           m.geometry.setAttribute('dobla', new THREE.BufferAttribute(D, 2)); m.geometry.setAttribute('doblaC', new THREE.BufferAttribute(C, 3));
         }));
       });
+    }
+    /* -------------------------------------------------------------------------
+       HERRAMIENTAS Y MUEBLES DE LOS ALDEANOS (herramientas/herramientas.glb, de tools/blender/crear_herramientas.py)
+       Cada animación saca los suyos. En el .glb son nodos «Util_…»: colgados de la mano o de la raíz, y escondidos con
+       escala casi cero en las animaciones que no los usan.
+       ------------------------------------------------------------------------- */
+    const UTILES = { url: 'herramientas/herramientas.glb', piezas: null, carga: null, grupo: null, puestos: new Map() };
+    const TABURETE = { obj: 'taburete', modo: 'suelo' }, oficioDe = () => (STATE.fit.villagerOutfit || {}).professionId || '';
+    const CARGA_DE = { tabernero: 'barrilete', lenador: 'lena', cazador: 'lena', herrero: 'lena' };
+    const UTILES_DE = {
+      sit_down: () => [TABURETE], sit_idle: () => [TABURETE], sit_talk: () => [TABURETE], stand_up: () => [TABURETE],
+      open_chest: () => [{ obj: 'cofre', modo: 'suelo' }], counter_call: () => [{ obj: 'mostrador', modo: 'suelo' }], push: () => [{ obj: 'caja_grande', modo: 'suelo' }],
+      repair: () => [{ obj: 'caja_baja', modo: 'suelo' }, { obj: 'martillo', modo: 'mano', lado: 'R', r: .0155 }],
+      chop: () => [{ obj: 'hacha', modo: 'mano', lado: 'R', r: .0165, giro: .95 }],
+      hoe: () => [{ obj: 'azada', modo: 'mano', lado: 'R', r: .0165, otra: true }],
+      harvest: () => [{ obj: 'hoz', modo: 'mano', lado: 'R', r: .018 }, { obj: 'cesta', modo: 'cuelga', lado: 'L', r: .0125 }],
+      plant: () => [{ obj: 'saquito', modo: 'cuelga', lado: 'L', r: .009 }],
+      water: () => [{ obj: 'regadera', modo: 'cuelga', lado: 'R', r: .0125, vierte: true }],
+      eat: () => [{ obj: 'vaso', modo: 'mano', lado: 'L', r: .036 }],
+      phone: () => [{ obj: 'movil', modo: 'mano', lado: 'R', r: .007, curva: .34 }],
+      carry: () => [{ obj: /^mod_/.test(oficioDe()) ? 'caja_carton' : CARGA_DE[oficioDe()] || 'cajon', modo: 'palmas' }]
+    };
+    // Los muebles salen con cualquiera; lo de la mano, solo con las manos libres
+    function utilesDe(anim) { const f = UTILES_DE[anim]; if (!f) return []; const libre = getWeaponClassId(STATE.equipment.weapon) === 'none' && !(STATE.equipment.shield > 0 && !STATE.fit.villagerOutfit); return f().filter(u => u.modo === 'suelo' || libre); }
+    function cargaUtiles() {
+      return UTILES.carga || (UTILES.carga = new THREE.GLTFLoader().loadAsync(UTILES.url).then(g => {
+        const P = {}; g.scene.traverse(o => {
+          if (o.isMesh) {
+            const m = o.material; if (m.map) { if ('colorSpace' in m.map) m.map.colorSpace = THREE.NoColorSpace; m.map.anisotropy = 4; m.map.needsUpdate = true; } o.castShadow = o.receiveShadow = true;
+            const c = o.geometry.attributes.color; if (c) { const n = c.count, F = new Float32Array(n * 3), e = c.array instanceof Uint16Array ? 65535 : c.array instanceof Uint8Array ? 255 : 1; for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) F[i * 3 + k] = c.array[i * c.itemSize + k] / e; o.geometry.setAttribute('color', new THREE.BufferAttribute(F, 3)); m.vertexColors = true; m.needsUpdate = true; }
+          }
+        });
+        [...g.scene.children].forEach(o => { P[o.name] = o; }); return UTILES.piezas = P;
+      }).catch(e => { console.warn('Herramientas no disponibles', e); UTILES.carga = null; return null; }));
+    }
+    const escalaUtil = () => mannequinRoot.position.y / 1.421, _uM = new THREE.Matrix4(), _uV = () => new THREE.Vector3();
+    const suave01 = (a, b, x) => THREE.MathUtils.smoothstep(x, a, b), claves = (c, u) => { let i = 0; while (i < c.length - 2 && u >= c[i + 1][0]) i++; const w = suave01(0, 1, (u - c[i][0]) / (c[i + 1][0] - c[i][0])); return c[i].map((v, j) => v + (c[i + 1][j] - v) * w); };
+    const manoMundo = lado => { const h = bonesMap['hand_' + lado]; h.updateWorldMatrix(true, false); return h.matrixWorld; };
+    function agarre(lado, r) { const a = getHandGripAnchor(lado), e = _uV().setFromMatrixScale(manoMundo(lado)).x; return { p: new THREE.Vector3(a.palmX - a.dir * r * escalaUtil() / e, a.y, a.z), r: r * escalaUtil() / e }; }
+    const sueloMundo = () => new THREE.Matrix4().multiplyMatrices(mannequinRoot.matrixWorld, _uM.makeTranslation(0, -mannequinRoot.position.y, 0));
+    // Lleva una mano a un sitio (en ejes del suelo) con el pulgar hacia «a» y los dedos hacia «f»
+    function llevaMano(lado, p, a, f, r, w, codo) {
+      if (w <= .001) return; const c = armChain(lado); if (!c) return; const B = [c.sh, c.up, c.el, c.fo, c.wr].filter(Boolean), antes = B.map(b => b.quaternion.clone()), S = sueloMundo();
+      const Z = a.clone().transformDirection(S), Y = f.clone().transformDirection(S).negate(); Y.addScaledVector(Z, -Y.dot(Z)).normalize(); const X = _uV().crossVectors(Y, Z), Q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X, Y, Z)), g = agarre(lado, r), h = bonesMap['hand_' + lado];
+      const e = _uV().setFromMatrixScale(h.matrixWorld), mw = p.clone().applyMatrix4(S).sub(g.p.clone().multiply(e).applyQuaternion(Q)), hl = h.position.clone().multiply(_uV().setFromMatrixScale(c.wr.matrixWorld)), Qh = h.quaternion.clone(), Qw = Q.clone().multiply(Qh.invert()); mw.sub(hl.applyQuaternion(Qw));
+      solveArmIK(lado, mw, 0); if (codo) setElbowPole(lado, codo.clone().transformDirection(S)); c.wr.quaternion.copy(c.wr.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(Qw));
+      if (w < .999) B.forEach((b, i) => b.quaternion.copy(antes[i].slerp(b.quaternion, w))); c.sh.updateWorldMatrix(true, true);
+    }
+    // Lo que la animación de biblioteca no hace: martillar, beber, regar con la muñeca recta y cavar con las dos manos
+    const POSTURA = {
+      hoe(u, k) {
+        const [, x, y, z, g] = claves([[0, -.05, .86, .40, -60], [.36, -.07, 1.52, .43, 97], [.46, -.07, 1.54, .42, 103], [.60, -.05, .78, .52, -53], [.68, -.05, .77, .52, -53], [1, -.05, .86, .40, -60]], u), t = g * Math.PI / 180, a = new THREE.Vector3(.04, Math.sin(t), Math.cos(t)).normalize(), f = new THREE.Vector3(0, -Math.cos(t), Math.sin(t)), p = new THREE.Vector3(x, y, z).multiplyScalar(k);
+        llevaMano('R', p, a, f, .0165, 1, new THREE.Vector3(-.8, -.6, -.1)); llevaMano('L', p.clone().addScaledVector(a, -.36 * k), a, f, .0165, 1, new THREE.Vector3(.85, -.5, 0));
+      },
+      repair(u, k) {
+        const t = u * 5.2, w = suave01(.75, 1.1, t) * (1 - suave01(3.95, 4.3, t)); if (w <= 0) return; const c = Math.max(0, Math.min(4.999, (t - 1.05) / .57)), q = c % 1, sube = q < .55 ? suave01(0, .55, q) : 1 - Math.pow(Math.min(1, (q - .55) / .23), 2), g = 1.05 * sube;
+        const h = new THREE.Vector3(.5, 0, .866), arriba = new THREE.Vector3(0, 1, 0), a = h.clone().multiplyScalar(Math.cos(g)).addScaledVector(arriba, Math.sin(g)), f = h.clone().multiplyScalar(Math.sin(g)).addScaledVector(arriba, -Math.cos(g));
+        const p = new THREE.Vector3(-.13, .285, .495).addScaledVector(h, -.168).addScaledVector(arriba, .083 + .13 * sube).addScaledVector(h, -.05 * sube).multiplyScalar(k); llevaMano('R', p, a, f, .0155, w, new THREE.Vector3(-.8, -.2, -.5));
+        llevaMano('L', new THREE.Vector3(.07, .262, .50).multiplyScalar(k), new THREE.Vector3(-.86, 0, -.5), new THREE.Vector3(-.5, .04, .86), .004, w, new THREE.Vector3(.9, .3, -.3));
+      },
+      eat(u, k) {
+        const w = suave01(0, .13, u) * (1 - suave01(.87, 1, u)), b = suave01(.16, .32, u) * (1 - suave01(.66, .82, u)), v = .35 + .75 * suave01(.32, .44, u) * (1 - suave01(.60, .70, u)), S = sueloMundo().invert(), H = bonesMap.Head, boca = new THREE.Vector3(...BOCA).applyMatrix4(H.matrixWorld).applyMatrix4(S);
+        const a = new THREE.Vector3(0, Math.cos(v), -Math.sin(v)).transformDirection(H.matrixWorld).transformDirection(S), f = new THREE.Vector3(-.8, .1, .5), borde = _uV().crossVectors(a, new THREE.Vector3(1, 0, 0)).normalize();
+        const arriba = boca.addScaledVector(a, -.066 * k).addScaledVector(borde, .036 * k), abajo = new THREE.Vector3(.23, 1.17, .34).multiplyScalar(k); arriba.lerp(abajo, 1 - b).add(new THREE.Vector3(.05, 0, .10).multiplyScalar(4 * b * (1 - b)));
+        llevaMano('L', arriba, a.lerp(new THREE.Vector3(0, 1, 0), 1 - b).normalize(), f, .036, w, new THREE.Vector3(.75, -.7, .1));
+      },
+      water(u, k) {
+        const w = vierte(u), S = sueloMundo().invert(), M = manoMundo('R'), z = new THREE.Vector3(0, 0, 1).transformDirection(M).transformDirection(S); z.y = 0; z.normalize(); const p = agarre('R', .0125).p.applyMatrix4(M).applyMatrix4(S), g = .62 * w, a = z.clone().multiplyScalar(Math.cos(g)); a.y = -Math.sin(g); const f = z.clone().multiplyScalar(-Math.sin(g)); f.y = -Math.cos(g);
+        llevaMano('R', p, a, f, .0125, .85 * w, new THREE.Vector3(-.7, -.7, 0));
+      }
+    };
+    const BOCA = [0, .075, .155], vierte = u => suave01(.10, .20, u) * (1 - suave01(.80, .90, u));
+    // Sitio de cada objeto en el mundo, con el esqueleto ya puesto
+    function matrizUtil(u, t) {
+      const k = escalaUtil(), M = new THREE.Matrix4(), e = new THREE.Vector3(k, k, k), Q = new THREE.Quaternion(), q = new THREE.Quaternion(), S = sueloMundo();
+      if (u.modo === 'suelo') return M.compose(_uV().setFromMatrixPosition(S), Q.setFromRotationMatrix(S), e);
+      const rs = Q.setFromRotationMatrix(S).clone(), haz = (p, r) => M.compose(p, r, e);
+      if (u.modo === 'palmas') { const a = agarre('L', .004).p.applyMatrix4(manoMundo('L')), b = agarre('R', .004).p.applyMatrix4(manoMundo('R')), d = a.clone().sub(b).applyQuaternion(rs.clone().invert()), y = Math.atan2(-d.z, d.x), z = Math.atan2(d.y, Math.hypot(d.x, d.z)); rs.multiply(q.setFromEuler(new THREE.Euler(0, y * .8, z * .8, 'YZX'))); return haz(a.add(b).multiplyScalar(.5).add(new THREE.Vector3(0, .012 * k, -.10 * k).applyQuaternion(rs)), rs); }
+      const H = manoMundo(u.lado), p = agarre(u.lado, u.r).p.applyMatrix4(H);
+      if (u.modo === 'mano') { Q.setFromRotationMatrix(new THREE.Matrix4().extractRotation(H)).multiply(q.setFromAxisAngle(_uV().set(1, 0, 0), Math.PI / 2 + (u.giro || 0))); return haz(p, Q); }
+      const z = new THREE.Vector3(0, 0, 1).transformDirection(H).applyQuaternion(rs.clone().invert()); return haz(p, rs.multiply(q.setFromEuler(new THREE.Euler(u.vierte ? .62 * vierte(t) : 0, Math.atan2(z.x, z.z), 0, 'YXZ'))));
+    }
+    const abreTapa = t => -1.75 * suave01(.40, .60, t);
+    // Dedos cerrados sobre lo que sujetan: { L: {wrap|curl}, R: … }
+    function dedosDe(L) { const o = {}; L.forEach(u => { if (!u.lado) return; const g = u.curva != null ? { curl: u.curva } : { wrap: agarre(u.lado, u.r).r }; o[u.lado] = g; if (u.otra) o[u.lado === 'R' ? 'L' : 'R'] = g; }); return o; }
+    function ponUtiles() {
+      const a = STATE.currentAnim, L = mannequinRoot && mannequinRoot.userData.isCreadorNative && bonesMap.hand_R ? utilesDe(a) : []; if (!L.length && !UTILES.grupo) return; if (!UTILES.piezas) { if (L.length) cargaUtiles(); }
+      const u = window._vidaU || 0; if (L.length) { if (POSTURA[a] && L.some(x => x.lado)) { POSTURA[a](u, escalaUtil()); mannequinRoot.updateMatrixWorld(true); } if (UTILES.piezas) Object.entries(dedosDe(L)).forEach(([l, g]) => requestHandGrip(l, g)); }
+      if (!UTILES.piezas) return; if (!UTILES.grupo) { UTILES.grupo = new THREE.Group(); UTILES.grupo.name = 'Utiles'; scene.add(UTILES.grupo); }
+      const hoy = new Set(L.map(x => x.obj)); UTILES.grupo.children.forEach(o => { o.visible = hoy.has(o.name); });
+      L.forEach(x => { let o = UTILES.puestos.get(x.obj); if (!o) { if (!UTILES.piezas[x.obj]) return; o = UTILES.piezas[x.obj].clone(); UTILES.puestos.set(x.obj, o); UTILES.grupo.add(o); } matrizUtil(x, u).decompose(o.position, o.quaternion, o.scale); if (x.obj === 'cofre') { const t = o.getObjectByName('cofre_tapa'); if (t) t.rotation.x = -abreTapa(u); } });
+    }
+    // Para el .glb: cuelga los objetos de sus huesos y graba, animación por animación, dónde van, si se ven y cómo se cierran los dedos
+    const ARTICULA_MANO = ['Finger1', 'Finger2', 'Finger3', 'Finger4'].flatMap(f => [f, f + '_Mid', f + '_Distal']).concat('Thumb', 'Thumb_Distal');
+    function clipsConUtiles(clips) {
+      const CH = window.CreadorHumano, uso = new Map(clips.map(c => [c.name, utilesDe(c.name)])), todos = new Map(); uso.forEach(L => L.forEach(u => todos.set(u.obj, u))); if (!todos.size || !UTILES.piezas || !CH || !bonesMap.hand_R) return { clips, quita() { } };
+      const nodos = new Map(); todos.forEach((u, n) => { const g = new THREE.Group(), o = UTILES.piezas[n]; g.name = 'Util_' + n; g.userData.util = true; (u.lado ? bonesMap['Wrist_' + u.lado] : mannequinRoot).add(g); const c = o.clone(); c.position.set(0, 0, 0); g.add(c); const t = c.getObjectByName('cofre_tapa'); if (t) t.name = 'Util_cofre_tapa'; nodos.set(n, g); });
+      const era = STATE.currentAnim, pose = Object.values(bonesMap).filter(Boolean).map(b => [b, b.position.clone(), b.quaternion.clone()]), brazos = ['L', 'R'].flatMap(l => ['Shoulder', 'UpperArm', 'Elbow', 'Forearm', 'Wrist'].map(n => n + '_' + l)).filter(n => bonesMap[n]);
+      const pista = (T, n, p, V, k) => { let igual = true; for (let i = k; i < V.length && igual; i++) igual = Math.abs(V[i] - V[i % k]) < 2e-5; const C = k === 4 ? THREE.QuaternionKeyframeTrack : THREE.VectorKeyframeTrack; return igual ? new C(n + p, [T[0], T[T.length - 1]], [...V.slice(0, k), ...V.slice(0, k)]) : new C(n + p, T, V); };
+      const mete = (V, q) => { const m = V.length; let s = 1; if (m && V[m - 4] * q.x + V[m - 3] * q.y + V[m - 2] * q.z + V[m - 1] * q.w < 0) s = -1; V.push(q.x * s, q.y * s, q.z * s, q.w * s); };
+      const manos = [...uso.values()].some(L => Object.keys(dedosDe(L)).length) ? ['L', 'R'] : []; const abiertas = manos.flatMap(l => { CH.setHandCurl(l, .12); return ARTICULA_MANO.map(d => mannequinRoot.getObjectByName(`Hand_${l}_${d}`)).filter(Boolean).map(b => [l, b.name, b.quaternion.toArray()]); });
+      try {
+        clips = clips.map(clip => {
+          const L = uso.get(clip.name), base = clip.tracks.find(t => t.name === 'Shoulder_R.quaternion'), T = base ? Array.from(base.times) : [0, clip.duration], pistas = []; let fuera = new Set();
+          nodos.forEach((g, n) => { if (!L.some(u => u.obj === n)) pistas.push(new THREE.VectorKeyframeTrack(g.name + '.scale', [0, clip.duration], [1e-4, 1e-4, 1e-4, 1e-4, 1e-4, 1e-4])); });
+          if (L.length && base) {
+            const D = L.map(u => ({ u, g: nodos.get(u.obj), P: [], Q: [], S: [] })), A = new Map(brazos.map(n => [n, []])), tapa = [], post = POSTURA[clip.name], p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3(), M = new THREE.Matrix4(); STATE.currentAnim = clip.name;
+            T.forEach(t => {
+              restoreBindPose(); CH.applyPoseTransformations(CH.evaluateGameAnimation(clip.name, Math.min(t, clip.duration - 1e-4), 'apose')); mannequinRoot.updateMatrixWorld(true); const u = window._vidaU || 0;
+              if (post) { post(u, escalaUtil()); mannequinRoot.updateMatrixWorld(true); brazos.forEach(n => mete(A.get(n), bonesMap[n].quaternion)); }
+              D.forEach(d => { M.copy(d.g.parent.matrixWorld).invert().multiply(matrizUtil(d.u, u)).decompose(p, q, s); d.P.push(p.x, p.y, p.z); mete(d.Q, q); d.S.push(s.x, s.y, s.z); }); tapa.push(...new THREE.Quaternion().setFromAxisAngle(_uV().set(1, 0, 0), -abreTapa(u)).toArray());
+            });
+            D.forEach(d => pistas.push(pista(T, d.g.name, '.position', d.P, 3), pista(T, d.g.name, '.quaternion', d.Q, 4), pista(T, d.g.name, '.scale', d.S, 3))); if (L.some(u => u.obj === 'cofre')) pistas.push(pista(T, 'Util_cofre_tapa', '.quaternion', tapa, 4));
+            if (post) { fuera = new Set(brazos); brazos.forEach(n => pistas.push(pista(T, n, '.quaternion', A.get(n), 4))); }
+            Object.entries(dedosDe(L)).forEach(([l, g]) => { if (g.wrap != null && CH.setHandWrap) CH.setHandWrap(l, g.wrap); else CH.setHandCurl(l, g.curl); ARTICULA_MANO.forEach(d => { const b = mannequinRoot.getObjectByName(`Hand_${l}_${d}`); if (b) pistas.push(new THREE.QuaternionKeyframeTrack(b.name + '.quaternion', [0, clip.duration], [...b.quaternion.toArray(), ...b.quaternion.toArray()])); }); });
+          }
+          const cerradas = L.length && base ? dedosDe(L) : {}; abiertas.forEach(([l, n, q]) => { if (!cerradas[l]) pistas.push(new THREE.QuaternionKeyframeTrack(n + '.quaternion', [0, clip.duration], [...q, ...q])); });
+          const c = new THREE.AnimationClip(clip.name, clip.duration, clip.tracks.filter(t => !fuera.has(t.name.replace('.quaternion', ''))).concat(pistas)); c.userData = clip.userData; return c;
+        });
+      } finally {
+        STATE.currentAnim = era; pose.forEach(([b, p, q]) => { b.position.copy(p); b.quaternion.copy(q); }); ['L', 'R'].forEach(l => CH.setHandCurl(l, .12)); mannequinRoot.updateMatrixWorld(true);
+      }
+      return { clips, quita() { nodos.forEach(g => g.parent.remove(g)); } };
+    }
+    // Pesos de los dedos: cada punto de la mano (o del guante) sigue a lo que sigue la piel que tiene más cerca
+    function pesosDedos(huesos) {
+      const C = .012, R = { L: new Map(), R: new Map() }, v = new THREE.Vector3(), clave = (a, b, c) => a * 73856093 ^ b * 19349663 ^ c * 83492791, idx = new Map(huesos.map((h, i) => [h.name, i])); let hay = false;
+      ['L', 'R'].forEach(l => { const mano = bonesMap['hand_' + l], d = mano && EXTREMOS.manos.get(mano); if (!d) return; const P = d.m.geometry.attributes.position, U = EXTREMOS.datos.Mano.hue.array; d.m.updateWorldMatrix(true, false); for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P, i).applyMatrix4(d.m.matrixWorld); const W = []; for (let k = 0; k < 2; k++) { const h = d.H[U[i * 4 + k]], w = U[i * 4 + 2 + k]; if (w > .004) W.push([h && idx.has(h.name) ? idx.get(h.name) : -1, w]); } const c = clave(Math.floor(v.x / C), Math.floor(v.y / C), Math.floor(v.z / C)); if (!R[l].has(c)) R[l].set(c, []); R[l].get(c).push([v.x, v.y, v.z, W]); hay = true; } });
+      return hay ? (x, y, z, l) => { let m = null, D = 4e-4; const a = Math.floor(x / C), b = Math.floor(y / C), c = Math.floor(z / C); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) for (const q of R[l].get(clave(a + i, b + j, c + k)) || []) { const d = (q[0] - x) ** 2 + (q[1] - y) ** 2 + (q[2] - z) ** 2; if (d < D) { D = d; m = q[3]; } } return m; } : null;
     }
     function updateClothSimulation(delta) {
       if (!exportBusy) { asentarHombreras(); doblaRodillas(); }
@@ -41631,9 +41761,9 @@
 
     // En la descarga van las comunes, los tres golpes normales y las habilidades de su arma. Un aldeano sin arma, solo las comunes.
     // Lo que hace un aldeano: lo de todos y lo de su oficio
-    const ANIM_VIDA = ["sit_down", "sit_idle", "sit_talk", "stand_up", "talk", "arms_crossed", "say_no", "thumbs_up", "use", "pick_up", "eat", "dance"], ANIM_OFICIO = ["carry", "push", "phone", "harvest", "plant", "water", "chop", "repair", "counter_call", "open_chest"];
+    const ANIM_VIDA = ["sit_down", "sit_idle", "sit_talk", "stand_up", "talk", "arms_crossed", "say_no", "thumbs_up", "use", "pick_up", "eat", "dance"], ANIM_OFICIO = ["carry", "push", "phone", "harvest", "hoe", "plant", "water", "chop", "repair", "counter_call", "open_chest"];
     const TAREAS = {
-      campesino: ['harvest', 'plant', 'water', 'carry', 'push'], herrero: ['repair', 'carry', 'push'], tabernero: ['counter_call', 'carry', 'open_chest'], mercader: ['counter_call', 'open_chest', 'carry'], herbolario: ['harvest', 'plant', 'water', 'counter_call'],
+      campesino: ['hoe', 'harvest', 'plant', 'water', 'carry', 'push'], herrero: ['repair', 'carry', 'push'], tabernero: ['counter_call', 'carry', 'open_chest'], mercader: ['counter_call', 'open_chest', 'carry'], herbolario: ['harvest', 'plant', 'water', 'counter_call'],
       lenador: ['chop', 'carry', 'repair'], cazador: ['chop', 'harvest', 'open_chest', 'carry'], aldeana: ['harvest', 'water', 'carry', 'counter_call'], mod_worker: ['repair', 'push', 'carry', 'phone'], mod_casual_denim: ['phone', 'carry', 'repair']
     };
     function tareasDe(o) { return o ? TAREAS[o.professionId] || (/^mod_|modern/.test(String(o.professionId)) ? ['phone', 'carry'] : ['harvest', 'carry', 'water']) : []; }
@@ -41793,14 +41923,15 @@
       });
       guarda.forEach(([n, p, q, s]) => { n.position.copy(p); n.quaternion.copy(q); n.scale.copy(s); }); root.updateMatrixWorld(true);
     }
+    const conDedos = root => Boolean(root.getObjectByName('Hand_R_Finger1') || root.getObjectByName('Hand_L_Finger1'));
     function articulaPersonaje(sal, clips) {
       const root = sal.scene; root.updateMatrixWorld(true); const J = {}, H = {}; root.traverse(n => { if (HUESOS_PIEL.includes(n.name) && !n.isMesh) { H[n.name] = n; J[n.name] = new THREE.Vector3().setFromMatrixPosition(n.matrixWorld); } });
       if (HUESOS_PIEL.some(h => !H[h])) return sal; const conFalda = { si: false }, pesos = campoPesos(J, conFalda), piezas = [], v = new THREE.Vector3(), nm = new THREE.Matrix3();
       root.traverse(m => {
-        if (!m.isMesh) return; const casa = m.parent.name; if (!H[casa] && !/^(Pelvis|Hip_|Knee_|Shoulder_|Elbow_)/.test(casa) && m.parent !== root) return; if (m.userData.arma) return;
+        if (!m.isMesh) return; const dedo = /^Hand_[LR]_(Finger|Thumb)/.test(m.parent.name) ? m.parent.name : null, casa = dedo || /^hand_[LR]$/.test(m.parent.name) ? 'Wrist_' + m.parent.name.split('_')[1] : m.parent.name; if (!H[casa] && !/^(Pelvis|Hip_|Knee_|Shoulder_|Elbow_)/.test(casa) && m.parent !== root) return; if (m.userData.arma) return;
         const g = m.geometry, P = g.attributes.position.array.slice(), N = g.attributes.normal.array.slice(); nm.getNormalMatrix(m.matrixWorld);
         for (let i = 0; i < P.length; i += 3) { v.fromArray(P, i).applyMatrix4(m.matrixWorld).toArray(P, i); v.fromArray(N, i).applyMatrix3(nm).normalize().toArray(N, i); }
-        const c = casa.replace('Pelvis', 'Torso').replace('Hip_', 'Thigh_').replace('Knee_', 'Shin_').replace('Shoulder_', 'UpperArm_').replace('Elbow_', 'Forearm_'); piezas.push({ m, casa: H[c] ? c : 'Torso', nom: m.userData.origen || m.material.name, blando: !!m.userData.blando, tela: !!m.userData.tela, pos: P, nor: N, idx: Array.from(g.index.array), uv: g.attributes.uv && g.attributes.uv.array, col: g.attributes.color && g.attributes.color.array });
+        const c = casa.replace('Pelvis', 'Torso').replace('Hip_', 'Thigh_').replace('Knee_', 'Shin_').replace('Shoulder_', 'UpperArm_').replace('Elbow_', 'Forearm_'); piezas.push({ m, dedo, casa: H[c] ? c : 'Torso', nom: m.userData.origen || m.material.name, blando: !!m.userData.blando, tela: !!m.userData.tela, pos: P, nor: N, idx: Array.from(g.index.array), uv: g.attributes.uv && g.attributes.uv.array, col: g.attributes.color && g.attributes.color.array });
       });
       // 0. Rodillas y codos: las dos mitades acaban en la misma superficie, sin escalón
       for (const l of ['L', 'R']) for (const [h1, h2] of [['Thigh_', 'Shin_'], ['UpperArm_', 'Forearm_']]) {
@@ -41871,6 +42002,14 @@
         conFalda.si = true; for (const l of ['L', 'R']) { const b = new THREE.Object3D(); b.name = 'Falda_' + l; H['Thigh_' + l].add(b); b.position.copy(H['Thigh_' + l].worldToLocal(J['Shin_' + l].clone())); huesos.push(b); }
         root.updateMatrixWorld(true); grabaFalda(root, clips, { L: huesos[huesos.length - 2], R: huesos[huesos.length - 1] }, J, Math.max(.05, rodilla - bajo), piso);
       }
+      piezas.filter(z => z.blando && z.col && /^Piel_antebrazo/.test(z.nom) && /^Forearm/.test(z.casa)).forEach(z => {
+        const l = z.casa.slice(-1), W = J['Wrist_' + l], d = W.clone().sub(J['Forearm_' + l]).normalize(), n = z.pos.length / 3, t = i => (z.pos[i * 3] - W.x) * d.x + (z.pos[i * 3 + 1] - W.y) * d.y + (z.pos[i * 3 + 2] - W.z) * d.z, m = [0, 0, 0]; let c = 0; for (let i = 0; i < n; i++) { const q = t(i); if (q > -.075 && q < -.038) { c++; for (let k = 0; k < 3; k++) m[k] += z.col[i * 3 + k]; } } if (!c) return;
+        z.col = Float32Array.from(z.col); for (let i = 0; i < n; i++) { const w = THREE.MathUtils.smoothstep(t(i), -.055, -.030), f = 1 - .05 * THREE.MathUtils.smoothstep(t(i), -.05, 0); for (let k = 0; k < 3; k++) z.col[i * 3 + k] += (m[k] / c * f - z.col[i * 3 + k]) * w; }
+      });
+      // Los dedos cuelgan directamente de la muñeca y sin escalas, que Blender y otros programas no admiten en los huesos
+      for (const l of ['L', 'R']) { const m = root.getObjectByName('hand_' + l), w = H['Wrist_' + l]; if (!m || !m.children.some(c => /^Hand_[LR]_(Finger|Thumb)/.test(c.name))) continue; m.updateMatrix(); const e = m.scale.x; [...m.children].forEach(c => { if (c.isMesh) return; c.position.applyMatrix4(m.matrix); c.traverse(n => { if (n !== c && !n.isMesh) n.position.multiplyScalar(e); }); w.add(c); }); if (!m.children.length) m.parent.remove(m); } root.updateMatrixWorld(true);
+      const dedos = []; if (conDedos(root)) ['L', 'R'].forEach(l => ARTICULA_MANO.forEach(d => { const b = root.getObjectByName(`Hand_${l}_${d}`); if (b) { huesos.push(b); dedos.push(b); } })); const deDedo = dedos.length ? pesosDedos(huesos) : null;
+      const reparteDedos = (W, z, i) => { const l = z.casa.slice(-1), iw = HUESOS_PIEL.indexOf('Wrist_' + l), q = W.find(e => e[0] === iw), m = q && deDedo(z.pos[i * 3], z.pos[i * 3 + 1], z.pos[i * 3 + 2], l); if (!m) return W; const S = new Map(); m.forEach(([h, w]) => { const j = h < 0 ? iw : h; S.set(j, (S.get(j) || 0) + w * q[1]); }); return W.filter(e => e !== q).concat([...S]); };
       const esqueleto = new THREE.Skeleton(huesos), grupos = new Map(), enRoot = root.matrixWorld.clone().invert();
       const tipo = z => /^Manga/.test(z.nom) ? 'manga' : /Calzon_Aldea/.test(z.nom) ? 'pantalon' : z.tela || /^Fald/.test(z.nom) ? 'falda' : '';
       piezas.forEach(z => { if (!z.idx.length) { z.m.parent.remove(z.m); return; } const k = z.m.material.uuid; if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(z); });
@@ -41881,7 +42020,7 @@
           for (const i of z.idx) {
             if (re[i] < 0) {
               re[i] = nv++; for (let k = 0; k < 3; k++) { P.push(z.pos[i * 3 + k]); N.push(z.nor[i * 3 + k]); } if (z.uv) U.push(z.uv[i * 2], z.uv[i * 2 + 1]); if (z.col) for (let k = 0; k < 3; k++) C.push(Math.max(0, Math.min(1, z.col[i * 3 + k])));
-              const W = z.blando ? [...pesos(v.fromArray(z.pos, i * 3), z.casa, tp)].sort((a, b) => b[1] - a[1]).slice(0, 4) : [[HUESOS_PIEL.indexOf(z.casa), 1]], s = W.reduce((a, q) => a + q[1], 0) || 1;
+              const W = z.dedo && dedos.length ? [[huesos.findIndex(h => h.name === z.dedo), 1]] : z.blando ? (q => deDedo && /^Wrist/.test(z.casa) ? reparteDedos(q, z, i) : q)([...pesos(v.fromArray(z.pos, i * 3), z.casa, tp)]).sort((a, b) => b[1] - a[1]).slice(0, 4) : [[HUESOS_PIEL.indexOf(z.casa), 1]], s = W.reduce((a, q) => a + q[1], 0) || 1;
               for (let k = 0; k < 4; k++) { JO.push(W[k] ? W[k][0] : 0); WE.push(W[k] ? W[k][1] / s : 0); }
             }
             I.push(re[i]);
@@ -42083,7 +42222,7 @@
       const v = new THREE.Vector3(), nv = new THREE.Vector3();
       const s2l = (c) => (c < 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
       const telas = new Set(CLOTH_SIM_ENTRIES.flatMap(e => e.meshData.map(d => d.mesh))), armas = new Set(slotArmorMeshes.weapon || []), pielCuerpo = new Set(bodySkinMeshes);
-      const datosPiel = (n, m) => { let arma = false; for (let p = n; p && p !== root; p = p.parent) if (armas.has(p)) arma = true; const origen = /_Aldea_/.test(n.name) ? n.name : m.name || n.name; return { origen, arma, tela: telas.has(n), blando: !arma && (telas.has(n) || pielCuerpo.has(n) || /_Aldea|^Piel_/.test(origen)) }; };
+      const datosPiel = (n, m) => { let arma = false; for (let p = n; p && p !== root; p = p.parent) if (armas.has(p) || p.userData.util) arma = true; const origen = /_Aldea_/.test(n.name) ? n.name : m.name || n.name; return { origen, arma, tela: telas.has(n), blando: !arma && (telas.has(n) || pielCuerpo.has(n) || /_Aldea|^Piel_/.test(origen)) }; };
       const addGeometry = (node, mat, geo, relM, start, count, dp) => {
         const bk = node.uuid + '|' + mat.uuid + '|' + dp.origen + dp.tela + dp.blando + dp.arma;
         if (!buckets.has(bk)) buckets.set(bk, { node, mat, dp, pos: [], nor: [], uv: [], col: [], idx: [] });
@@ -42406,13 +42545,14 @@
       if (typeof THREE.GLTFExporter === 'undefined' || !mannequinRoot) { showToast("Exportador no disponible"); return; }
       showToast(alta ? 'Preparando el archivo…' : 'Preparando GLB ligero…');
       flushPaintedBake();
-      loadMeshoptSimplifier().then((MS) => {
+      Promise.all([loadMeshoptSimplifier(), cargaUtiles()]).then(([MS]) => {
         const restoreBow = prepareBowForExport();
         try {
           if (typeof restoreBindPose === 'function') restoreBindPose();
           if (typeof restoreAllClothRestPose === 'function') restoreAllClothRestPose();
-          const clips = getLightExportClips(alta || !todasLasAnimaciones ? 30 : 15);
+          const conU = armorOnly ? { clips: getLightExportClips(alta || !todasLasAnimaciones ? 30 : 15), quita() { } } : clipsConUtiles(getLightExportClips(alta || !todasLasAnimaciones ? 30 : 15)), clips = conU.clips;
           const built = buildLightweightExportScene({ armorOnly, maxTex: alta ? 2048 : 512, clips, simplifyRatio: MS && !alta ? 0.5 : 1.0, simplifyError: 0.0025 });
+          conU.quita(); built.scene.traverse(n => { if (/^Util_/.test(n.name) && n.name !== 'Util_cofre_tapa' && !n.isMesh) n.scale.setScalar(1e-4); });      // sin animación no se ven
           restoreBow();                      // la escena ligera ya es una copia: el arco del visor vuelve a su sitio
           const exporter = new THREE.GLTFExporter();
           exporter.parse(built.scene, async (rawGlb) => {
@@ -46970,11 +47110,15 @@ const MOVIMIENTO = { idle: [2.5000, 30, 'FPor8U///n6TEAoADADrfkD7/f/9/+h/4wlADAU
 const MOV_HUESOS = ['pelvisRot', 'torsoRot', 'neckRot', 'head', 'shoulderL', 'shoulderR', 'elbowL', 'elbowR', 'wristL', 'wristR', 'hipL', 'hipR', 'kneeL', 'kneeR', 'ankleL', 'ankleR'];
 const _movQ = new THREE.Quaternion(), _movE = new THREE.Euler();
 // ---- Vida diaria y oficios: ciclos que se repiten solos, y gestos que empiezan y acaban de pie en reposo
-const VIDA = {"sit_down": "Sentarse", "sit_idle": "Sentado", "sit_talk": "Sentado charlando", "stand_up": "Levantarse", "talk": "Charlar", "arms_crossed": "Brazos cruzados", "say_no": "Decir que no", "thumbs_up": "Dar el visto bueno", "use": "Usar o señalar", "pick_up": "Coger algo", "eat": "Comer o beber", "dance": "Bailar", "carry": "Llevar una carga", "push": "Empujar", "phone": "Hablar por teléfono", "harvest": "Cosechar", "plant": "Sembrar", "water": "Regar", "chop": "Talar", "repair": "Reparar", "counter_call": "Atender en el mostrador", "open_chest": "Abrir un cofre"};
-const _CICLO = new Set(['sit_idle', 'sit_talk', 'talk', 'arms_crossed', 'dance', 'carry', 'push', 'phone', 'chop', 'counter_call']);
-Object.keys(VIDA).forEach(k => { GAME_ANIMATIONS[k] = { name: VIDA[k], category: 'Vida diaria', duration: MOVIMIENTO[k][0] }; });
+const VIDA = {"sit_down": "Sentarse", "sit_idle": "Sentado", "sit_talk": "Sentado charlando", "stand_up": "Levantarse", "talk": "Charlar", "arms_crossed": "Brazos cruzados", "say_no": "Decir que no", "thumbs_up": "Dar el visto bueno", "use": "Usar o señalar", "pick_up": "Coger algo", "eat": "Comer o beber", "dance": "Bailar", "carry": "Llevar una carga", "push": "Empujar", "phone": "Hablar por teléfono", "harvest": "Cosechar", "hoe": "Cavar con la azada", "plant": "Sembrar", "water": "Regar", "chop": "Talar", "repair": "Reparar", "counter_call": "Atender en el mostrador", "open_chest": "Abrir un cofre"};
+const _CICLO = new Set(['sit_idle', 'sit_talk', 'talk', 'arms_crossed', 'dance', 'carry', 'push', 'phone', 'chop', 'counter_call', 'hoe']);
+// La biblioteca no trae a nadie cavando: el cuerpo se agacha como al cosechar y los brazos los guía la azada. Beber va despacio.
+const VIDA_T = k => k === 'hoe' ? 2.1 : MOVIMIENTO[k][0] * (k === 'eat' ? 2.4 : 1);
+const VIDA_P = (k, t) => k === 'hoe' ? poseMov('harvest', cavaDobla(t / VIDA_T(k))) : poseMov(k, k === 'eat' ? t / 2.4 : t);
+const cavaDobla = u => { const c = [[0, .36], [.36, .13], [.46, .11], [.60, .44], [.68, .46], [1, .36]]; let i = 0; while (i < c.length - 2 && u >= c[i + 1][0]) i++; return c[i][1] + (c[i + 1][1] - c[i][1]) * _suave((u - c[i][0]) / (c[i + 1][0] - c[i][0])); };
+Object.keys(VIDA).forEach(k => { GAME_ANIMATIONS[k] = { name: VIDA[k], category: 'Vida diaria', duration: VIDA_T(k) }; });
 function ponVida(clave, time, state) {
-  const T = MOVIMIENTO[clave][0], espera = clave === 'sit_down' || clave === 'stand_up' ? 1.2 : 0, t = Math.min(time % (T + espera), T), quieto = poseMov('idle', 0), en = x => _suave(x / .18); let P = poseMov(clave, t);
+  const T = VIDA_T(clave), espera = clave === 'sit_down' || clave === 'stand_up' ? 1.2 : 0, t = Math.min(time % (T + espera), T), quieto = poseMov('idle', 0), en = x => _suave(x / .18); let P = VIDA_P(clave, t); window._vidaU = t / T;
   if (clave === 'sit_down') P = mezclaPose(mezclaPose(quieto, P, en(t)), poseMov('sit_idle', 0), en(t - T + .18));      // enlaza de pie con sentado
   else if (clave === 'stand_up') P = mezclaPose(mezclaPose(poseMov('sit_idle', 0), P, en(t)), quieto, en(t - T + .18));
   else if (!_CICLO.has(clave)) P = mezclaPose(quieto, P, Math.min(en(t), en(T - t)));
@@ -53196,6 +53340,7 @@ function resetCharacter() {
         applyTwoHandedWeaponIK();
         updateArchery(delta);
         if (mannequinRoot) mannequinRoot.updateMatrixWorld(true);
+        ponUtiles();
         updateCombatVFX(LAST_COMBAT_VFX_PAYLOAD, delta);
         updateBowSkillVFX(delta);
         applyHandGrip();
