@@ -103,6 +103,9 @@ def rampas(T):
     def antes():
         if cual == 'hombrera':                     # charretera: plato de latón y flecos de canutillo
             OR_, FL = vo.zonas(T, 'hombrera_asesino', 2); vo.pinta(T, OR_, 'metal', ORO); vo.pinta(T, FL, 'cuerda', ORO * .95)
-            c = np.array([.092, .000, .072]); vo.tubo(T, 'plato', [c + (0, 0, -.012), c + (.003, 0, -.004), c + (.005, 0, .004), c + (.006, 0, .007)], [.070, .078, .064, .004], OR_, '', 21, 6); vo.aro(T, 'canto', c + (.002, 0, -.005), .075, .0070, OR_, '', 'z', 33, 7)
-            for i in range(19): a = np.radians(-118 + 236 * i / 18); q = c + np.array([.074 * np.cos(a), .074 * np.sin(a), -.008]); o = np.array([np.cos(a), np.sin(a), 0]); vo.tubo(T, f'fleco{i}', [q, q + o * .012 + (0, 0, -.022), q + o * .015 + (0, 0, -.066 - .006 * (i % 2))], [.0060, .0066, .0060], FL, '', 7, 6)
+            g = np.radians(36); X, Z = np.array([np.cos(g), 0, -np.sin(g)]), np.array([np.sin(g), 0, np.cos(g)]); c = np.array([.074, .000, .088])      # tumbada sobre el hombro, cayendo hacia fuera
+            disco = lambda R, z, n=41: [c + Z * z + X * R * np.cos(a) + np.array([0, R * np.sin(a), 0]) for a in np.linspace(0, 2 * np.pi, n)]
+            vo.tubo(T, 'plato', [c - Z * .012, c - Z * .002, c + Z * .006, c + Z * .010], [.066, .074, .052, .004], OR_, '', 25, 6); vo.tubo(T, 'canto', disco(.074, -.003), .0072, OR_, '', 7, 40); vo.tubo(T, 'canto2', disco(.050, .0065), .0036, OR_, '', 6, 40)
+            for i in range(27):
+                a = np.radians(-128 + 256 * i / 26); o = X * np.cos(a) + np.array([0, np.sin(a), 0]); q = c - Z * .007 + o * .073; b = np.array([-.42, 0, -.91]); vo.tubo(T, f'fleco{i}', [q, q + o * .007 + b * .020, q + o * .006 + b * (.062 + .005 * (i % 2))], [.0062, .0074, .0070], FL, '', 7, 6)
     T.antes = antes
