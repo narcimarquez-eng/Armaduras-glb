@@ -42173,7 +42173,7 @@
         let finalIdx = idx, fP = P, fN = N, fU = U, fC = C;
         // Simplificación con meshoptimizer (bordes y costuras UV bloqueados para no deformar las placas)
         const MS = window.MeshoptSimplifier;
-        if (simplifyRatio < 0.999 && !/^Cint/.test(b.dp.origen) && MS && MS.supported !== false && idx.length > 600) {
+        if (simplifyRatio < 0.999 && !/^(Cint|Falda)/.test(b.dp.origen) && MS && MS.supported !== false && idx.length > 600) {
           try {
             const target = Math.max(300, Math.floor(idx.length * simplifyRatio / 3) * 3);
             const res = MS.simplify(new Uint32Array(idx), new Float32Array(P), 3, target, simplifyError, ['LockBorder']);
