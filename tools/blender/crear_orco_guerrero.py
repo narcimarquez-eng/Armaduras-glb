@@ -8,25 +8,6 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from esqueleto_base import *
 
-NEGRO, PELAJE, FALDON = A([.345, .335, .330]), A([.50, .405, .290]), A([.255, .185, .135])
-def hierro(rem=(), tajos=(), rot=(), borde=.0, sem=0, canto=True, oxido=.55, tono=NEGRO): return chapa(rem, tajos, rot, borde, sem, oxido, tono, canto)
-grados = lambda a: np.degrees(np.angle(np.exp(1j * A(a))))
-
-
-def mechon(h, f, Lu, l, sem, tono=PELAJE, ancho=.0085, capas=((1.0, 0.0, .80), (.80, .007, .97), (.56, .013, 1.14))):
-    """Piel tupida: capas de mechones, cada una más corta y más clara. f(u, t, e): u de 0 a 1 a lo largo; t, metros hacia la punta; e, metros por encima."""
-    r = np.random.default_rng(sem)
-    for q, (k, e, luz) in enumerate(capas):
-        n = max(6, int(Lu / ancho / (1 + .25 * (q == 0)))); L = l * k; c = [(0, 0)]; x = 0.0
-        for i in range(n): w = Lu / n; m = L * (.70 + .36 * r.random() + .10 * np.sin(i * .9 + q * 2)); c += [(x, L * r.uniform(.42, .60)), (x + w * r.uniform(.25, .85), m)]; x += w
-        c += [(Lu, L * .5), (Lu, 0)]; c = [c[0]] + [p for p in c[1:] if p[1] > 0 or p[0] > Lu * .5]
-        def pinta(S, T, a, b, L=L, luz=luz): col, H, me, ru = pelo(tono * luz, sem + q)(S, T, a, b); return col * (.52 + .66 * np.clip(T / L, 0, 1)**.8)[..., None], H, me, ru
-        K.recorte(h, pinta, lambda S, T, e=e, L=L: f(S / Lu, T, e + .10 * T * (e > 0)), c, Lu, L * 1.25, .013, detalle=.9)
-
-
-def fuera_piel(c): [fuera(c, -k) for k in (1, 2, 3)]
-
-
 if CUAL == 'coraza':                               # -------- peto negro con nervio, launas en el vientre, correas en aspa y cuello de piel
     B_ = Polar(vec('Torso'), (0, .012), 1.10, 1.86, suav=2.6); saca = piel('Torso', 'Neck'); Y1, LA = 1.835, .21; a0 = np.pi / 2
     def casco(a, y, h=0.0): d = np.abs(grados(a)); lomo = .013 * np.exp(-(d / 7.)**2) * suave(1.44, 1.50, y) * suave(1.76, 1.70, y); vuelo = .012 * suave(1.34, 1.285, y); return B_.en(a, y, .015 + lomo + vuelo + h)

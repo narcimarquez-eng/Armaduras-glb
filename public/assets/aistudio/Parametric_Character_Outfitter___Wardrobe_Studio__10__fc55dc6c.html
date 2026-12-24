@@ -2438,6 +2438,18 @@
         colors: { secondaryColor: '#7a6a50', clothColor: '#1c1816', surfaceTexture: 'lion_painted' }
       },
       {
+        name: '★ Orco chamán (Blender)', enemigo: 'orco_chaman',
+        desc: 'Equipo del orco chamán, hecho en Blender a la medida de su cuerpo: manto de pieles con broches, collar de colmillos, pintura de guerra, brazales atados, cinto con calavera, colmillos y zurrones, faldón a jirones con delantal de piel, botas de piel y báculo con calavera de carnero y plumas',
+        gear: { underlayer: 0, helmet: 0, shoulders: 0, torso: 5, gloves: 0, belt: 0, tassets: 0, cuisses: 0, knees: 0, boots: 0, weapon: 85, shield: 0 },
+        texturePreset: 'dynasty_celestial_rose',
+        glow: '#8aff5a',
+        fit: { paintedLook: true, paintedDye: true,
+               blenderTorso: { idx: 79, torso: 5 }, blenderShoulders: { idx: 62, torso: 5 }, blenderGloves: { idx: 52, gloves: 0 },
+               blenderBelt: { idx: 56, belt: 0 }, blenderTassets: { idx: 62, tassets: 0 }, blenderBoots: { idx: 63, boots: 0 },
+               blenderWeapon: { idx: 119, weapon: 85 }, gemColor: '#5ac83a' },
+        colors: { secondaryColor: '#7a6a50', clothColor: '#1c1816', surfaceTexture: 'lion_painted' }
+      },
+      {
         name: '★ Caballero Dragón (Blender)', grado: 'SR', clase: 'pesada',
         desc: 'Armadura pesada completa hecha en Blender: coraza de obsidiana con alas plegadas y un corazón de brasa sujeto por garras, hombreras de cabeza de dragón con cuernos, brazales con espolones, cinto con el ojo del dragón, faldar de escamas y paños rojo sangre que se mueven al andar, quijotes, grebas con espolón, corona de cuernos y mandoble de fuego',
         gear: { underlayer: 1, helmet: 0, shoulders: 0, torso: 5, gloves: 0, belt: 0, tassets: 0, cuisses: 0, knees: 0, boots: 0, weapon: 2, shield: 0 },
@@ -9252,24 +9264,32 @@
 
     // Cada punto de la falda cae sobre su lado del muslo: los de delante por encima, los de detrás por debajo.
     // Solo cuenta la tela que cubre el muslo (por su largo desde la cintura); el resto cuelga desde la rodilla.
-    const _musloMed = { g: null, z: 0 };
-    function gruesoMuslo() {
-      const m = mannequinRoot && mannequinRoot.getObjectByName('Thigh_L_Mesh'); if (!m || !m.geometry) return 0;
-      if (_musloMed.g !== m.geometry) { m.geometry.computeBoundingBox(); _musloMed.g = m.geometry; _musloMed.z = m.geometry.boundingBox.max.z; } return _musloMed.z;
+    let musloFino = false;
+    function afinarMuslos() {
+      const f = STATE.fit.blenderTassets, fino = Boolean(f && STATE.fit.paintedLook && /^6[12]$/.test(f.idx) && (slotArmorMeshes.tassets || []).some(o => /Orco/.test(o.name)));
+      if (!fino && !musloFino) return; musloFino = fino;
+      ['L', 'R'].forEach(l => {
+        const piel = mannequinRoot.getObjectByName(`Thigh_${l}_Mesh`), h = piel && piel.parent; if (!h) return;
+        [piel, ...h.children.filter(o => o.isMesh && o.userData.ropaInterior)].forEach(m => {
+          const P = m.geometry.attributes.position, u = m.geometry.userData; if (Boolean(u.fino) === fino) return;
+          if (!u.entero) u.entero = P.array.slice(); u.fino = fino; const E = u.entero, s = l === 'L' ? 1 : -1, cx = -.032 * s, cz = .012;
+          for (let i = 0; i < P.count; i++) { const x = E[i * 3], y = E[i * 3 + 1], z = E[i * 3 + 2], k = fino ? 1 - .34 * THREE.MathUtils.smoothstep(y, -.42, -.27) : 1; P.setXYZ(i, cx + (x - cx) * k, y, cz + (z - cz) * k); }
+          P.needsUpdate = true; m.geometry.computeBoundingSphere(); m.geometry.computeBoundingBox();
+        });
+      });
     }
     function faldaPorDelante(entry, caps) {
-      const delante = gruesoMuslo() + .020;
       for (const cap of caps) {
         if (cap.role !== 'thigh') continue;
         const L = cap.a.distanceTo(cap.b); if (L < 1e-3) continue;
         const dx = (cap.b.x - cap.a.x) / L, dy = (cap.b.y - cap.a.y) / L, dz = (cap.b.z - cap.a.z) / L;
         let nx = -dz * dx, ny = -dz * dy, nz = 1 - dz * dz; const nl = Math.hypot(nx, ny, nz); if (nl < .15) continue; nx /= nl; ny /= nl; nz /= nl;
-        const lx = ny * dz - nz * dy, ly = nz * dx - nx * dz, lz = nx * dy - ny * dx, R0 = cap.r + (entry.tabardo ? .105 : .055), techo = cap.a.y + R0;
+        const lx = ny * dz - nz * dy, ly = nz * dx - nx * dz, lz = nx * dy - ny * dx, R0 = cap.r + (entry.tabardo ? .105 : .055), techo = cap.a.y + R0 * (musloFino ? .55 : 1);
         for (const nd of entry.nodes) {
           if (nd.pinned || cap.a.y - nd.rest.y > L * 1.04) continue;
-          const s = nd.rest.z > .03 ? 1 : (nd.rest.z < -.05 ? -1 : 0), R = s > 0 && delante > .165 ? Math.max(R0, delante) : R0; if (!s) continue;
-          const x = nd.cur.x - cap.a.x, y = nd.cur.y - cap.a.y, z = nd.cur.z - cap.a.z, lat = Math.abs(x * lx + y * ly + z * lz); if (lat >= R) continue;
-          const t = x * dx + y * dy + z * dz; if (t < -.06) continue;
+          const s = nd.rest.z > .03 ? 1 : (nd.rest.z < -.05 ? -1 : 0); if (!s) continue;
+          const x = nd.cur.x - cap.a.x, y = nd.cur.y - cap.a.y, z = nd.cur.z - cap.a.z, lat = Math.abs(x * lx + y * ly + z * lz), t = x * dx + y * dy + z * dz; if (t < -.06) continue;
+          const R = musloFino ? R0 * (.62 + .46 * THREE.MathUtils.smoothstep(t, .02, .20)) : R0; if (lat >= R) continue;
           const q = Math.max(0, Math.sqrt(R * R - lat * lat) - s * (x * nx + y * ny + z * nz)) * s;
           // y se reparte a lo largo del muslo, hasta la rodilla, en vez de amontonarse en la cadera
           const w = s > 0 ? Math.max(0, Math.min(L, cap.a.y - nd.rest.y) - t) * .45 : 0; if (!q && !w) continue;
@@ -37976,7 +37996,8 @@
     const ENEMIGOS = {
       esqueleto_arquero: { n: 'Esqueleto arquero', d: 'Tirador no muerto, con ojos de brasa', huesos: 1, conjunto: 'esqueleto_arquero', q: ['hombre', 'heroe', '#d8c9a4', '#ff2010', 'p_corto', ['#0c0b0d', '#2c2b30', '#6d6e78'], {}, {}] },
       esqueleto_guerrero: { n: 'Esqueleto guerrero', d: 'Soldado no muerto con la armadura oxidada', huesos: 1, conjunto: 'esqueleto_guerrero', q: ['hombre', 'heroe', '#d8c9a4', '#ff2010', 'p_corto', ['#0c0b0d', '#2c2b30', '#6d6e78'], {}, {}] },
-      orco_guerrero: { n: 'Orco guerrero', d: 'Bruto de vanguardia con cresta, hacha y escudo', conjunto: 'orco_guerrero', q: ['orco', 'orco', '#6c7a4e', '#b3261e', 'p_cresta', ['#0c0b0d', '#26211e', '#5a4c40'], {}, {}] }
+      orco_guerrero: { n: 'Orco guerrero', d: 'Bruto de vanguardia con cresta, hacha y escudo', conjunto: 'orco_guerrero', q: ['orco', 'orco', '#6c7a4e', '#b3261e', 'p_cresta', ['#0c0b0d', '#26211e', '#5a4c40'], {}, {}] },
+      orco_chaman: { n: 'Orco chamán', d: 'Hechicero de la horda, con pieles y báculo de calavera', conjunto: 'orco_chaman', q: ['orco', 'orco', '#77824a', '#c9a227', 'p_orco', ['#0c0b0d', '#2c2b30', '#6d6e78'], {}, { marca: 'garras', marca2: 'banda', marcaColor: '#e4e0d0', marcaF: .8 }] }
     };
     const cuerpoDeHuesos = (i) => { if (i) STATE.fit.blenderHuesos = { idx: i }; else delete STATE.fit.blenderHuesos; };
     function ponerPersonaje(o) {
@@ -42429,7 +42450,7 @@
             let res;
             if (web) {      // cuenta también el brillo y el dibujo de la tela, para que los bordados no se estiren
               const n = P.length / 3, at = new Float32Array(n * 5); for (let i = 0; i < n; i++) at.set([N[i * 3], N[i * 3 + 1], N[i * 3 + 2], U[i * 2], U[i * 2 + 1]], i * 5);
-              const [parte, error] = /^Ojos_Fuego/.test(b.mat.name) ? [1, 0] : /_Esqueleto/.test(b.mat.name) && /^(Carcaj|Arco|Nodo|Escudo|Espada|Yelmo)/.test(b.mat.name) ? [.5, .004] : pelo ? [.42, .012] : /^Piel_Rostro/.test(b.mat.name) ? [.35, .012] : /^Piel_/.test(b.mat.name) ? [.3, .015] : b.dp.tela || /^(Falda|Camisa|Faja|Tunica)/.test(b.dp.origen) || /^Oro_Adorno/.test(b.mat.name) ? [.4, .01] : [.12, .03]; MS.useExperimentalFeatures = true;
+              const [parte, error] = /^Ojos_Fuego/.test(b.mat.name) ? [1, 0] : /_Esqueleto/.test(b.mat.name) && /^(Carcaj|Arco|Nodo|Escudo|Espada|Yelmo)/.test(b.mat.name) ? [.5, .004] : /^(Bota|Brazal|Pieles|Hombrera|Coraza)_(Chaman|Guerrero)Orco/.test(b.mat.name) ? [.24, .008] : pelo ? [Math.min(.42, 54000 / idx.length), idx.length > 130000 ? .03 : .012] : /^Piel_Rostro/.test(b.mat.name) ? [.35, .012] : /^Piel_/.test(b.mat.name) ? [.3, .015] : b.dp.tela || /^(Falda|Camisa|Faja|Tunica)/.test(b.dp.origen) || /^Oro_Adorno/.test(b.mat.name) ? [.4, .01] : [.12, .03]; MS.useExperimentalFeatures = true;
               res = MS.simplifyWithAttributes(new Uint32Array(idx), new Float32Array(P), 3, at, 5, pelo ? [0, 0, 0, .1, .1] : [.06, .06, .06, .3, .3], Math.max(300, Math.floor(idx.length * parte / 3) * 3), error);
             } else res = MS.simplify(new Uint32Array(idx), new Float32Array(P), 3, target, simplifyError, ['LockBorder']);
             const sIdx = res[0];
@@ -53463,7 +53484,7 @@ function resetCharacter() {
         updateClothSimulation(delta);
         updateSignatureArmorAnimation(clock.getElapsed());
       }
-      esconderCarne();
+      esconderCarne(); afinarMuslos();
       controls.update();
       renderer.render(scene, camera);
     }
