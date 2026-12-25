@@ -8,27 +8,6 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from esqueleto_base import *
 
-PARDO, CLARO, FALDON2 = A([.40, .315, .225]), A([.56, .465, .345]), A([.275, .195, .140])
-
-
-def pintura(sem=0):
-    """Pintura de guerra: blanco de arcilla gastado, deja ver la piel."""
-    def f(S, T, Lu, Lv): a, b = r2(S, T * .25, 260, sem), r2(S, T, 60, sem + 3); c = mez(np.ones(S.shape + (1,)) * A([.80, .79, .72]), A([.42, .47, .32]), .65 * suave(.56, .72, a * .6 + b * .4)); return c, 0 * S, 0 * S, .85 + 0 * S
-    return f
-
-
-def brocha(h, f, L, w, sem):
-    """Trazo de brocha con los cabos deshilachados. f(s, t) → puntos sobre la piel, con s a lo largo."""
-    r = np.random.default_rng(sem); n = 5; t = np.linspace(0, w, n)
-    c = [(L * r.uniform(0, .06) if i % 2 else L * r.uniform(.10, .22), y) for i, y in enumerate(t[::-1])] + [(L * .5, w * r.uniform(-.06, .08))] + [(L * (1 - r.uniform(0, .06)) if i % 2 else L * (1 - r.uniform(.10, .25)), y) for i, y in enumerate(t)] + [(L * .5, w * r.uniform(.92, 1.06))]
-    K.recorte(h, pintura(sem), f, c, L, w, .012)
-
-
-def colmillo(h, P, r, sem=0, **k):
-    """Diente curvo con casquillo de cuero en la raíz."""
-    P = A(P); K.tubo(h, hueso(sem), P, [r * .85, r, r * .72, r * .06], 8, 9, **k); d = P[1] - P[0]; K.tubo(h, vendaje(CUERO * .9, .005), [P[0] - d * .10, P[0] + d * .12, P[0] + d * .42], [r * .75, r * 1.18, r * 1.12], 8, 4, detalle=.7)
-
-
 def calavera(h, C, H, ejes, cuernos=(), sem=0):
     """Calavera de carnero. C: coronilla; H: largo; ejes: columnas (derecha, arriba, frente)."""
     C, R = A(C, float), A(ejes, float); tt = [0, .03, .10, .20, .34, .46, .60, .75, .90, .97, 1]
@@ -109,8 +88,7 @@ elif CUAL in ('falda', 'cinturon'):
         j = en(0); calavera('Torso', P2[j] + A([0, .075, .028]), .165, np.stack([A([1, 0, 0]), A([0, .985, .17]), A([0, -.17, .985])], 1), (([[.20, -.10, -.02], [.40, -.02, -.02], [.52, .14, .02], [.50, .30, .08]], [.085, .070, .045, .006]),), 5)
         for g_, k, cl in ((-103, 1.30, 'z1'), (108, 1.18, 'z2')):      # zurrones
             j = en(g_); n = F[j] * [1, 0, 1]; n /= np.linalg.norm(n); x = np.cross([0, 1., 0], n); c = tela(np.arctan2(P[j][0], P[j][2] - .025), .105) + n * .040; sp = lambda v, e: np.sign(v) * np.abs(v)**e
-            def bolsa(U, V, h=0.0): b, t = -2 * np.pi * U, np.pi * (V - .5); w = np.cos(t)**.45; ar = .0025 * np.sin(b * 6 + 3 * V) * np.cos(t); return c + x * (sp(np.cos(b), .62) * (.050 * k + h + ar) * w * (1 + .10 * np.sin(t)))[..., None] + n * (sp(np.sin(b), .7) * (.027 * k + h + ar) * w * (1 + .22 * np.sin(t)))[..., None] + A([0, 1., 0]) * (-np.sin(t) * (.055 * k + h))[..., None]
-            K.tira('Torso', cuero(CUERO * .92, 0, sem=130 + int(g_)), bolsa, 22, 11); fuera(c); K.recorte('Torso', cuero(CUERO * 1.08, .005, .0085, [(.055 * k, .072 * k, .0055)], sem=140 + int(g_)), lambda S, T: c + x * ((S - .055 * k) * .98)[..., None] + n * (np.interp(T, [0, .02 * k, .04 * k, .10 * k], A([-.012, .024, .034, .038]) * k) + .004)[..., None] + A([0, 1., 0]) * (np.interp(T, [0, .02 * k, .04 * k, .10 * k], A([.060, .062, .052, -.010]) * k))[..., None], [(0, 0), (0, .060 * k), (.020 * k, .078 * k), (.055 * k, .088 * k), (.090 * k, .078 * k), (.110 * k, .060 * k), (.110 * k, 0)], .11 * k, .09 * k, .012); fuera(c)
+            zurron('Torso', c, x, n, k, int(g_)); fuera(c)
             for s in (1, -1): K.banda('Torso', cuero(CUERO * .8, .004, 0, ancho_borde=1), [c + x * s * .036 * k + A([0, .052 * k, 0]) - n * .004, c + x * s * .036 * k + A([0, .085 * k, 0]) - n * .012, P2[j] + x * s * .036 * k + n * .001, P2[j] + x * s * .036 * k + A([0, .040, 0]) - n * .010], [n] * 4, .0100, .0035, 8, clave='tirante')
         HU['tela'] = [(tela(*np.meshgrid(np.linspace(-np.pi, np.pi, 73), np.linspace(-.08, .3, 8))).reshape(-1, 3), A([[i * 73 + j, i * 73 + j + 1, (i + 1) * 73 + j + 1] for i in range(7) for j in range(72)] + [[i * 73 + j, (i + 1) * 73 + j + 1, (i + 1) * 73 + j] for i in range(7) for j in range(72)]))]
         fin('Cinturon_ChamanOrco', ('tela',), dist=.04)

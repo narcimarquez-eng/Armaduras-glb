@@ -164,3 +164,32 @@ def mechon(h, f, Lu, l, sem, tono=PELAJE, ancho=.0085, capas=((1.0, 0.0, .80), (
 
 
 def fuera_piel(c): [fuera(c, -k) for k in (1, 2, 3)]
+
+
+# pintura, colmillos y zurrones de la horda
+PARDO, CLARO, FALDON2 = A([.40, .315, .225]), A([.56, .465, .345]), A([.275, .195, .140])
+
+
+def pintura(sem=0):
+    """Pintura de guerra: blanco de arcilla gastado, deja ver la piel."""
+    def f(S, T, Lu, Lv): a, b = r2(S, T * .25, 260, sem), r2(S, T, 60, sem + 3); c = mez(np.ones(S.shape + (1,)) * A([.80, .79, .72]), A([.42, .47, .32]), .65 * suave(.56, .72, a * .6 + b * .4)); return c, 0 * S, 0 * S, .85 + 0 * S
+    return f
+
+
+def brocha(h, f, L, w, sem):
+    """Trazo de brocha con los cabos deshilachados. f(s, t) → puntos sobre la piel, con s a lo largo."""
+    r = np.random.default_rng(sem); n = 5; t = np.linspace(0, w, n)
+    c = [(L * r.uniform(0, .06) if i % 2 else L * r.uniform(.10, .22), y) for i, y in enumerate(t[::-1])] + [(L * .5, w * r.uniform(-.06, .08))] + [(L * (1 - r.uniform(0, .06)) if i % 2 else L * (1 - r.uniform(.10, .25)), y) for i, y in enumerate(t)] + [(L * .5, w * r.uniform(.92, 1.06))]
+    K.recorte(h, pintura(sem), f, c, L, w, .012)
+
+
+def colmillo(h, P, r, sem=0, **k):
+    """Diente curvo con casquillo de cuero en la raíz."""
+    P = A(P); K.tubo(h, hueso(sem), P, [r * .85, r, r * .72, r * .06], 8, 9, **k); d = P[1] - P[0]; K.tubo(h, vendaje(CUERO * .9, .005), [P[0] - d * .10, P[0] + d * .12, P[0] + d * .42], [r * .75, r * 1.18, r * 1.12], 8, 4, detalle=.7)
+
+
+def zurron(h, c, x, n, k, sem=0):
+    """Bolsa de cuero con solapa. c: centro; x: a lo ancho; n: hacia fuera; k: tamaño."""
+    sp_ = lambda v, e: np.sign(v) * np.abs(v)**e
+    def bolsa(U, V, g=0.0): b, t = -2 * np.pi * U, np.pi * (V - .5); w = np.cos(t)**.45; ar = .0025 * np.sin(b * 6 + 3 * V) * np.cos(t); return c + x * (sp_(np.cos(b), .62) * (.050 * k + g + ar) * w * (1 + .10 * np.sin(t)))[..., None] + n * (sp_(np.sin(b), .7) * (.027 * k + g + ar) * w * (1 + .22 * np.sin(t)))[..., None] + A([0, 1., 0]) * (-np.sin(t) * (.055 * k + g))[..., None]
+    K.tira(h, cuero(CUERO * .92, 0, sem=130 + sem), bolsa, 22, 11); fuera(c); K.recorte(h, cuero(CUERO * 1.08, .005, .0085, [(.055 * k, .072 * k, .0055)], sem=140 + sem), lambda S, T: c + x * ((S - .055 * k) * .98)[..., None] + n * (np.interp(T, [0, .02 * k, .04 * k, .10 * k], A([-.012, .024, .034, .038]) * k) + .004)[..., None] + A([0, 1., 0]) * (np.interp(T, [0, .02 * k, .04 * k, .10 * k], A([.060, .062, .052, -.010]) * k))[..., None], [(0, 0), (0, .060 * k), (.020 * k, .078 * k), (.055 * k, .088 * k), (.090 * k, .078 * k), (.110 * k, .060 * k), (.110 * k, 0)], .11 * k, .09 * k, .012); fuera(c)

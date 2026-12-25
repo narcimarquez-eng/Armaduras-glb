@@ -2450,6 +2450,18 @@
         colors: { secondaryColor: '#7a6a50', clothColor: '#1c1816', surfaceTexture: 'lion_painted' }
       },
       {
+        name: '★ Orco arquero (Blender)', enemigo: 'orco_arquero',
+        desc: 'Equipo del orco arquero, hecho en Blender a la medida de su cuerpo: correas cruzadas con hebilla, collar de colmillos, una sola hombrera de cuero y piel, brazales con cordones, cinto grabado con cuchillo y zurrones, faldón a jirones con colmillos, botas de piel, arco con púas de hueso y carcaj',
+        gear: { underlayer: 0, helmet: 0, shoulders: 0, torso: 5, gloves: 0, belt: 0, tassets: 0, cuisses: 0, knees: 0, boots: 0, weapon: 71 },
+        texturePreset: 'dynasty_celestial_rose',
+        glow: '#ff8a2a',
+        fit: { paintedLook: true, paintedDye: true,
+               blenderTorso: { idx: 80, torso: 5 }, blenderShoulders: { idx: 63, torso: 5 }, blenderGloves: { idx: 53, gloves: 0 },
+               blenderBelt: { idx: 57, belt: 0 }, blenderTassets: { idx: 63, tassets: 0 }, blenderBoots: { idx: 63, boots: 0 },
+               blenderBow: { idx: 120, weapon: 71 }, blenderQuiver: { idx: 52, weapon: 71 }, gemColor: '#c85a18' },
+        colors: { secondaryColor: '#7a6a50', clothColor: '#1c1816', surfaceTexture: 'lion_painted' }
+      },
+      {
         name: '★ Caballero Dragón (Blender)', grado: 'SR', clase: 'pesada',
         desc: 'Armadura pesada completa hecha en Blender: coraza de obsidiana con alas plegadas y un corazón de brasa sujeto por garras, hombreras de cabeza de dragón con cuernos, brazales con espolones, cinto con el ojo del dragón, faldar de escamas y paños rojo sangre que se mueven al andar, quijotes, grebas con espolón, corona de cuernos y mandoble de fuego',
         gear: { underlayer: 1, helmet: 0, shoulders: 0, torso: 5, gloves: 0, belt: 0, tassets: 0, cuisses: 0, knees: 0, boots: 0, weapon: 2, shield: 0 },
@@ -9266,7 +9278,7 @@
     // Solo cuenta la tela que cubre el muslo (por su largo desde la cintura); el resto cuelga desde la rodilla.
     let musloFino = false;
     function afinarMuslos() {
-      const f = STATE.fit.blenderTassets, fino = Boolean(f && STATE.fit.paintedLook && /^6[12]$/.test(f.idx) && (slotArmorMeshes.tassets || []).some(o => /Orco/.test(o.name)));
+      const f = STATE.fit.blenderTassets, fino = Boolean(f && STATE.fit.paintedLook && /^6[123]$/.test(f.idx) && (slotArmorMeshes.tassets || []).some(o => /Orco/.test(o.name)));
       if (!fino && !musloFino) return; musloFino = fino;
       ['L', 'R'].forEach(l => {
         const piel = mannequinRoot.getObjectByName(`Thigh_${l}_Mesh`), h = piel && piel.parent; if (!h) return;
@@ -30197,7 +30209,7 @@
         const cuerda = rig ? [rig.stringTop, rig.stringBot, rig.serving, rig.arrow] : [];
         if (rig) {
           [rig.bow, rig.limbs.up.pivot, rig.limbs.lo.pivot].forEach(g => g.children.filter(o => !cuerda.includes(o) && o !== rig.limbs.up.pivot && o !== rig.limbs.lo.pivot).forEach(o => { g.remove(o); o.traverse(m => { if (m.isMesh && !Object.values(ARCHERY_SHARED).includes(m.geometry)) m.geometry.dispose(); }); }));
-          const [brazo, nudo] = k === 'w91' || k === 'w116' ? [.134, .583] : [.1326, .4667]; rig.brace = brazo; ['up', 'lo'].forEach((q, i) => rig.limbs[q].local.set(0, (i ? -1 : 1) * (nudo - AR_RISER_HALF), -brazo));
+          const [brazo, nudo] = k === 'w91' || k === 'w116' || k === 'w120' ? [.134, .583] : [.1326, .4667]; rig.brace = brazo; ['up', 'lo'].forEach((q, i) => rig.limbs[q].local.set(0, (i ? -1 : 1) * (nudo - AR_RISER_HALF), -brazo));
           applyGripMount(enMano, 'L', 'weapon', .0195); setHandGripCurl('L', { wrap: enMano.userData.gripWrap }); wfBowSetString(rig, new THREE.Vector3(0, 0, -rig.brace), 0);
         } else {
           const fuera = enMano.children.slice(); enMano.remove(...fuera);
@@ -37997,7 +38009,8 @@
       esqueleto_arquero: { n: 'Esqueleto arquero', d: 'Tirador no muerto, con ojos de brasa', huesos: 1, conjunto: 'esqueleto_arquero', q: ['hombre', 'heroe', '#d8c9a4', '#ff2010', 'p_corto', ['#0c0b0d', '#2c2b30', '#6d6e78'], {}, {}] },
       esqueleto_guerrero: { n: 'Esqueleto guerrero', d: 'Soldado no muerto con la armadura oxidada', huesos: 1, conjunto: 'esqueleto_guerrero', q: ['hombre', 'heroe', '#d8c9a4', '#ff2010', 'p_corto', ['#0c0b0d', '#2c2b30', '#6d6e78'], {}, {}] },
       orco_guerrero: { n: 'Orco guerrero', d: 'Bruto de vanguardia con cresta, hacha y escudo', conjunto: 'orco_guerrero', q: ['orco', 'orco', '#6c7a4e', '#b3261e', 'p_cresta', ['#0c0b0d', '#26211e', '#5a4c40'], {}, {}] },
-      orco_chaman: { n: 'Orco chamán', d: 'Hechicero de la horda, con pieles y báculo de calavera', conjunto: 'orco_chaman', q: ['orco', 'orco', '#77824a', '#c9a227', 'p_orco', ['#0c0b0d', '#2c2b30', '#6d6e78'], {}, { marca: 'garras', marca2: 'banda', marcaColor: '#e4e0d0', marcaF: .8 }] }
+      orco_chaman: { n: 'Orco chamán', d: 'Hechicero de la horda, con pieles y báculo de calavera', conjunto: 'orco_chaman', q: ['orco', 'orco', '#77824a', '#c9a227', 'p_orco', ['#0c0b0d', '#2c2b30', '#6d6e78'], {}, { marca: 'garras', marca2: 'banda', marcaColor: '#e4e0d0', marcaF: .8 }] },
+      orco_arquero: { n: 'Orco arquero', d: 'Cazador de la horda, con arco de hueso y carcaj', conjunto: 'orco_arquero', q: ['orco', 'orco', '#717a58', '#a8461e', 'p_orco', ['#0c0b0d', '#231f1e', '#574a42'], {}, { marca: 'lagrimas', marca2: 'zarpazo', marcaColor: '#dcd8c8', marcaF: .75 }] }
     };
     const cuerpoDeHuesos = (i) => { if (i) STATE.fit.blenderHuesos = { idx: i }; else delete STATE.fit.blenderHuesos; };
     function ponerPersonaje(o) {
@@ -42033,6 +42046,19 @@
         c.tracks[i] = new THREE.QuaternionKeyframeTrack(a.name, T, VA); c.tracks[j] = new THREE.QuaternionKeyframeTrack(b.name, T, VB);
       }));
     }
+    // Pistas de «Hombrera_L/R»: lo mismo que hace asentarHombreras en el visor
+    function grabaHombrera(l, clips) {
+      const B = bonesMap['UpperArm_' + l]; if (!B) return; const cad = []; for (let q = B; q && q !== bonesMap.Torso; q = q.parent) cad.unshift(q); const nombre = `Hombrera_${l}.quaternion`, A = new THREE.Quaternion(), R = new THREE.Quaternion(), Q = new THREE.Quaternion();
+      clips.forEach(c => {
+        if (c.tracks.some(t => t.name === nombre)) return; const P = cad.map(n => c.tracks.find(t => t.name === n.name + '.quaternion')), T = Array.from(new Set(P.flatMap(t => t ? [...t.times] : []))).sort((x, y) => x - y); if (!T.length) return; const I = P.map(t => t && t.createInterpolant(new Float32Array(4))), V = [];
+        T.forEach(t => {
+          A.identity(); R.identity(); cad.forEach((n, i) => { const b = n.userData.bindQuat || n.quaternion; R.multiply(b); A.multiply(I[i] ? Q.fromArray(I[i].evaluate(t)).normalize() : b); });
+          R.invert().multiply(A); if (R.w < 0) R.set(-R.x, -R.y, -R.z, -R.w); const k = Math.hypot(R.y, R.w), a = k < 1e-4 ? 0 : -2 * Math.atan2(R.y, R.w) * .9 * THREE.MathUtils.smoothstep(k, .1, .4); V.push(0, Math.sin(a / 2), 0, Math.cos(a / 2));
+        });
+        for (let q = 4; q < V.length; q += 4) if (V[q + 1] * V[q - 3] + V[q + 3] * V[q - 1] < 0) { V[q + 1] *= -1; V[q + 3] *= -1; }
+        c.tracks.push(new THREE.QuaternionKeyframeTrack(nombre, T, V));
+      });
+    }
     function articulaPersonaje(sal, clips) {
       if (STATE.fit.blenderHuesos && clips) giroAlCodo(clips);
       const root = sal.scene; root.updateMatrixWorld(true); const J = {}, H = {}; root.traverse(n => { if (HUESOS_PIEL.includes(n.name) && !n.isMesh) { H[n.name] = n; J[n.name] = new THREE.Vector3().setFromMatrixPosition(n.matrixWorld); } });
@@ -42118,6 +42144,9 @@
       });
       // Los dedos cuelgan directamente de la muñeca y sin escalas, que Blender y otros programas no admiten en los huesos
       for (const l of ['L', 'R']) { const m = root.getObjectByName('hand_' + l), w = H['Wrist_' + l]; if (!m || !m.children.some(c => /^Hand_[LR]_(Finger|Thumb)/.test(c.name))) continue; m.updateMatrix(); const e = m.scale.x; [...m.children].forEach(c => { if (c.isMesh) return; c.position.applyMatrix4(m.matrix); c.traverse(n => { if (n !== c && !n.isMesh) n.position.multiplyScalar(e); }); w.add(c); }); if (!m.children.length) m.parent.remove(m); } root.updateMatrixWorld(true);
+      if (clips && clips.length && !STATE.fit.blenderHuesos) for (const l of ['L', 'R']) {
+        const L = piezas.filter(z => z.casa === 'UpperArm_' + l && /^Hombrera_/.test(z.nom)); if (!L.length) continue; const b = new THREE.Object3D(); b.name = 'Hombrera_' + l; H['UpperArm_' + l].add(b); L.forEach(z => { z.gira = huesos.length; }); huesos.push(b); b.updateWorldMatrix(true, false); grabaHombrera(l, clips);
+      }
       const dedos = []; if (conDedos(root)) ['L', 'R'].forEach(l => ARTICULA_MANO.forEach(d => { const b = root.getObjectByName(`Hand_${l}_${d}`); if (b) { huesos.push(b); dedos.push(b); } })); const deDedo = dedos.length ? pesosDedos(huesos) : null;
       const reparteDedos = (W, z, i) => { const l = z.casa.slice(-1), iw = HUESOS_PIEL.indexOf('Wrist_' + l), q = W.find(e => e[0] === iw), m = q && deDedo(z.pos[i * 3], z.pos[i * 3 + 1], z.pos[i * 3 + 2], l); if (!m) return W; const S = new Map(); m.forEach(([h, w]) => { const j = h < 0 ? iw : h; S.set(j, (S.get(j) || 0) + w * q[1]); }); return W.filter(e => e !== q).concat([...S]); };
       const esqueleto = new THREE.Skeleton(huesos), grupos = new Map(), enRoot = root.matrixWorld.clone().invert();
@@ -42130,7 +42159,7 @@
           for (const i of z.idx) {
             if (re[i] < 0) {
               re[i] = nv++; for (let k = 0; k < 3; k++) { P.push(z.pos[i * 3 + k]); N.push(z.nor[i * 3 + k]); } if (z.uv) U.push(z.uv[i * 2], z.uv[i * 2 + 1]); if (z.col) for (let k = 0; k < 3; k++) C.push(Math.max(0, Math.min(1, z.col[i * 3 + k])));
-              const W = z.dedo && dedos.length ? [[huesos.findIndex(h => h.name === z.dedo), 1]] : z.blando ? (q => deDedo && /^Wrist/.test(z.casa) ? reparteDedos(q, z, i) : q)([...pesos(v.fromArray(z.pos, i * 3), z.casa, tp)]).sort((a, b) => b[1] - a[1]).slice(0, 4) : [[HUESOS_PIEL.indexOf(z.casa), 1]], s = W.reduce((a, q) => a + q[1], 0) || 1;
+              const W = z.dedo && dedos.length ? [[huesos.findIndex(h => h.name === z.dedo), 1]] : z.blando ? (q => deDedo && /^Wrist/.test(z.casa) ? reparteDedos(q, z, i) : q)([...pesos(v.fromArray(z.pos, i * 3), z.casa, tp)]).sort((a, b) => b[1] - a[1]).slice(0, 4) : [[HUESOS_PIEL.indexOf(z.casa), 1]]; if (z.gira) W.forEach(q => { if (HUESOS_PIEL[q[0]] === z.casa) q[0] = z.gira; }); const s = W.reduce((a, q) => a + q[1], 0) || 1;
               for (let k = 0; k < 4; k++) { JO.push(W[k] ? W[k][0] : 0); WE.push(W[k] ? W[k][1] / s : 0); }
             }
             I.push(re[i]);
@@ -42450,7 +42479,7 @@
             let res;
             if (web) {      // cuenta también el brillo y el dibujo de la tela, para que los bordados no se estiren
               const n = P.length / 3, at = new Float32Array(n * 5); for (let i = 0; i < n; i++) at.set([N[i * 3], N[i * 3 + 1], N[i * 3 + 2], U[i * 2], U[i * 2 + 1]], i * 5);
-              const [parte, error] = /^Ojos_Fuego/.test(b.mat.name) ? [1, 0] : /_Esqueleto/.test(b.mat.name) && /^(Carcaj|Arco|Nodo|Escudo|Espada|Yelmo)/.test(b.mat.name) ? [.5, .004] : /^(Bota|Brazal|Pieles|Hombrera|Coraza)_(Chaman|Guerrero)Orco/.test(b.mat.name) ? [.24, .008] : pelo ? [Math.min(.42, 54000 / idx.length), idx.length > 130000 ? .03 : .012] : /^Piel_Rostro/.test(b.mat.name) ? [.35, .012] : /^Piel_/.test(b.mat.name) ? [.3, .015] : b.dp.tela || /^(Falda|Camisa|Faja|Tunica)/.test(b.dp.origen) || /^Oro_Adorno/.test(b.mat.name) ? [.4, .01] : [.12, .03]; MS.useExperimentalFeatures = true;
+              const [parte, error] = /^Ojos_Fuego/.test(b.mat.name) ? [1, 0] : /_Esqueleto|_CazadorOrco/.test(b.mat.name) && /^(Carcaj|Arco|Nodo|Escudo|Espada|Yelmo)/.test(b.mat.name) ? [.5, .004] : /^(Bota|Brazal|Pieles|Hombrera|Coraza)_(Chaman|Guerrero|Cazador)Orco/.test(b.mat.name) ? [.24, .008] : pelo ? [Math.min(.42, 54000 / idx.length), idx.length > 130000 ? .03 : .012] : /^Piel_Rostro/.test(b.mat.name) ? [.35, .012] : /^Piel_/.test(b.mat.name) ? [.3, .015] : b.dp.tela || /^(Falda|Camisa|Faja|Tunica)/.test(b.dp.origen) || /^Oro_Adorno/.test(b.mat.name) ? [.4, .01] : [.12, .03]; MS.useExperimentalFeatures = true;
               res = MS.simplifyWithAttributes(new Uint32Array(idx), new Float32Array(P), 3, at, 5, pelo ? [0, 0, 0, .1, .1] : [.06, .06, .06, .3, .3], Math.max(300, Math.floor(idx.length * parte / 3) * 3), error);
             } else res = MS.simplify(new Uint32Array(idx), new Float32Array(P), 3, target, simplifyError, ['LockBorder']);
             const sIdx = res[0];

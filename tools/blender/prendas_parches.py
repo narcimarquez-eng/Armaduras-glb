@@ -163,7 +163,7 @@ class Prenda:
         for h in dict.fromkeys(p['h'] for p in s.P):
             k = np.isin(B, [j for j, p in enumerate(s.P) if p['h'] == h]); base = (nombres or {}).get(h, nombre)
             for lado in ([0, 1] if any(p['espejo'] for p in s.P if p['h'] == h) else [0]):
-                h2 = h.replace('_L', '_R') if lado else h; m = np.eye(4) if M is None else M[h2]; I = np.linalg.inv(m); sg = A([-1, 1, 1]) if lado else 1; v = V * sg; vn = VN * sg @ m[:3, :3]; vn /= np.maximum(np.linalg.norm(vn, axis=1, keepdims=True), 1e-12); t = T[k][:, ::-1] if lado else T[k]; nodos[h2] = [(base + ('_R' if lado else ''), v @ I[:3, :3].T + I[:3, 3], t, U[t], vn[t], mat)]
+                h2 = h.replace('_L', '_R') if lado else h; m = np.eye(4) if M is None else M[h2]; I = np.linalg.inv(m); sg = A([-1, 1, 1]) if lado else 1; v = V * sg; vn = VN * sg @ m[:3, :3]; vn /= np.maximum(np.linalg.norm(vn, axis=1, keepdims=True), 1e-12); k2 = k & np.isin(B, [j for j, p in enumerate(s.P) if p['espejo'] != 'no']) if lado else k; t = T[k2][:, ::-1] if lado else T[k]; nodos[h2] = [(base + ('_R' if lado else ''), v @ I[:3, :3].T + I[:3, 3], t, U[t], vn[t], mat)]
         print(nombre, 'caras', sum(len(q[0][2]) for q in nodos.values())); bpy.data.objects.remove(o); return nodos
 
 
