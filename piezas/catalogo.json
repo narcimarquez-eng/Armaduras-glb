@@ -1677,6 +1677,326 @@
         "nombre": "Carcaj del Guardián del Alba (a la espalda) (Blender)",
         "nivel": 45,
         "archivo": "piezas/shield/19.glb"
+      },
+      {
+        "idx": 53,
+        "nombre": "Escudo del Recluta",
+        "nivel": 1,
+        "archivo": "piezas/shield/53.glb",
+        "familia": "escudo",
+        "grado": "D"
+      },
+      {
+        "idx": 54,
+        "nombre": "Rodela del Recluta",
+        "nivel": 1,
+        "archivo": "piezas/shield/54.glb",
+        "familia": "rodela",
+        "grado": "D"
+      },
+      {
+        "idx": 55,
+        "nombre": "Escudo de Hueso",
+        "nivel": 1,
+        "archivo": "piezas/shield/55.glb",
+        "familia": "escudo",
+        "grado": "D"
+      },
+      {
+        "idx": 56,
+        "nombre": "Rodela de Hueso",
+        "nivel": 1,
+        "archivo": "piezas/shield/56.glb",
+        "familia": "rodela",
+        "grado": "D"
+      },
+      {
+        "idx": 57,
+        "nombre": "Escudo de Bronce",
+        "nivel": 1,
+        "archivo": "piezas/shield/57.glb",
+        "familia": "escudo",
+        "grado": "D"
+      },
+      {
+        "idx": 58,
+        "nombre": "Rodela de Bronce",
+        "nivel": 1,
+        "archivo": "piezas/shield/58.glb",
+        "familia": "rodela",
+        "grado": "D"
+      },
+      {
+        "idx": 59,
+        "nombre": "Escudo del Norte",
+        "nivel": 1,
+        "archivo": "piezas/shield/59.glb",
+        "familia": "escudo",
+        "grado": "D"
+      },
+      {
+        "idx": 60,
+        "nombre": "Rodela del Norte",
+        "nivel": 1,
+        "archivo": "piezas/shield/60.glb",
+        "familia": "rodela",
+        "grado": "D"
+      },
+      {
+        "idx": 61,
+        "nombre": "Escudo del Lobo",
+        "nivel": 15,
+        "archivo": "piezas/shield/61.glb",
+        "familia": "escudo",
+        "grado": "C"
+      },
+      {
+        "idx": 62,
+        "nombre": "Rodela del Lobo",
+        "nivel": 15,
+        "archivo": "piezas/shield/62.glb",
+        "familia": "rodela",
+        "grado": "C"
+      },
+      {
+        "idx": 63,
+        "nombre": "Escudo de las Dunas",
+        "nivel": 15,
+        "archivo": "piezas/shield/63.glb",
+        "familia": "escudo",
+        "grado": "C"
+      },
+      {
+        "idx": 64,
+        "nombre": "Rodela de las Dunas",
+        "nivel": 15,
+        "archivo": "piezas/shield/64.glb",
+        "familia": "rodela",
+        "grado": "C"
+      },
+      {
+        "idx": 65,
+        "nombre": "Escudo del Cruzado",
+        "nivel": 15,
+        "archivo": "piezas/shield/65.glb",
+        "familia": "escudo",
+        "grado": "C"
+      },
+      {
+        "idx": 66,
+        "nombre": "Rodela del Cruzado",
+        "nivel": 15,
+        "archivo": "piezas/shield/66.glb",
+        "familia": "rodela",
+        "grado": "C"
+      },
+      {
+        "idx": 67,
+        "nombre": "Escudo de la Víbora",
+        "nivel": 15,
+        "archivo": "piezas/shield/67.glb",
+        "familia": "escudo",
+        "grado": "C"
+      },
+      {
+        "idx": 68,
+        "nombre": "Rodela de la Víbora",
+        "nivel": 15,
+        "archivo": "piezas/shield/68.glb",
+        "familia": "rodela",
+        "grado": "C"
+      },
+      {
+        "idx": 69,
+        "nombre": "Escudo del León Real",
+        "nivel": 28,
+        "archivo": "piezas/shield/69.glb",
+        "familia": "escudo",
+        "grado": "B"
+      },
+      {
+        "idx": 70,
+        "nombre": "Rodela del León Real",
+        "nivel": 28,
+        "archivo": "piezas/shield/70.glb",
+        "familia": "rodela",
+        "grado": "B"
+      },
+      {
+        "idx": 71,
+        "nombre": "Escudo Carmesí",
+        "nivel": 28,
+        "archivo": "piezas/shield/71.glb",
+        "familia": "escudo",
+        "grado": "B"
+      },
+      {
+        "idx": 72,
+        "nombre": "Rodela Carmesí",
+        "nivel": 28,
+        "archivo": "piezas/shield/72.glb",
+        "familia": "rodela",
+        "grado": "B"
+      },
+      {
+        "idx": 73,
+        "nombre": "Escudo de Jade",
+        "nivel": 28,
+        "archivo": "piezas/shield/73.glb",
+        "familia": "escudo",
+        "grado": "B"
+      },
+      {
+        "idx": 74,
+        "nombre": "Rodela de Jade",
+        "nivel": 28,
+        "archivo": "piezas/shield/74.glb",
+        "familia": "rodela",
+        "grado": "B"
+      },
+      {
+        "idx": 75,
+        "nombre": "Escudo del Glaciar",
+        "nivel": 28,
+        "archivo": "piezas/shield/75.glb",
+        "familia": "escudo",
+        "grado": "B"
+      },
+      {
+        "idx": 76,
+        "nombre": "Rodela del Glaciar",
+        "nivel": 28,
+        "archivo": "piezas/shield/76.glb",
+        "familia": "rodela",
+        "grado": "B"
+      },
+      {
+        "idx": 77,
+        "nombre": "Escudo del Dragón",
+        "nivel": 40,
+        "archivo": "piezas/shield/77.glb",
+        "familia": "escudo",
+        "grado": "A"
+      },
+      {
+        "idx": 78,
+        "nombre": "Rodela del Dragón",
+        "nivel": 40,
+        "archivo": "piezas/shield/78.glb",
+        "familia": "rodela",
+        "grado": "A"
+      },
+      {
+        "idx": 79,
+        "nombre": "Escudo de Cristal Oscuro",
+        "nivel": 40,
+        "archivo": "piezas/shield/79.glb",
+        "familia": "escudo",
+        "grado": "A"
+      },
+      {
+        "idx": 80,
+        "nombre": "Rodela de Cristal Oscuro",
+        "nivel": 40,
+        "archivo": "piezas/shield/80.glb",
+        "familia": "rodela",
+        "grado": "A"
+      },
+      {
+        "idx": 81,
+        "nombre": "Escudo de la Tormenta",
+        "nivel": 40,
+        "archivo": "piezas/shield/81.glb",
+        "familia": "escudo",
+        "grado": "A"
+      },
+      {
+        "idx": 82,
+        "nombre": "Rodela de la Tormenta",
+        "nivel": 40,
+        "archivo": "piezas/shield/82.glb",
+        "familia": "rodela",
+        "grado": "A"
+      },
+      {
+        "idx": 83,
+        "nombre": "Escudo del Fénix",
+        "nivel": 40,
+        "archivo": "piezas/shield/83.glb",
+        "familia": "escudo",
+        "grado": "A"
+      },
+      {
+        "idx": 84,
+        "nombre": "Rodela del Fénix",
+        "nivel": 40,
+        "archivo": "piezas/shield/84.glb",
+        "familia": "rodela",
+        "grado": "A"
+      },
+      {
+        "idx": 85,
+        "nombre": "Escudo del Serafín",
+        "nivel": 50,
+        "archivo": "piezas/shield/85.glb",
+        "familia": "escudo",
+        "grado": "SR"
+      },
+      {
+        "idx": 86,
+        "nombre": "Rodela del Serafín",
+        "nivel": 50,
+        "archivo": "piezas/shield/86.glb",
+        "familia": "rodela",
+        "grado": "SR"
+      },
+      {
+        "idx": 87,
+        "nombre": "Escudo del Abismo",
+        "nivel": 50,
+        "archivo": "piezas/shield/87.glb",
+        "familia": "escudo",
+        "grado": "SR"
+      },
+      {
+        "idx": 88,
+        "nombre": "Rodela del Abismo",
+        "nivel": 50,
+        "archivo": "piezas/shield/88.glb",
+        "familia": "rodela",
+        "grado": "SR"
+      },
+      {
+        "idx": 89,
+        "nombre": "Escudo del Vacío",
+        "nivel": 50,
+        "archivo": "piezas/shield/89.glb",
+        "familia": "escudo",
+        "grado": "SR"
+      },
+      {
+        "idx": 90,
+        "nombre": "Rodela del Vacío",
+        "nivel": 50,
+        "archivo": "piezas/shield/90.glb",
+        "familia": "rodela",
+        "grado": "SR"
+      },
+      {
+        "idx": 91,
+        "nombre": "Escudo del Dragón Soberano",
+        "nivel": 50,
+        "archivo": "piezas/shield/91.glb",
+        "familia": "escudo",
+        "grado": "SR"
+      },
+      {
+        "idx": 92,
+        "nombre": "Rodela del Dragón Soberano",
+        "nivel": 50,
+        "archivo": "piezas/shield/92.glb",
+        "familia": "rodela",
+        "grado": "SR"
       }
     ]
   },

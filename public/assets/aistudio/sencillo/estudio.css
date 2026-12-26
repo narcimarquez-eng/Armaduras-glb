@@ -161,3 +161,5 @@ html.sencillo #carga-blender { z-index: 29; }
 #s-app .s-nav button { min-width: 0; }
 #s-app .s-sec-b:disabled { opacity: .45; cursor: default; }
 #s-app .s-nav button { font-size: 12.5px; padding: 0 2px; }
+.s-armas.s-dos .s-grado { grid-row: span 2; }
+#s-tab-armas .s-fila .s-sec-b { padding: 0 6px; font-size: 13px; white-space: nowrap; flex: 1 1 auto; }
