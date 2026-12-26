@@ -41889,7 +41889,7 @@
       if (window.CreadorHumano && window.CreadorHumano.CONFIG) { const p = getEquippedWeaponCombatProfile(); Object.assign(window.CreadorHumano.CONFIG.items, { weaponStyle: p.style, twoHanded: p.twoHanded, hasShield: p.hasShield }); }      // los golpes dependen del arma
       if (typeof gltfClips !== 'undefined' && gltfClips && gltfClips.length > 0) return withArcheryClip(gltfClips, fps);
       if (window.CreadorHumano && mannequinRoot && mannequinRoot.userData.isCreadorNative) {
-        try { const van = todasLasAnimaciones ? null : animacionesPropias(), solo = l => van ? l.filter(c => van.has(c.name)) : l; return solo(withArcheryClip(clipsConPostura(solo(window.CreadorHumano.bakeAllGameAnimationClips(fps))), fps)); } catch (e) { console.warn(e); }
+        try { const van = todasLasAnimaciones ? null : animacionesPropias(), solo = l => van ? l.filter(c => van.has(c.name)) : l; window.CreadorHumano.esRapida = n => n === 'dodge' || n === 'jump' || n === 'hit' || !(ANIM_COMUNES.includes(n) || ANIM_VIDA.includes(n) || ANIM_OFICIO.includes(n)); return solo(withArcheryClip(clipsConPostura(solo(window.CreadorHumano.bakeAllGameAnimationClips(fps))), fps * 2)); } catch (e) { console.warn(e); }
       }
       return withArcheryClip([], fps);
     }
@@ -42706,6 +42706,18 @@
       return meshoptLoadPromise;
     }
 
+    function aligeraClips(clips) {
+      const a = new THREE.Quaternion(), b = new THREE.Quaternion(), q = new THREE.Quaternion();
+      return clips.map(c => {
+        const tracks = c.tracks.map(t => {
+          const n = t.times.length, k = t.getValueSize(), V = t.values, T = t.times, giro = t.name.endsWith('.quaternion'); if (n < 4 || t.getInterpolation() === THREE.InterpolateDiscrete || (!giro && !t.name.endsWith('.position'))) return t;
+          const vale = (i, j) => { if (giro) { a.fromArray(V, i * 4); b.fromArray(V, j * 4); } for (let m = i + 1; m < j; m++) { const f = (T[m] - T[i]) / (T[j] - T[i]); if (giro) { q.slerpQuaternions(a, b, f); const d = Math.abs(q.x * V[m * 4] + q.y * V[m * 4 + 1] + q.z * V[m * 4 + 2] + q.w * V[m * 4 + 3]); if (d < 1 - 7e-7) return false; } else for (let e = 0; e < k; e++) if (Math.abs(V[i * k + e] + (V[j * k + e] - V[i * k + e]) * f - V[m * k + e]) > 3e-4) return false; } return true; };
+          const K = [0]; let i = 0; while (i < n - 1) { let j = i + 1; while (j + 1 < n && j - i < 40 && vale(i, j + 1)) j++; K.push(j); i = j; }
+          return K.length > n * .85 ? t : new t.constructor(t.name, K.map(i => T[i]), K.flatMap(i => Array.from(V.subarray(i * k, i * k + k))));
+        });
+        const r = new THREE.AnimationClip(c.name, c.duration, tracks); r.userData = c.userData; return r;
+      });
+    }
     function exportLightweightGLB(armorOnly = false, alta = false, web = false) {
       if (faltanBlender()) { showToast('La armadura todavía se está cargando: prueba en unos segundos'); return; }
       if (typeof THREE.GLTFExporter === 'undefined' || !mannequinRoot) { showToast("Exportador no disponible"); return; }
@@ -42727,7 +42739,7 @@
             saveArrayBuffer(glb, alta ? 'Personaje_Armadura_Unificada.glb' : armorOnly ? `Armadura_Ligera_${Date.now()}.glb` : web ? `Personaje_Web_${Date.now()}.glb` : `Personaje_Armadura_Ligero_${Date.now()}.glb`);
             showToast(`${alta ? 'Máxima calidad' : web ? 'Para juego web' : 'GLB ligero'}: ${mb} MB · ${Math.round(built.triangles / 1000)}k triángulos · ${clips.length} animaciones${archeryRig ? '' : ' (sin tiro con arco: equipa un arco)'}`);
             built.scene.traverse(n => { if (n.isMesh) n.geometry.dispose(); });
-          }, (err) => { console.error(err); showToast('Error al exportar GLB ligero'); }, { binary: true, animations: clips, maxTextureSize: alta ? 2048 : 512 });
+          }, (err) => { console.error(err); showToast('Error al exportar GLB ligero'); }, { binary: true, animations: aligeraClips(clips), maxTextureSize: alta ? 2048 : 512 });
         } catch (err) {
           restoreBow();
           console.error(err);
@@ -50680,7 +50692,7 @@ function bakeAllGameAnimationClips(fps = 30) {
     if (animKey === 'none') return;
 
     const duration = meta.duration;
-    const steps = Math.max(12, Math.round(duration * fps));
+    const steps = Math.max(12, Math.round(duration * fps * (window.CreadorHumano && window.CreadorHumano.esRapida && window.CreadorHumano.esRapida(animKey) ? 2 : 1)));
     const times = [];
     const pelvisPositions = [];
     const quatDataByBone = {};
