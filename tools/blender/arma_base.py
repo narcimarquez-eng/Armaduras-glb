@@ -43,8 +43,27 @@ def lleva(x=0, y=0, z=0, g=0, k=1, espejo=False, gy=0):
 ESPEJO = np.diag([-1., 1, 1, 1])
 
 
+def pose_movil(ex, piv, t, D):
+    """Las mismas cuentas que hace el estudio (poseMovil). En D segundos da un número entero de pasos, así el bucle no salta."""
+    piv = A(piv).copy(); q, e = [0, 0, 0, 1.], [1., 1, 1]; onda = lambda T: 2 * np.pi * max(1, round(D / T)) * t / D; m = ex['mov']
+    if m in 'zy': p = 2 * np.pi / ex['n']; a = ex.get('giro', 1) * p * max(1, round(D * (.7 if m == 'z' else 1.3) / p)) * t / D; q = [0, 0, np.sin(a / 2), np.cos(a / 2)] if m == 'z' else [0, np.sin(a / 2), 0, np.cos(a / 2)]
+    if m == 'z': e = [1 + .03 * np.sin(onda(2.7))] * 3
+    if m == 'y': piv[1] += .012 * np.sin(onda(2.7))
+    if m == 'sube': piv[1] += .012 * np.sin(onda(2.7) + ex['f'])
+    if m == 'latido': e = [1 + .13 * (.5 - .5 * np.cos(onda(1.8)))**2] * 3
+    if m == 'destello': f = (onda(2.7) / 2 / np.pi) % 1; f = min(1, f / .6); C = A(ex['camino']); y = C[0, 1] + (C[-1, 1] - C[0, 1]) * f; piv[:2] = np.interp(y, C[:, 1], C[:, 0]), y; e = [max(1e-3, np.sin(np.pi * f))] * 3
+    return dict(rotation=q, translation=piv, scale=e)
+
+
 class Arma:
-    def __init__(s): s.P, s.M, s.h, s.R = [], [np.eye(4)], 'Mano_Espada', {}
+    def __init__(s): s.P, s.M, s.h, s.R, s.mov = [], [np.eye(4)], 'Mano_Espada', {}, {}
+
+    def movil(s, tipo, piv, **ex):
+        """Lo que se haga dentro va en un nodo propio que se mueve (ver pose_movil) alrededor de piv."""
+        class _C:
+            def __enter__(c): n = sum(m['ex']['mov'] == tipo for m in s.mov.values()); c.h = s.h; h = f'Mov_{tipo}{n + 1 if n else ""}'; s.mov[h] = dict(padre=s.h, piv=(s.M[-1] @ np.r_[A(piv), 1])[:3], ex=dict(mov=tipo, **ex)); s.h = h
+            def __exit__(c, *a): s.h = c.h
+        return _C()
 
     def con(s, M):
         class _C:
@@ -147,12 +166,23 @@ class Arma:
             for h2, v, no, t, uv, k in s.P:
                 if h2 != h: continue
                 x, y, w, hh, g = S[k]; W, Hh = (hh, w) if g else (w, hh); a_, b_ = m + uv[:, 0] * (W - 2 * m), m + uv[:, 1] * (Hh - 2 * m); px, py = (b_, a_) if g else (a_, b_); V.append(v); NN.append(no); T.append(t + n); U.append(np.stack([(x + px) / tam, (y + py) / tam], 1)); n += len(v)
+            if h in s.mov: V = [v - s.mov[h]['piv'] for v in V]
             V, NN, T, U = map(np.concatenate, (V, NN, T, U)); us, inv = np.unique(T, return_inverse=True); J = np.c_[np.round(V[us] * 1e5), np.round(NN[us] * 60), np.round(U[us] * 8192)]; _, pr, iv = np.unique(J, axis=0, return_index=True, return_inverse=True); us = us[pr]; inv = iv.ravel()[inv.ravel()]; V, NN, U = V[us].astype('<f4'), NN[us].astype('<f4'), U[us]; tris += len(inv) // 3; assert len(V) < 65535
             ac = lambda d, tipo, ct, tg, **k: (acc.append(dict(bufferView=mete(d.tobytes(), target=tg), componentType=ct, count=len(d), type=tipo, **k)), len(acc) - 1)[1]
-            at = dict(POSITION=ac(V, 'VEC3', 5126, 34962, min=V.min(0).tolist(), max=V.max(0).tolist()), NORMAL=ac(NN, 'VEC3', 5126, 34962), TEXCOORD_0=ac((np.clip(U, 0, 1) * 65535 + .5).astype('<u2'), 'VEC2', 5123, 34962, normalized=True)); no = (nombres or {}).get(h, nombre); mallas.append(dict(name=no, primitives=[dict(attributes=at, indices=ac(inv.astype('<u2'), 'SCALAR', 5123, 34963), material=0)])); nodos += [dict(name=h, children=[len(nodos) + 1]), dict(name=no, mesh=len(mallas) - 1)]
+            at = dict(POSITION=ac(V, 'VEC3', 5126, 34962, min=V.min(0).tolist(), max=V.max(0).tolist()), NORMAL=ac(NN, 'VEC3', 5126, 34962), TEXCOORD_0=ac((np.clip(U, 0, 1) * 65535 + .5).astype('<u2'), 'VEC2', 5123, 34962, normalized=True)); no = (nombres or {}).get(h, nombre); mallas.append(dict(name=no, primitives=[dict(attributes=at, indices=ac(inv.astype('<u2'), 'SCALAR', 5123, 34963), material=0)])); nodos += [dict(name=h, children=[len(nodos) + 1]), dict(name=no if h not in s.mov else f'{no}_{h}', mesh=len(mallas) - 1)]
+        ix = {n['name']: i for i, n in enumerate(nodos) if 'children' in n}; anim = dict(name='movimiento', channels=[], samplers=[]); D = 10.8; tt = np.linspace(0, D, 163)
+        for h, m_ in s.mov.items():
+            nodos[ix[h]].update(translation=[float(x) for x in m_['piv']], extras=m_['ex']); nodos[ix[m_['padre']]]['children'].append(ix[h]); q_ = [pose_movil(m_['ex'], m_['piv'], x, D) for x in tt]
+            for k_, tipo in (('rotation', 'VEC4'), ('translation', 'VEC3'), ('scale', 'VEC3')):
+                v = np.array([x[k_] for x in q_], '<f4')
+                if np.abs(v - v[0]).max() < 1e-6: continue
+                e_ = []
+                for d, tp in ((tt.astype('<f4'), 'SCALAR'), (v, tipo)): acc.append(dict(bufferView=mete(d.tobytes()), componentType=5126, count=len(d), type=tp, **(dict(min=[0.0], max=[float(np.float32(D))]) if tp == 'SCALAR' else {}))); e_.append(len(acc) - 1)
+                anim['samplers'].append(dict(input=e_[0], output=e_[1], interpolation='LINEAR')); anim['channels'].append(dict(sampler=len(anim['samplers']) - 1, target=dict(node=ix[h], path=k_)))
+        raices = [i for i, n in enumerate(nodos) if 'children' in n and n['name'] not in s.mov]
         mat = dict(name=nombre, doubleSided=True, pbrMetallicRoughness=dict(baseColorTexture=dict(index=0), metallicRoughnessTexture=dict(index=2), metallicFactor=1, roughnessFactor=1), normalTexture=dict(index=1))
         if luz: mat.update(emissiveFactor=[1, 1, 1], emissiveTexture=dict(index=3), extensions=dict(KHR_materials_emissive_strength=dict(emissiveStrength=fuerza)))
-        im = [dict(bufferView=mete(d), mimeType='image/jpeg') for d in ims]; j = dict(asset=dict(version='2.0', generator='tools/blender/crear_armas_grados.py'), scene=0, scenes=[dict(nodes=list(range(0, len(nodos), 2)))], nodes=nodos, meshes=mallas, materials=[mat], textures=[dict(source=i, sampler=0) for i in range(len(im))], samplers=[dict(magFilter=9729, minFilter=9987, wrapS=33071, wrapT=33071)], images=im, accessors=acc, bufferViews=vistas, buffers=[dict(byteLength=len(B))]); luz and j.update(extensionsUsed=['KHR_materials_emissive_strength']); j = json.dumps(j, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4)
+        im = [dict(bufferView=mete(d), mimeType='image/jpeg') for d in ims]; j = dict(asset=dict(version='2.0', generator='tools/blender/crear_armas_grados.py'), scene=0, scenes=[dict(nodes=raices)], nodes=nodos, meshes=mallas, materials=[mat], textures=[dict(source=i, sampler=0) for i in range(len(im))], samplers=[dict(magFilter=9729, minFilter=9987, wrapS=33071, wrapT=33071)], images=im, accessors=acc, bufferViews=vistas, buffers=[dict(byteLength=len(B))]); anim['channels'] and j.update(animations=[anim]); luz and j.update(extensionsUsed=['KHR_materials_emissive_strength']); j = json.dumps(j, separators=(',', ':')).encode(); j += b' ' * (-len(j) % 4)
         open(sal, 'wb').write(struct.pack('<4sII', b'glTF', 2, 28 + len(j) + len(B)) + struct.pack('<II', len(j), 0x4E4F534A) + j + struct.pack('<II', len(B), 0x004E4942) + B); print(nombre, 'caras', tris, 'px/m', int(a), len(B) // 1024, 'KB', flush=True)
 
 

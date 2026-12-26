@@ -30221,6 +30221,35 @@
       // Bajo un peto o una camisa, la caja de costillas se estrecha para no asomar
       const T = hay && (slotArmorMeshes.torso || []).find(o => o.name === 'Hueso_Torso'), viste = T && Boolean(STATE.fit.blenderTorso) && !(slotArmorMeshes.torso || []).some(o => /^(Correas_|Coraza_Esqueleto)/.test(o.name)); if (T) T.scale.set(viste ? .86 : 1, 1, viste ? .84 : 1);
     }
+    // Movimiento propio de armas y escudos: mismas cuentas que pose_movil en tools/blender/arma_base.py.
+    // En D segundos da un número entero de pasos (cada paso deja el dibujo igual), así que ningún clip salta al repetirse.
+    function poseMovil(g, t, D) {
+      const e = g.userData.movil, m = e.mov, onda = T => 2 * Math.PI * Math.max(1, Math.round(D / T)) * t / D; g.position.copy(e.piv); g.quaternion.identity(); g.scale.setScalar(1);
+      if (m === 'z' || m === 'y') { const p = 2 * Math.PI / e.n, a = (e.giro || 1) * p * Math.max(1, Math.round(D * (m === 'z' ? .7 : 1.3) / p)) * t / D; g.quaternion.set(0, m === 'y' ? Math.sin(a / 2) : 0, m === 'z' ? Math.sin(a / 2) : 0, Math.cos(a / 2)); }
+      if (m === 'z') g.scale.setScalar(1 + .03 * Math.sin(onda(2.7)));
+      if (m === 'y') g.position.y += .012 * Math.sin(onda(2.7));
+      if (m === 'sube') g.position.y += .012 * Math.sin(onda(2.7) + e.f);
+      if (m === 'latido') g.scale.setScalar(1 + .13 * (.5 - .5 * Math.cos(onda(1.8))) ** 2);
+      if (m === 'destello') {
+        const C = e.camino, f = Math.min(1, onda(2.7) / 2 / Math.PI % 1 / .6), y = C[0][1] + (C[C.length - 1][1] - C[0][1]) * f; let i = 1; while (i < C.length - 1 && C[i][1] < y) i++;
+        const a = C[i - 1], b = C[i]; g.position.x += a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) - C[0][0]; g.position.y += y - C[0][1]; g.scale.setScalar(Math.max(1e-3, Math.sin(Math.PI * f)));
+      }
+    }
+    const moviles = () => { const L = []; (slotArmorMeshes.weapon || []).forEach(o => o && o.traverse(g => { if (g.userData.movil) L.push(g); })); return L; };
+    const mueveMoviles = t => moviles().forEach(g => poseMovil(g, t, 10.8));
+    // El mismo movimiento, dentro de cada animación del archivo
+    function clipsConMoviles(clips) {
+      const L = moviles(); if (!L.length) return clips; mueveMoviles(0);
+      const sal = clips.map(c => {
+        const D = c.duration, n = Math.max(6, Math.ceil(D * 12)), T = Array.from({ length: n + 1 }, (_, i) => D * i / n), mas = [];
+        L.forEach(g => {
+          const P = [], Q = [], E = []; T.forEach(t => { poseMovil(g, t, D); P.push(...g.position.toArray()); Q.push(...g.quaternion.toArray()); E.push(...g.scale.toArray()); });
+          [['.position', P, 3, THREE.VectorKeyframeTrack], ['.quaternion', Q, 4, THREE.QuaternionKeyframeTrack], ['.scale', E, 3, THREE.VectorKeyframeTrack]].forEach(([p, V, k, C]) => { if (V.some((x, i) => Math.abs(x - V[i % k]) > 1e-5)) mas.push(new C(g.name + p, T, V)); });
+        });
+        const r = new THREE.AnimationClip(c.name, D, c.tracks.concat(mas)); r.userData = c.userData; return r;
+      });
+      mueveMoviles(0); return sal;
+    }
     function ponerPiezaBlender(d, k) {
       const tpl = PETO_BLENDER.cache[k], tBox = getWorldBoxOfParts(['torso']);
       const enMano = d.mano === undefined ? null : slotArmorMeshes.weapon[d.mano];
@@ -30305,6 +30334,10 @@
             generatedArmorShells.push(g); slotArmorMeshes[d.slot].push(g);
             registerFlexibleClothGroup(g, [m], { kind: 'full_skirt', uMode: 'polar', wrapU: true, nu: 18, nv: 14, pinFraction: /_Aldea_(?!Larga)/.test(m.name) ? 0.30 : /Asesino|Arquero|Orco|Esqueleto/.test(m.name) ? 0.16 : 0.06, pinPow: 0.18, ...(/_Aldea_(?!Larga)/.test(m.name) ? { restReturn: 40, damping: 0.90, windAmp: 0.10, footKickBoost: 0.12, pesa: true } : { restReturn: 13, damping: 0.945, windAmp: 0.42, footKickBoost: 1.35 }), extraMargin: /_Aldea_/.test(m.name) ? 0.024 : 0.010 }); CLOTH_SIM_ENTRIES[CLOTH_SIM_ENTRIES.length - 1].porDelante = true;
             return;
+          }
+          if (enMano && o.parent && o.parent.userData.mov) {
+            const e = o.parent.userData, g = new THREE.Group(), piv = o.parent.position.clone(); if (pala) piv.y -= pala.position.y;
+            m.geometry.translate(-piv.x, -piv.y, -piv.z); g.name = o.parent.name.replace('Mov_', 'Mov_' + (d.mano ? 'I' : 'D') + '_'); g.userData = { ...m.userData, movil: { ...e, piv } }; g.add(m); bone.add(g); poseMovil(g, 0, 10.8); return;
           }
           bone.add(m); if (enMano) return;
           generatedArmorShells.push(m); slotArmorMeshes[d.slot].push(m);
@@ -42508,7 +42541,7 @@
         let finalIdx = idx, fP = P, fN = N, fU = U, fC = C;
         // Simplificación con meshoptimizer (bordes y costuras UV bloqueados para no deformar las placas)
         const MS = window.MeshoptSimplifier;
-        if (simplifyRatio < 0.999 && (web || !/^(Cint|Falda)/.test(b.dp.origen)) && MS && MS.supported !== false && idx.length > 600) {
+        if (simplifyRatio < 0.999 && !/^Mov_/.test(b.node.name) && (web || !/^(Cint|Falda)/.test(b.dp.origen)) && MS && MS.supported !== false && idx.length > 600) {
           try {
             const target = Math.max(300, Math.floor(idx.length * simplifyRatio / 3) * 3);
             let res;
@@ -42763,7 +42796,7 @@
         try {
           if (typeof restoreBindPose === 'function') restoreBindPose();
           if (typeof restoreAllClothRestPose === 'function') restoreAllClothRestPose();
-          const conU = armorOnly ? { clips: getLightExportClips(alta || !todasLasAnimaciones ? 30 : 15), quita() { } } : clipsConUtiles(getLightExportClips(alta || !todasLasAnimaciones ? 30 : 15)), clips = conU.clips;
+          const conU = armorOnly ? { clips: getLightExportClips(alta || !todasLasAnimaciones ? 30 : 15), quita() { } } : clipsConUtiles(getLightExportClips(alta || !todasLasAnimaciones ? 30 : 15)), clips = clipsConMoviles(conU.clips);
           const built = buildLightweightExportScene({ armorOnly, maxTex: alta ? 2048 : web ? 256 : 512, clips, web, simplifyRatio: MS && !alta ? 0.5 : 1.0, simplifyError: 0.0025 });
           conU.quita(); built.scene.traverse(n => { if (/^Util_/.test(n.name) && n.name !== 'Util_cofre_tapa' && !n.isMesh) n.scale.setScalar(1e-4); });      // sin animación no se ven
           restoreBow();                      // la escena ligera ya es una copia: el arco del visor vuelve a su sitio
@@ -53558,7 +53591,7 @@ function resetCharacter() {
         updateBowSkillVFX(delta);
         applyHandGrip();
         updateClothSimulation(delta);
-        updateSignatureArmorAnimation(clock.getElapsed());
+        updateSignatureArmorAnimation(clock.getElapsed()); mueveMoviles(clock.getElapsed());
       }
       esconderCarne(); afinarMuslos();
       controls.update();

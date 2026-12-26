@@ -108,6 +108,7 @@ class Tema:
     def hoja(s, y0, L, w, gr=.0085, forma=None):
         """Hoja de largo L y medio ancho w que nace en y0."""
         W, f, p = s.W, forma or s.d['hoja'], s.hoja_p; c = dict(det=1.25, clave='hoja'); G = lambda t: gr * np.clip(1.05 - .75 * t, .1, 1) * (t < .999); base = lambda t: np.interp(t, [0, .04, .5, .86, 1], [.92, 1, .90, .72, 0])
+        if s.g > 3: s.destello(y0 + L * .04, L, w, gr, f)
         def pinchos(ts, l, a, lados=(1, -1), cur=-35, pint=None):
             for t in ts:
                 for q in lados:
@@ -146,15 +147,26 @@ class Tema:
                     with W.con(lleva(0, y0 + L * (.02 + .075 * j), 0, 0, 1, q) @ lleva(w * .7, 0, .001 * j, -20)): W.cinta(hebra(L * (.30 - .045 * j), -22), lambda t: w * .40 * ANCHO['pluma'](t), .004, s.pluma, 'rombo', 9, clave='plumah')
 
     def halo(s, y, r, x=0, z=0, rayos=0, pl=None):
-        """Aro de luz suelto; rayos: puntas alrededor."""
-        a = np.linspace(0, 2 * np.pi, 41); s.W.cinta(np.c_[x + np.sin(a) * r, y + np.cos(a) * r], r * .055, .004, s.ge, 'rombo', 40, clave='halo', z=z); a = np.linspace(.5, 2 * np.pi - .5, 33)
-        if rayos:
+        """Aro de luz suelto, que gira; rayos: puntas alrededor (si no hay, lleva cuentas de cristal)."""
+        n, sr = rayos // 2 or 8, s.g > 3; m = 48 if sr else 40      # solo gira en grado SR
+        with s.W.movil('z', (x, y, z), n=n, giro=-1 if 'Mov_z' in s.W.mov else 1) if sr else s.W.con(np.eye(4)):
+            a = np.linspace(0, 2 * np.pi, m + 1); s.W.cinta(np.c_[x + np.sin(a) * r, y + np.cos(a) * r], r * .055, .004, s.ge, 'rombo', m, clave='halo', z=z)
             for j in range(rayos):
                 with s.W.con(lleva(x, y, z, 360 * j / rayos) @ lleva(0, r * 1.10, 0)): s.W.cinta(hebra(r * (.52 if j % 2 else .32)), lambda t: r * .075 * ANCHO['cristal'](t), .004, s.adl, 'rombo', 5, clave='rayoh')
+            for j in range(0 if rayos or not sr else n):
+                with s.W.con(lleva(x, y, z, 360 * j / n) @ lleva(0, r * 1.02, 0)): s.W.gema((0, 0, 0), (r * .085, r * .20, r * .12, .007), s.ge, 4, clave='cuenta')
 
     def flota(s, y, r, n, alto):
-        """Esquirlas que rodean el arma sin tocarla."""
-        for j in range(n): a = 2 * np.pi * j / n + .4; s.W.gema((r * np.cos(a), y + alto * (.25 if j % 2 else -.25), r * .55 * np.sin(a)), (alto * .16, alto * .55, alto * .55, alto * .12), s.ge, 4, clave='esquirla')
+        """Esquirlas en órbita alrededor del arma, sin tocarla."""
+        with s.W.movil('y', (0, y, 0), n=n // 2):
+            for j in range(n):
+                a = 2 * np.pi * j / n + .4; c, e = np.cos(a), np.sin(a)
+                with s.W.con(A([[c, 0, e, 0], [0, 1, 0, 0], [-e, 0, c, 0], [0, 0, 0, 1.]])): s.W.gema((0, y + alto * (.25 if j % 2 else -.25), r), (alto * .16, alto * .55, alto * .55, alto * .12), s.ge, 4, clave='esquirla')
+
+    def destello(s, y0, L, w, gr, f):
+        """Chispa de luz que sube por la hoja."""
+        C = A([(0, 0), (w * .5, .35), (0, .72), (-w * .35, .82)]) if f == 'dragon' else A([(0, 0), (0, .8)]); C = C * [1, L] + [0, y0]; h = min(.13, L * .16)
+        with s.W.movil('destello', (0, y0, 0), camino=[[round(float(v), 4) for v in c] for c in C]): s.W.cinta([(0, y0 - h), (0, y0 + h)], lambda t: w * .60 * ANCHO['cristal'](t), gr * 1.9, s.ge, 'rombo', 8, clave='destello')
 
     # ---- tipos
     def espada(s, y0=-.115, largo=None, w=None, tam=None, puno=.058):
@@ -258,7 +270,8 @@ class Tema:
             elif m == 'voluta': s.halo_solido(c, .058); W.gema((0, c, 0), (.024, .026, .026, .022), adorno(BRONCE), 8); s.par(.012, y - .01, .07, 40, 80)
             else: s.halo_solido(c, .062); W.cinta([(0, c - .06), (0, c + .06)], .007, .006, s.ad, 'redondo', 4); W.cinta([(-.06, c), (.06, c)], .007, .006, s.ad, 'redondo', 4); s.par(.010, y - .01, .06, 40, 90)
         else:
-            s.par(.008, y - .015, .175 * k, -4, 46, .8); s.par(.010, y - .02, .085 * k, 60, 110, .7); s.gema(0, c, [0, .031, .038, .045, .050][g], 1.55, gr=.9, engaste=g < 3)
+            s.par(.008, y - .015, .175 * k, -4, 46, .8); s.par(.010, y - .02, .085 * k, 60, 110, .7); 
+            with W.movil('latido', (0, c, 0)) if g > 3 else W.con(np.eye(4)): s.gema(0, c, [0, .031, .038, .045, .050][g], 1.55, gr=.9, engaste=g < 3)
             if m in ('luna', 'vacio', 'lis', 'ala', 'cristal'): 
                 for e in (False, True):
                     with W.con(lleva(0, c, 0, 0, 1, e)): a = np.linspace(np.pi, .45, 15); W.cinta(np.c_[np.sin(a) * .082 * k, np.cos(a) * .092 * k], lambda t: .017 * k * np.sin(np.pi * np.clip(t * .9 + .05, 0, 1))**.7 * (t < .99), .008, s.ad if g < 3 else s.filo_p, 'rombo', 16, clave='creciente')
@@ -287,7 +300,8 @@ class Tema:
                 if g > 1:
                     with W.con(lleva(float(e(.33)) + w * .5, .315, 0, 6, .72)): s.motivo(k, 5, 55, .7)
                 if g > 2: W.cinta(np.c_[e(np.linspace(.12, .56, 12)) + w * 1.9, np.linspace(.12, .56, 12)], lambda t: .0055 * np.sin(np.pi * np.clip(t, .02, .98)), .004, s.ge, 'rombo', 18, clave='nervio')
-                if g > 3: [W.gema((float(e(y1)) + .10 - .05 * j, y1, 0), (.008, .030, .030, .006), s.ge, 4, clave='esquirla') for j, y1 in enumerate((.36, .44, .52))]
+                for j, y1 in enumerate((.36, .44, .52) if g > 3 else ()):
+                    with W.movil('sube', (float(e(y1)) + .10 - .05 * j, y1, 0), f=round(j * 1.3 + (q < 0) * .8, 2)): W.gema((float(e(y1)) + .10 - .05 * j, y1, 0), (.008, .030, .030, .006), s.ge, 4, clave='esquirla')
 
     def pala_p(s): return adorno(A(s.d['ac']) * .8 + A(s.d['ad']) * .2, sem=s.sem, luz=s.lz, brillo=.35 if s.g > 2 else 0)
 

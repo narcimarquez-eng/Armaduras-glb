@@ -130,7 +130,8 @@ class Escudo(Tema):
                 with W.con(lleva(0, 0, .011)):
                     for abajo in (False, True):
                         with W.con(np.diag([1., -1, 1, 1]) if abajo else np.eye(4)): s.par(0, r * .35, L * (1.15 if not abajo else .95), 12, 88, .8 if g < 4 else .62)
-                s.disco(r * .92, .012, .013, s.adl if g > 2 else s.ad, bisel=.010); s.gema(0, 0, r * (.46 + .035 * g), 1.25 if G else 1.0, z=.024, gr=.62)
+                s.disco(r * .92, .012, .013, s.adl if g > 2 else s.ad, bisel=.010); 
+                with W.movil('latido', (0, 0, .024)) if g > 3 else W.con(np.eye(4)): s.gema(0, 0, r * (.46 + .035 * g), 1.25 if G else 1.0, z=.024, gr=.62)
                 if g > 1: [s.W.gema((np.sin(q) * r * .76, np.cos(q) * r * .76, .024), (.0052, .0052, .0052, .005), s.ge, 6, det=.6, clave='perla') for q in np.arange(8) * np.pi / 4 + .39]
         # adornos de los bordes: nacen bajo el canto y salen de la silueta
         if G and g == 0 and id_ == 'cazador': s.par(0, bajo * .86, .10, 100, 150, 1, z=.002); s.par(.02, alto * .80, .11, 20, 70, 1, z=.002)
@@ -147,12 +148,18 @@ class Escudo(Tema):
                 for q in range(n):
                     with W.con(lleva(0, 0, -.002, 360 / n * q + (45 if n == 4 else 0)) @ lleva(0, .175 * s.t, 0)): s.par(.004, 0, L * .70, -4, 55, .5)
         if g > 3:       # aro de luz por detrás y esquirlas sueltas
-            R = .305 if G else .272; a = np.linspace(0, 2 * np.pi, 61); W.cinta(np.c_[np.sin(a) * R, (.02 if G else 0) + np.cos(a) * R], .0072, .004, s.ge, 'rombo', 60, clave='halo', z=-.020)
-            for q in (np.arange(16) if G else np.arange(12)) * 2 * np.pi / (16 if G else 12) + .2:
-                with W.con(lleva(np.sin(q) * (R + .032), (.02 if G else 0) + np.cos(q) * (R + .032), -.020, -np.degrees(q))): W.gema((0, 0, 0), (.0085, .030, .020, .006), s.ge if id_ in ('vacio', 'abismo') else s.adl, 4, clave='esquirla', det=.8)
+            R = .305 if G else .272; yh = .02 if G else 0; n = 16 if G else 12
+            with W.movil('z', (0, yh, -.045), n=n):
+                a = np.linspace(0, 2 * np.pi, 4 * n + 1 if G else 61); W.cinta(np.c_[np.sin(a) * R, yh + np.cos(a) * R], .0072, .004, s.ge, 'rombo', len(a) - 1, clave='halo', z=-.045)
+                for q in np.arange(n) * 2 * np.pi / n + .2:
+                    with W.con(lleva(np.sin(q) * (R + .032), yh + np.cos(q) * (R + .032), -.045, -np.degrees(q))): W.gema((0, 0, 0), (.0085, .030, .020, .006), s.ge if id_ in ('vacio', 'abismo') else s.adl, 4, clave='esquirla', det=.8)
         # se comba todo lo hecho y luego se pone el asa, que va recta
         kx, ky = (1.55, .22) if id_ == 'legion' and G else (.85, .42) if G else (.62, .62); z0 = .092 if G else .080; lim = lambda v, m: np.where(np.abs(v) < m, v * v, m * (2 * np.abs(v) - m)); P = []
-        for h, V, N, T_, q, cl in s.W.P: V, N = V.copy(), N.copy(); dx = -kx * 2 * np.clip(V[:, 0], -.22, .22); dy = -ky * 2 * np.clip(V[:, 1], -.30, .30); V[:, 2] += z0 - kx * lim(V[:, 0], .22) - ky * lim(V[:, 1], .30); N[:, 0] -= dx * N[:, 2]; N[:, 1] -= dy * N[:, 2]; N /= np.linalg.norm(N, axis=1, keepdims=True); P.append((h, V, N, T_, q, cl))
+        for m in s.W.mov.values(): m['piv'] = m['piv'] + [0, 0, z0 - (ky * float(lim(m['piv'][1], .30)) if m['ex']['mov'] == 'latido' else 0)]
+        for h, V, N, T_, q, cl in s.W.P:
+          if h == 'Mov_z': V = V.copy(); V[:, 2] += z0
+          else: V, N = V.copy(), N.copy(); dx = -kx * 2 * np.clip(V[:, 0], -.22, .22); dy = -ky * 2 * np.clip(V[:, 1], -.30, .30); V[:, 2] += z0 - kx * lim(V[:, 0], .22) - ky * lim(V[:, 1], .30); N[:, 0] -= dx * N[:, 2]; N[:, 1] -= dy * N[:, 2]; N /= np.linalg.norm(N, axis=1, keepdims=True)
+          P.append((h, V, N, T_, q, cl))
         s.W.P = P; W.tubo([(0, -.088, z0 - .012), (0, -.088, .0), (0, -.052, -.050), (0, 0, -.053), (0, .052, -.050), (0, .088, .0), (0, .088, z0 - .012)], [.010, .010, .0135, .015, .0135, .010, .010], s.mango, 8, 18, det=.6)
         for y in (-.088, .088): W.gema((0, y, z0 - .013), (.017, .015, .015, .005), s.ad, 8, det=.5, clave='chapita')
 
