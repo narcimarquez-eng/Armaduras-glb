@@ -20,7 +20,7 @@
     .glass-btn.active { background: linear-gradient(135deg, rgba(79,70,229,0.88), rgba(124,58,237,0.88)); border-color: rgba(199,210,254,0.85); box-shadow: 0 0 14px rgba(99,102,241,0.5); }
     .canvas-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; }
   </style>
-  <link rel="stylesheet" href="sencillo/estudio.css?v=5">
+  <link rel="stylesheet" href="sencillo/estudio.css?v=6">
   <script>try { if (localStorage.getItem('estudio_vista') !== 'completa') document.documentElement.classList.add('sencillo'); } catch (e) { document.documentElement.classList.add('sencillo'); }</script>
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans overflow-hidden select-none h-screen w-screen">
@@ -29,7 +29,7 @@
 
   <!-- Pantalla sencilla (la que se ve al abrir) -->
   <div id="s-app"></div>
-  <script src="sencillo/estudio.js?v=11"></script>
+  <script src="sencillo/estudio.js?v=12"></script>
 
   <!-- Header Superior -->
   <header class="absolute top-0 left-0 right-0 z-20 flex items-center justify-between px-3 sm:px-6 py-2.5 sm:py-3.5 pointer-events-none">
@@ -1945,7 +1945,7 @@
     ];
 
     // ¿El arma equipada deja una mano libre para el escudo?
-    const dosArmas = () => { const f = STATE.fit, c = f && f.dosArmas && f.paintedLook && f.blenderShield; return Boolean(c && c.weapon === STATE.equipment.weapon); };
+    const dosArmas = () => { const f = STATE.fit, c = f && f.dosArmas && f.blenderShield && (f.paintedLook || f.blenderShield.suelta) && f.blenderShield; return Boolean(c && c.weapon === STATE.equipment.weapon); };
     function weaponAllowsShield(idx) {
       const L = WEAPON_LOADOUT[idx];
       return !!(L && L.hand === 'R' && L.manos === 1);
@@ -29854,6 +29854,24 @@
     };
     const _sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
+    /* Armas por grados (tools/blender/crear_armas_grados.py): 20 temas x 8 tipos en piezas/weapon/121…280. [tema, grado, manos del hacha y la maza].
+       Cada una va sobre un arma del motor, que pone el agarre, la guardia y los golpes. */
+    const ARMAS = (() => {
+      const TEMAS = [['del Recluta', 0, '1'], ['de Hueso', 0, '2'], ['de Bronce', 0, '1'], ['del Norte', 0, '2'], ['del Lobo', 1, '1'], ['de las Dunas', 1, '2'], ['del Cruzado', 1, '1'], ['de la Víbora', 1, '2'], ['del León Real', 2, '1'], ['Carmesí', 2, '2'], ['de Jade', 2, '1'], ['del Glaciar', 2, '2'], ['del Dragón', 3, '2'], ['de Cristal Oscuro', 3, '1'], ['de la Tormenta', 3, '2'], ['del Fénix', 3, '1'], ['del Serafín', 4, '1'], ['del Abismo', 4, '2'], ['del Vacío', 4, '2'], ['del Dragón Soberano', 4, '1']], TIPOS = [['espada', 'Espada', 5], ['mandoble', 'Mandoble', 2], ['dagas', 'Dagas', 43], ['hacha', 'Hacha', 21, 'Gran Hacha', 6], ['maza', 'Maza', 7, 'Gran Martillo', 33], ['lanza', 'Lanza', 4], ['baculo', 'Báculo', 85], ['arco', 'Arco', 71]], G = ['D', 'C', 'B', 'A', 'SR'];
+      return TEMAS.flatMap(([n, g, manos], k) => TIPOS.map(([tipo, t1, b1, t2, b2], i) => ({ idx: 121 + k * 8 + i, tipo, grado: G[g], nombre: (manos === '2' && t2 || t1) + ' ' + n, base: manos === '2' && b2 || b1 })));
+    })();
+    const armaPuesta = () => { const f = STATE.fit, c = f.blenderBow || f.blenderWeapon; return c && c.suelta && STATE.equipment.weapon === c.weapon ? c.idx : null; };
+    // Cambia sólo el arma. acomp: lo que lleva el conjunto en la otra mano o a la espalda ({ escudo, libro, carcaj }), si casa con ella
+    function ponerArma(idx, acomp = {}) {
+      const a = ARMAS.find(q => q.idx === idx); if (!a) return;
+      const f = STATE.fit, w = a.base; f.blenderWeapon = f.blenderBow = f.blenderShield = f.blenderQuiver = null; f.dosArmas = false; STATE.equipment.weapon = w; STATE.equipment.shield = 0;
+      f[a.tipo === 'arco' ? 'blenderBow' : 'blenderWeapon'] = { idx, weapon: w, suelta: true };
+      if (a.tipo === 'dagas') { f.blenderShield = { idx, weapon: w, par: true, suelta: true }; f.dosArmas = true; delete STATE.equipment.shield; }
+      const otra = a.tipo === 'arco' ? null : a.tipo === 'baculo' ? acomp.libro : weaponAllowsShield(w) && ['espada', 'hacha', 'maza'].includes(a.tipo) ? acomp.escudo : null;
+      if (otra && !f.dosArmas) { f.blenderShield = { idx: otra, weapon: w }; delete STATE.equipment.shield; }
+      if (a.tipo === 'arco' && acomp.carcaj) f.blenderQuiver = { idx: acomp.carcaj, weapon: w };
+    }
+
     // Piezas modeladas y horneadas en Blender (tools/blender). Sustituyen a las de fórmulas en los conjuntos que
     // las piden, p. ej. STATE.fit.blenderTorso = { idx, torso }: pieza del catálogo e índice al que sustituye.
     const PETO_BLENDER = { cache: {}, cargando: {} };
@@ -29914,7 +29932,7 @@
     }
     // La malla interior va a juego con la tela
     const tenirHex = (hex, tn) => { const T = TINTES[tn]; if (!T) return hex; const c = new THREE.Color(hex), h = { h: 0, s: 0, l: 0 }; c.getHSL(h); return '#' + c.setHSL(T[1] / 360, Math.min(1, Math.max(h.s, .35) * T[2]), T[3] > 1 ? .55 : h.l * T[3]).getHexString(); };
-    const pideBlender = d => { const c = STATE.fit[d.fit]; return c && (d.exactos || STATE.fit.paintedLook) && Object.keys(c).every(k => k === 'idx' || k === 'aldea' || STATE.equipment[k] === c[k]) ? c : null; };
+    const pideBlender = d => { const c = STATE.fit[d.fit]; return c && (d.exactos || c.suelta || STATE.fit.paintedLook) && Object.keys(c).every(k => k === 'idx' || k === 'aldea' || k === 'suelta' || k === 'par' || STATE.equipment[k] === c[k]) ? c : null; };
     function petoBlenderActivo() {
       const c = pideBlender(PIEZAS_BLENDER[0]);
       return Boolean(c && PETO_BLENDER.cache[c.idx]);
@@ -30119,7 +30137,7 @@
         esperando = true;
         if (PETO_BLENDER.cargando[k]) return;
         PETO_BLENDER.cargando[k] = 'en curso';
-        new GLTFLoader().loadAsync(`${CATALOG_BASE}${d.carpeta}/${c.idx}.glb`).then(g => {
+        new GLTFLoader().loadAsync(`${CATALOG_BASE}${c.par ? 'weapon' : d.carpeta}/${c.idx}.glb`).then(g => {
           PETO_BLENDER.cache[k] = g.scene;
         }).catch(e => {
           PETO_BLENDER.cargando[k] = 'fallo';
@@ -30209,7 +30227,7 @@
         const cuerda = rig ? [rig.stringTop, rig.stringBot, rig.serving, rig.arrow] : [];
         if (rig) {
           [rig.bow, rig.limbs.up.pivot, rig.limbs.lo.pivot].forEach(g => g.children.filter(o => !cuerda.includes(o) && o !== rig.limbs.up.pivot && o !== rig.limbs.lo.pivot).forEach(o => { g.remove(o); o.traverse(m => { if (m.isMesh && !Object.values(ARCHERY_SHARED).includes(m.geometry)) m.geometry.dispose(); }); }));
-          const [brazo, nudo] = k === 'w91' || k === 'w116' || k === 'w120' ? [.134, .583] : [.1326, .4667]; rig.brace = brazo; ['up', 'lo'].forEach((q, i) => rig.limbs[q].local.set(0, (i ? -1 : 1) * (nudo - AR_RISER_HALF), -brazo));
+          const [brazo, nudo] = /^w(91|116|1[2-9]\d|2\d\d)$/.test(k) ? [.134, .583] : [.1326, .4667]; rig.brace = brazo; ['up', 'lo'].forEach((q, i) => rig.limbs[q].local.set(0, (i ? -1 : 1) * (nudo - AR_RISER_HALF), -brazo));
           applyGripMount(enMano, 'L', 'weapon', .0195); setHandGripCurl('L', { wrap: enMano.userData.gripWrap }); wfBowSetString(rig, new THREE.Vector3(0, 0, -rig.brace), 0);
         } else {
           const fuera = enMano.children.slice(); enMano.remove(...fuera);
@@ -30239,7 +30257,7 @@
       tpl.updateMatrixWorld(true); const cintura = d.slot === 'belt' || d.slot === 'tassets' || d.fit === 'blenderTorso' ? medirCintura(/^e4[23]$/.test(k) ? 'abrigo' : d.slot) : null;
       d.huesos.forEach(nombre => {
         const rigA = d.arco && enMano.userData.archery, pala = rigA && { ArcoArriba: rigA.limbs.up.pivot, ArcoAbajo: rigA.limbs.lo.pivot }[nombre];
-        const bone = pala || (rigA ? rigA.bow : enMano) || (d.exactos ? mannequinRoot.getObjectByName(nombre) : findBoneFlexible([nombre])), hueso = tpl.getObjectByName(nombre); if (!hueso || !bone) return;
+        const bone = pala || (rigA ? rigA.bow : enMano) || (d.exactos ? mannequinRoot.getObjectByName(nombre) : findBoneFlexible([nombre])), hueso = tpl.getObjectByName(nombre) || (nombre === 'Mano_Escudo' && tpl.getObjectByName('Mano_Espada')); if (!hueso || !bone) return;
         // Se ajusta al cuerpo actual comparando su caja con la del maniquí con el que se modeló
         let ref = null; try { ref = JSON.parse(hueso.userData.caja_torso); } catch (e) { }
         const esc = new THREE.Vector3(1, 1, 1);
@@ -30595,6 +30613,7 @@
       const on = Boolean(STATE.fit.paintedLook);
       if (on || PAINTED.lights) setPaintedLights(on);
       PAINTED.list = null;
+      if (!on && mannequinRoot && armaPuesta()) applyBlenderPieces();
       if (!on || !mannequinRoot) return;
       const esperando = applyBlenderPieces();
       let list = paintedArmorMeshes();
@@ -30746,7 +30765,7 @@
       setHandGripCurl('R', LD.hand === 'R' && wRight.userData.gripWrap ? { wrap: wRight.userData.gripWrap } : { curl: 0.12 });
       setHandGripCurl('L', (LD.hand === 'L' || (LD.shield && LD.shield > 0) || dosArmas()) && sLeft.userData.gripWrap
         ? { wrap: sLeft.userData.gripWrap } : { curl: 0.12 });
-      document.getElementById('label-weapon').textContent = ITEMS_DB.weapon[STATE.equipment.weapon].name;
+      document.getElementById('label-weapon').textContent = (ARMAS.find(a => a.idx === armaPuesta()) || {}).nombre || ITEMS_DB.weapon[STATE.equipment.weapon].name;
 
       let count = 0;
       Object.values(STATE.equipment).forEach(v => { if (v > 0) count++; });
@@ -39018,13 +39037,16 @@
         const grouped = {};
         WEAPON_CLASS_GROUPS.forEach(g => { grouped[g.id] = []; });
         ITEMS_DB.weapon.forEach((item, idx) => {
-          if (idx === 0) return; // Sin Arma tiene acceso directo permanente en la barra superior
+          return; // las armas de fórmulas sólo ponen el agarre y los golpes: se enseñan las de grados
           const cid = getWeaponClassId(idx);
           if (grouped[cid]) grouped[cid].push({ item, idx });
           else grouped.espadas.push({ item, idx });
         });
 
+        ARMAS.forEach(a => grouped[getWeaponClassId(a.base)].push({ item: { name: a.nombre + ' · grado ' + a.grado, shortName: a.nombre, icon: ITEMS_DB.weapon[a.base].icon }, idx: a.idx }));
         const selectWeaponIdx = (idx) => {
+          if (idx) { ponerArma(idx); updateSlotTextureBadgesUI(); updateWardrobePieces(); if (window.syncWeaponSkillsUI) window.syncWeaponSkillsUI(); return; }
+          ['blenderWeapon', 'blenderShield', 'blenderBow', 'blenderQuiver'].forEach(k => { STATE.fit[k] = null; }); STATE.fit.dosArmas = false;
           STATE.equipment.weapon = idx;
           STATE.fit.villagerOutfit = null;
           if (typeof window.syncVillagerUI === 'function') window.syncVillagerUI();
@@ -39051,7 +39073,7 @@
           allBtn.type = 'button';
           allBtn.dataset.weaponCat = 'all';
           allBtn.className = 'weapon-cat-btn px-2 py-1 rounded-lg text-[9px] font-semibold border transition flex items-center gap-1 bg-indigo-600 text-white border-indigo-400/70 shadow-sm';
-          allBtn.textContent = `Todas (${ITEMS_DB.weapon.length - 1})`;
+          allBtn.textContent = `Todas (${ARMAS.length})`;
           allBtn.addEventListener('click', () => applyWeaponCategoryFilter('all'));
           filterBar.appendChild(allBtn);
 
@@ -39092,11 +39114,11 @@
           const grid = document.createElement('div');
           grid.className = 'grid grid-cols-4 gap-1.5';
           list.forEach(({ item, idx }) => {
-            const L = WEAPON_LOADOUT[idx] || {};
+            const L = WEAPON_LOADOUT[(ARMAS.find(a => a.idx === idx) || {}).base] || {};
             const is2H = L.manos === 2;
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = `slot-btn glass-btn relative p-1.5 rounded-xl flex flex-col items-center justify-center gap-1 text-[10px] text-slate-300 font-medium ${STATE.equipment.weapon === idx ? 'active' : ''}`;
+            btn.className = `slot-btn glass-btn relative p-1.5 rounded-xl flex flex-col items-center justify-center gap-1 text-[10px] text-slate-300 font-medium ${armaPuesta() === idx ? 'active' : ''}`;
             btn.dataset.slot = 'weapon';
             btn.dataset.index = idx;
             btn.title = `${item.name} · ${g.title}${is2H ? ' · Dos Manos' : ' · Una Mano'}`;
@@ -40900,7 +40922,7 @@
       const SLOT_LABELS = { helmet: 'Casco', shoulders: 'Hombreras', torso: 'Coraza', gloves: 'Guanteletes', belt: 'Cinturón', tassets: 'Escarcelas', cuisses: 'Musleras', knees: 'Rodilleras', boots: 'Botas', weapon: 'Arma', shield: 'Escudo' };
       const fillCatalogPieces = () => {
         const slot = catSlotSel.value;
-        const list = (_catalogData && _catalogData.ranuras[slot]) || [];
+        const list = ((_catalogData && _catalogData.ranuras[slot]) || []).filter(p => slot !== 'weapon' || p.idx > 85);
         const cur = CATALOG_EQUIPPED[slot] ? CATALOG_EQUIPPED[slot].idx : 0;
         catPieceSel.innerHTML = '<option value="0">— Ninguna —</option>' + list.filter(p => p.archivo)
           .slice().sort((a, b) => b.idx - a.idx)
@@ -41353,8 +41375,7 @@
       STATE.equipment.cuisses = 1 + Math.floor(Math.random() * (ITEMS_DB.cuisses.length - 1));
       STATE.equipment.knees = 1 + Math.floor(Math.random() * (ITEMS_DB.knees.length - 1));
       STATE.equipment.boots = 1 + Math.floor(Math.random() * (ITEMS_DB.boots.length - 1)); // NUNCA 0 / NUNCA DESCALZO
-      STATE.equipment.weapon = 1 + Math.floor(Math.random() * (ITEMS_DB.weapon.length - 1));
-      STATE.equipment.shield = Math.floor(Math.random() * ITEMS_DB.shield.length);
+      const alAzar = ARMAS[Math.floor(Math.random() * ARMAS.length)]; ponerArma(alAzar.idx); if (['espada', 'maza'].includes(alAzar.tipo)) STATE.equipment.shield = Math.floor(Math.random() * ITEMS_DB.shield.length);
 
       // Variaciones ornamentales de chapa forjada con volumen natural de coraza
       STATE.fit.globalBulk = 0.98 + Math.random() * 0.08;
@@ -41452,7 +41473,7 @@
       document.querySelectorAll('.slot-btn').forEach(btn => {
         const slot = btn.dataset.slot;
         const idx = parseInt(btn.dataset.index, 10);
-        if (STATE.equipment[slot] === idx) btn.classList.add('active');
+        if ((slot === 'weapon' && armaPuesta() || STATE.equipment[slot]) === idx) btn.classList.add('active');
         else btn.classList.remove('active');
       });
     }
@@ -42368,7 +42389,7 @@
         if (m.userData.conAlfa) { nm.alphaTest = 0.3; nm.transparent = false; }
         if (!m.map && !m.userData.lineal) nm.color.setRGB(...m.color.toArray().map(q => 1 - Math.exp(-2.7 * q))).convertSRGBToLinear();
         if (m.userData.lineal) nm.color.copy(m.color);   // la piel ya guarda el color real
-        if (m.emissive) { nm.emissive.copy(m.emissive).convertSRGBToLinear(); nm.emissiveIntensity = /^Ojos_Fuego/.test(m.name) ? 4 : Math.min(1, m.emissiveIntensity ?? 1); }
+        if (m.emissive) { nm.emissive.copy(m.emissive).convertSRGBToLinear(); nm.emissiveIntensity = /^Ojos_Fuego/.test(m.name) ? 4 : Math.min(/^(Espada|Mandoble|Dagas|Hacha|Maza|Lanza|Baculo|Arco)_/.test(m.name) ? 2.4 : 1, m.emissiveIntensity ?? 1); }
         // Sin su mapa, el brillo de las gemas encendería la pieza entera (salía blanca)
         if (m.emissiveMap) { nm.emissiveMap = lightTex(m.emissiveMap, false); if (nm.emissiveMap) nm.emissiveMap.colorSpace = THREE.SRGBColorSpace; if (!nm.emissiveMap) nm.emissive.set(0x000000); }
         if (m.userData.horneado && m.metalnessMap) nm.metalnessMap = nm.roughnessMap = lightTex(m.metalnessMap, false);
@@ -53531,7 +53552,7 @@ function resetCharacter() {
     }
 
     window.__motor = {
-      STATE, FIT_DEFAULTS, PERSONAS, ENEMIGOS, CARAS, RASGOS, ROSTRO, CABEZA, HAIR_GLB_STYLES, HAIR_CONFIG, VILLAGER_PROFESSIONS, CHARACTER_PRESETS, WEAPON_LOADOUT, PANEL_ROSTRO,
+      STATE, FIT_DEFAULTS, PERSONAS, ENEMIGOS, CARAS, RASGOS, ROSTRO, CABEZA, HAIR_GLB_STYLES, HAIR_CONFIG, VILLAGER_PROFESSIONS, CHARACTER_PRESETS, WEAPON_LOADOUT, PANEL_ROSTRO, ARMAS, ponerArma, armaPuesta, weaponAllowsShield,
       get corte() { return hairGlbKey; }, get camera() { return camera; }, get listo() { return CABEZA.grupo || CABEZA.fallo; }, // el peinado se trae antes de enseñar a la persona, para que no aparezca calva
       cargarPeinado(k) { const d = HAIR_GLB_STYLES[k]; return !d || _hairGlbCache[d.url] ? Promise.resolve() : new THREE.GLTFLoader().loadAsync(d.url).then(g => { _hairGlbCache[d.url] = _hairGlbCache[d.url] || g.scene; }).catch(() => {}); },
       get todasLasAnimaciones() { return todasLasAnimaciones; }, set todasLasAnimaciones(v) { todasLasAnimaciones = Boolean(v); }, animacionesPropias, tareasDe,

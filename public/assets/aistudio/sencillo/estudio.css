@@ -155,3 +155,9 @@ html.sencillo #carga-blender { z-index: 29; }
   html.sencillo #toast { left: 50%; bottom: calc(50vh + 60px); }
 }
 @media (prefers-reduced-motion: reduce) { .s-espera { transition: none; } }
+
+/* Armas */
+.s-armas { grid-template-columns: 30px repeat(4, 1fr); } .s-armas .s-grado { grid-row: auto; } .s-armas .s-pie { font-size: 11.5px; }
+#s-app .s-nav button { min-width: 0; }
+#s-app .s-sec-b:disabled { opacity: .45; cursor: default; }
+#s-app .s-nav button { font-size: 12.5px; padding: 0 2px; }

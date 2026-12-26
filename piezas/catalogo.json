@@ -1716,6 +1716,1286 @@
         "nivel": 45,
         "archivo": "piezas/weapon/89.glb",
         "familia": "arco"
+      },
+      {
+        "idx": 121,
+        "nombre": "Espada del Recluta",
+        "nivel": 1,
+        "archivo": "piezas/weapon/121.glb",
+        "familia": "espada",
+        "grado": "D"
+      },
+      {
+        "idx": 122,
+        "nombre": "Mandoble del Recluta",
+        "nivel": 1,
+        "archivo": "piezas/weapon/122.glb",
+        "familia": "mandoble",
+        "grado": "D"
+      },
+      {
+        "idx": 123,
+        "nombre": "Dagas del Recluta",
+        "nivel": 1,
+        "archivo": "piezas/weapon/123.glb",
+        "familia": "daga",
+        "grado": "D"
+      },
+      {
+        "idx": 124,
+        "nombre": "Hacha del Recluta",
+        "nivel": 1,
+        "archivo": "piezas/weapon/124.glb",
+        "familia": "hacha",
+        "grado": "D"
+      },
+      {
+        "idx": 125,
+        "nombre": "Maza del Recluta",
+        "nivel": 1,
+        "archivo": "piezas/weapon/125.glb",
+        "familia": "maza",
+        "grado": "D"
+      },
+      {
+        "idx": 126,
+        "nombre": "Lanza del Recluta",
+        "nivel": 1,
+        "archivo": "piezas/weapon/126.glb",
+        "familia": "lanza",
+        "grado": "D"
+      },
+      {
+        "idx": 127,
+        "nombre": "Báculo del Recluta",
+        "nivel": 1,
+        "archivo": "piezas/weapon/127.glb",
+        "familia": "baculo",
+        "grado": "D"
+      },
+      {
+        "idx": 128,
+        "nombre": "Arco del Recluta",
+        "nivel": 1,
+        "archivo": "piezas/weapon/128.glb",
+        "familia": "arco",
+        "grado": "D"
+      },
+      {
+        "idx": 129,
+        "nombre": "Espada de Hueso",
+        "nivel": 1,
+        "archivo": "piezas/weapon/129.glb",
+        "familia": "espada",
+        "grado": "D"
+      },
+      {
+        "idx": 130,
+        "nombre": "Mandoble de Hueso",
+        "nivel": 1,
+        "archivo": "piezas/weapon/130.glb",
+        "familia": "mandoble",
+        "grado": "D"
+      },
+      {
+        "idx": 131,
+        "nombre": "Dagas de Hueso",
+        "nivel": 1,
+        "archivo": "piezas/weapon/131.glb",
+        "familia": "daga",
+        "grado": "D"
+      },
+      {
+        "idx": 132,
+        "nombre": "Gran Hacha de Hueso",
+        "nivel": 1,
+        "archivo": "piezas/weapon/132.glb",
+        "familia": "hacha",
+        "grado": "D"
+      },
+      {
+        "idx": 133,
+        "nombre": "Gran Martillo de Hueso",
+        "nivel": 1,
+        "archivo": "piezas/weapon/133.glb",
+        "familia": "maza",
+        "grado": "D"
+      },
+      {
+        "idx": 134,
+        "nombre": "Lanza de Hueso",
+        "nivel": 1,
+        "archivo": "piezas/weapon/134.glb",
+        "familia": "lanza",
+        "grado": "D"
+      },
+      {
+        "idx": 135,
+        "nombre": "Báculo de Hueso",
+        "nivel": 1,
+        "archivo": "piezas/weapon/135.glb",
+        "familia": "baculo",
+        "grado": "D"
+      },
+      {
+        "idx": 136,
+        "nombre": "Arco de Hueso",
+        "nivel": 1,
+        "archivo": "piezas/weapon/136.glb",
+        "familia": "arco",
+        "grado": "D"
+      },
+      {
+        "idx": 137,
+        "nombre": "Espada de Bronce",
+        "nivel": 1,
+        "archivo": "piezas/weapon/137.glb",
+        "familia": "espada",
+        "grado": "D"
+      },
+      {
+        "idx": 138,
+        "nombre": "Mandoble de Bronce",
+        "nivel": 1,
+        "archivo": "piezas/weapon/138.glb",
+        "familia": "mandoble",
+        "grado": "D"
+      },
+      {
+        "idx": 139,
+        "nombre": "Dagas de Bronce",
+        "nivel": 1,
+        "archivo": "piezas/weapon/139.glb",
+        "familia": "daga",
+        "grado": "D"
+      },
+      {
+        "idx": 140,
+        "nombre": "Hacha de Bronce",
+        "nivel": 1,
+        "archivo": "piezas/weapon/140.glb",
+        "familia": "hacha",
+        "grado": "D"
+      },
+      {
+        "idx": 141,
+        "nombre": "Maza de Bronce",
+        "nivel": 1,
+        "archivo": "piezas/weapon/141.glb",
+        "familia": "maza",
+        "grado": "D"
+      },
+      {
+        "idx": 142,
+        "nombre": "Lanza de Bronce",
+        "nivel": 1,
+        "archivo": "piezas/weapon/142.glb",
+        "familia": "lanza",
+        "grado": "D"
+      },
+      {
+        "idx": 143,
+        "nombre": "Báculo de Bronce",
+        "nivel": 1,
+        "archivo": "piezas/weapon/143.glb",
+        "familia": "baculo",
+        "grado": "D"
+      },
+      {
+        "idx": 144,
+        "nombre": "Arco de Bronce",
+        "nivel": 1,
+        "archivo": "piezas/weapon/144.glb",
+        "familia": "arco",
+        "grado": "D"
+      },
+      {
+        "idx": 145,
+        "nombre": "Espada del Norte",
+        "nivel": 1,
+        "archivo": "piezas/weapon/145.glb",
+        "familia": "espada",
+        "grado": "D"
+      },
+      {
+        "idx": 146,
+        "nombre": "Mandoble del Norte",
+        "nivel": 1,
+        "archivo": "piezas/weapon/146.glb",
+        "familia": "mandoble",
+        "grado": "D"
+      },
+      {
+        "idx": 147,
+        "nombre": "Dagas del Norte",
+        "nivel": 1,
+        "archivo": "piezas/weapon/147.glb",
+        "familia": "daga",
+        "grado": "D"
+      },
+      {
+        "idx": 148,
+        "nombre": "Gran Hacha del Norte",
+        "nivel": 1,
+        "archivo": "piezas/weapon/148.glb",
+        "familia": "hacha",
+        "grado": "D"
+      },
+      {
+        "idx": 149,
+        "nombre": "Gran Martillo del Norte",
+        "nivel": 1,
+        "archivo": "piezas/weapon/149.glb",
+        "familia": "maza",
+        "grado": "D"
+      },
+      {
+        "idx": 150,
+        "nombre": "Lanza del Norte",
+        "nivel": 1,
+        "archivo": "piezas/weapon/150.glb",
+        "familia": "lanza",
+        "grado": "D"
+      },
+      {
+        "idx": 151,
+        "nombre": "Báculo del Norte",
+        "nivel": 1,
+        "archivo": "piezas/weapon/151.glb",
+        "familia": "baculo",
+        "grado": "D"
+      },
+      {
+        "idx": 152,
+        "nombre": "Arco del Norte",
+        "nivel": 1,
+        "archivo": "piezas/weapon/152.glb",
+        "familia": "arco",
+        "grado": "D"
+      },
+      {
+        "idx": 153,
+        "nombre": "Espada del Lobo",
+        "nivel": 15,
+        "archivo": "piezas/weapon/153.glb",
+        "familia": "espada",
+        "grado": "C"
+      },
+      {
+        "idx": 154,
+        "nombre": "Mandoble del Lobo",
+        "nivel": 15,
+        "archivo": "piezas/weapon/154.glb",
+        "familia": "mandoble",
+        "grado": "C"
+      },
+      {
+        "idx": 155,
+        "nombre": "Dagas del Lobo",
+        "nivel": 15,
+        "archivo": "piezas/weapon/155.glb",
+        "familia": "daga",
+        "grado": "C"
+      },
+      {
+        "idx": 156,
+        "nombre": "Hacha del Lobo",
+        "nivel": 15,
+        "archivo": "piezas/weapon/156.glb",
+        "familia": "hacha",
+        "grado": "C"
+      },
+      {
+        "idx": 157,
+        "nombre": "Maza del Lobo",
+        "nivel": 15,
+        "archivo": "piezas/weapon/157.glb",
+        "familia": "maza",
+        "grado": "C"
+      },
+      {
+        "idx": 158,
+        "nombre": "Lanza del Lobo",
+        "nivel": 15,
+        "archivo": "piezas/weapon/158.glb",
+        "familia": "lanza",
+        "grado": "C"
+      },
+      {
+        "idx": 159,
+        "nombre": "Báculo del Lobo",
+        "nivel": 15,
+        "archivo": "piezas/weapon/159.glb",
+        "familia": "baculo",
+        "grado": "C"
+      },
+      {
+        "idx": 160,
+        "nombre": "Arco del Lobo",
+        "nivel": 15,
+        "archivo": "piezas/weapon/160.glb",
+        "familia": "arco",
+        "grado": "C"
+      },
+      {
+        "idx": 161,
+        "nombre": "Espada de las Dunas",
+        "nivel": 15,
+        "archivo": "piezas/weapon/161.glb",
+        "familia": "espada",
+        "grado": "C"
+      },
+      {
+        "idx": 162,
+        "nombre": "Mandoble de las Dunas",
+        "nivel": 15,
+        "archivo": "piezas/weapon/162.glb",
+        "familia": "mandoble",
+        "grado": "C"
+      },
+      {
+        "idx": 163,
+        "nombre": "Dagas de las Dunas",
+        "nivel": 15,
+        "archivo": "piezas/weapon/163.glb",
+        "familia": "daga",
+        "grado": "C"
+      },
+      {
+        "idx": 164,
+        "nombre": "Gran Hacha de las Dunas",
+        "nivel": 15,
+        "archivo": "piezas/weapon/164.glb",
+        "familia": "hacha",
+        "grado": "C"
+      },
+      {
+        "idx": 165,
+        "nombre": "Gran Martillo de las Dunas",
+        "nivel": 15,
+        "archivo": "piezas/weapon/165.glb",
+        "familia": "maza",
+        "grado": "C"
+      },
+      {
+        "idx": 166,
+        "nombre": "Lanza de las Dunas",
+        "nivel": 15,
+        "archivo": "piezas/weapon/166.glb",
+        "familia": "lanza",
+        "grado": "C"
+      },
+      {
+        "idx": 167,
+        "nombre": "Báculo de las Dunas",
+        "nivel": 15,
+        "archivo": "piezas/weapon/167.glb",
+        "familia": "baculo",
+        "grado": "C"
+      },
+      {
+        "idx": 168,
+        "nombre": "Arco de las Dunas",
+        "nivel": 15,
+        "archivo": "piezas/weapon/168.glb",
+        "familia": "arco",
+        "grado": "C"
+      },
+      {
+        "idx": 169,
+        "nombre": "Espada del Cruzado",
+        "nivel": 15,
+        "archivo": "piezas/weapon/169.glb",
+        "familia": "espada",
+        "grado": "C"
+      },
+      {
+        "idx": 170,
+        "nombre": "Mandoble del Cruzado",
+        "nivel": 15,
+        "archivo": "piezas/weapon/170.glb",
+        "familia": "mandoble",
+        "grado": "C"
+      },
+      {
+        "idx": 171,
+        "nombre": "Dagas del Cruzado",
+        "nivel": 15,
+        "archivo": "piezas/weapon/171.glb",
+        "familia": "daga",
+        "grado": "C"
+      },
+      {
+        "idx": 172,
+        "nombre": "Hacha del Cruzado",
+        "nivel": 15,
+        "archivo": "piezas/weapon/172.glb",
+        "familia": "hacha",
+        "grado": "C"
+      },
+      {
+        "idx": 173,
+        "nombre": "Maza del Cruzado",
+        "nivel": 15,
+        "archivo": "piezas/weapon/173.glb",
+        "familia": "maza",
+        "grado": "C"
+      },
+      {
+        "idx": 174,
+        "nombre": "Lanza del Cruzado",
+        "nivel": 15,
+        "archivo": "piezas/weapon/174.glb",
+        "familia": "lanza",
+        "grado": "C"
+      },
+      {
+        "idx": 175,
+        "nombre": "Báculo del Cruzado",
+        "nivel": 15,
+        "archivo": "piezas/weapon/175.glb",
+        "familia": "baculo",
+        "grado": "C"
+      },
+      {
+        "idx": 176,
+        "nombre": "Arco del Cruzado",
+        "nivel": 15,
+        "archivo": "piezas/weapon/176.glb",
+        "familia": "arco",
+        "grado": "C"
+      },
+      {
+        "idx": 177,
+        "nombre": "Espada de la Víbora",
+        "nivel": 15,
+        "archivo": "piezas/weapon/177.glb",
+        "familia": "espada",
+        "grado": "C"
+      },
+      {
+        "idx": 178,
+        "nombre": "Mandoble de la Víbora",
+        "nivel": 15,
+        "archivo": "piezas/weapon/178.glb",
+        "familia": "mandoble",
+        "grado": "C"
+      },
+      {
+        "idx": 179,
+        "nombre": "Dagas de la Víbora",
+        "nivel": 15,
+        "archivo": "piezas/weapon/179.glb",
+        "familia": "daga",
+        "grado": "C"
+      },
+      {
+        "idx": 180,
+        "nombre": "Gran Hacha de la Víbora",
+        "nivel": 15,
+        "archivo": "piezas/weapon/180.glb",
+        "familia": "hacha",
+        "grado": "C"
+      },
+      {
+        "idx": 181,
+        "nombre": "Gran Martillo de la Víbora",
+        "nivel": 15,
+        "archivo": "piezas/weapon/181.glb",
+        "familia": "maza",
+        "grado": "C"
+      },
+      {
+        "idx": 182,
+        "nombre": "Lanza de la Víbora",
+        "nivel": 15,
+        "archivo": "piezas/weapon/182.glb",
+        "familia": "lanza",
+        "grado": "C"
+      },
+      {
+        "idx": 183,
+        "nombre": "Báculo de la Víbora",
+        "nivel": 15,
+        "archivo": "piezas/weapon/183.glb",
+        "familia": "baculo",
+        "grado": "C"
+      },
+      {
+        "idx": 184,
+        "nombre": "Arco de la Víbora",
+        "nivel": 15,
+        "archivo": "piezas/weapon/184.glb",
+        "familia": "arco",
+        "grado": "C"
+      },
+      {
+        "idx": 185,
+        "nombre": "Espada del León Real",
+        "nivel": 28,
+        "archivo": "piezas/weapon/185.glb",
+        "familia": "espada",
+        "grado": "B"
+      },
+      {
+        "idx": 186,
+        "nombre": "Mandoble del León Real",
+        "nivel": 28,
+        "archivo": "piezas/weapon/186.glb",
+        "familia": "mandoble",
+        "grado": "B"
+      },
+      {
+        "idx": 187,
+        "nombre": "Dagas del León Real",
+        "nivel": 28,
+        "archivo": "piezas/weapon/187.glb",
+        "familia": "daga",
+        "grado": "B"
+      },
+      {
+        "idx": 188,
+        "nombre": "Hacha del León Real",
+        "nivel": 28,
+        "archivo": "piezas/weapon/188.glb",
+        "familia": "hacha",
+        "grado": "B"
+      },
+      {
+        "idx": 189,
+        "nombre": "Maza del León Real",
+        "nivel": 28,
+        "archivo": "piezas/weapon/189.glb",
+        "familia": "maza",
+        "grado": "B"
+      },
+      {
+        "idx": 190,
+        "nombre": "Lanza del León Real",
+        "nivel": 28,
+        "archivo": "piezas/weapon/190.glb",
+        "familia": "lanza",
+        "grado": "B"
+      },
+      {
+        "idx": 191,
+        "nombre": "Báculo del León Real",
+        "nivel": 28,
+        "archivo": "piezas/weapon/191.glb",
+        "familia": "baculo",
+        "grado": "B"
+      },
+      {
+        "idx": 192,
+        "nombre": "Arco del León Real",
+        "nivel": 28,
+        "archivo": "piezas/weapon/192.glb",
+        "familia": "arco",
+        "grado": "B"
+      },
+      {
+        "idx": 193,
+        "nombre": "Espada Carmesí",
+        "nivel": 28,
+        "archivo": "piezas/weapon/193.glb",
+        "familia": "espada",
+        "grado": "B"
+      },
+      {
+        "idx": 194,
+        "nombre": "Mandoble Carmesí",
+        "nivel": 28,
+        "archivo": "piezas/weapon/194.glb",
+        "familia": "mandoble",
+        "grado": "B"
+      },
+      {
+        "idx": 195,
+        "nombre": "Dagas Carmesí",
+        "nivel": 28,
+        "archivo": "piezas/weapon/195.glb",
+        "familia": "daga",
+        "grado": "B"
+      },
+      {
+        "idx": 196,
+        "nombre": "Gran Hacha Carmesí",
+        "nivel": 28,
+        "archivo": "piezas/weapon/196.glb",
+        "familia": "hacha",
+        "grado": "B"
+      },
+      {
+        "idx": 197,
+        "nombre": "Gran Martillo Carmesí",
+        "nivel": 28,
+        "archivo": "piezas/weapon/197.glb",
+        "familia": "maza",
+        "grado": "B"
+      },
+      {
+        "idx": 198,
+        "nombre": "Lanza Carmesí",
+        "nivel": 28,
+        "archivo": "piezas/weapon/198.glb",
+        "familia": "lanza",
+        "grado": "B"
+      },
+      {
+        "idx": 199,
+        "nombre": "Báculo Carmesí",
+        "nivel": 28,
+        "archivo": "piezas/weapon/199.glb",
+        "familia": "baculo",
+        "grado": "B"
+      },
+      {
+        "idx": 200,
+        "nombre": "Arco Carmesí",
+        "nivel": 28,
+        "archivo": "piezas/weapon/200.glb",
+        "familia": "arco",
+        "grado": "B"
+      },
+      {
+        "idx": 201,
+        "nombre": "Espada de Jade",
+        "nivel": 28,
+        "archivo": "piezas/weapon/201.glb",
+        "familia": "espada",
+        "grado": "B"
+      },
+      {
+        "idx": 202,
+        "nombre": "Mandoble de Jade",
+        "nivel": 28,
+        "archivo": "piezas/weapon/202.glb",
+        "familia": "mandoble",
+        "grado": "B"
+      },
+      {
+        "idx": 203,
+        "nombre": "Dagas de Jade",
+        "nivel": 28,
+        "archivo": "piezas/weapon/203.glb",
+        "familia": "daga",
+        "grado": "B"
+      },
+      {
+        "idx": 204,
+        "nombre": "Hacha de Jade",
+        "nivel": 28,
+        "archivo": "piezas/weapon/204.glb",
+        "familia": "hacha",
+        "grado": "B"
+      },
+      {
+        "idx": 205,
+        "nombre": "Maza de Jade",
+        "nivel": 28,
+        "archivo": "piezas/weapon/205.glb",
+        "familia": "maza",
+        "grado": "B"
+      },
+      {
+        "idx": 206,
+        "nombre": "Lanza de Jade",
+        "nivel": 28,
+        "archivo": "piezas/weapon/206.glb",
+        "familia": "lanza",
+        "grado": "B"
+      },
+      {
+        "idx": 207,
+        "nombre": "Báculo de Jade",
+        "nivel": 28,
+        "archivo": "piezas/weapon/207.glb",
+        "familia": "baculo",
+        "grado": "B"
+      },
+      {
+        "idx": 208,
+        "nombre": "Arco de Jade",
+        "nivel": 28,
+        "archivo": "piezas/weapon/208.glb",
+        "familia": "arco",
+        "grado": "B"
+      },
+      {
+        "idx": 209,
+        "nombre": "Espada del Glaciar",
+        "nivel": 28,
+        "archivo": "piezas/weapon/209.glb",
+        "familia": "espada",
+        "grado": "B"
+      },
+      {
+        "idx": 210,
+        "nombre": "Mandoble del Glaciar",
+        "nivel": 28,
+        "archivo": "piezas/weapon/210.glb",
+        "familia": "mandoble",
+        "grado": "B"
+      },
+      {
+        "idx": 211,
+        "nombre": "Dagas del Glaciar",
+        "nivel": 28,
+        "archivo": "piezas/weapon/211.glb",
+        "familia": "daga",
+        "grado": "B"
+      },
+      {
+        "idx": 212,
+        "nombre": "Gran Hacha del Glaciar",
+        "nivel": 28,
+        "archivo": "piezas/weapon/212.glb",
+        "familia": "hacha",
+        "grado": "B"
+      },
+      {
+        "idx": 213,
+        "nombre": "Gran Martillo del Glaciar",
+        "nivel": 28,
+        "archivo": "piezas/weapon/213.glb",
+        "familia": "maza",
+        "grado": "B"
+      },
+      {
+        "idx": 214,
+        "nombre": "Lanza del Glaciar",
+        "nivel": 28,
+        "archivo": "piezas/weapon/214.glb",
+        "familia": "lanza",
+        "grado": "B"
+      },
+      {
+        "idx": 215,
+        "nombre": "Báculo del Glaciar",
+        "nivel": 28,
+        "archivo": "piezas/weapon/215.glb",
+        "familia": "baculo",
+        "grado": "B"
+      },
+      {
+        "idx": 216,
+        "nombre": "Arco del Glaciar",
+        "nivel": 28,
+        "archivo": "piezas/weapon/216.glb",
+        "familia": "arco",
+        "grado": "B"
+      },
+      {
+        "idx": 217,
+        "nombre": "Espada del Dragón",
+        "nivel": 40,
+        "archivo": "piezas/weapon/217.glb",
+        "familia": "espada",
+        "grado": "A"
+      },
+      {
+        "idx": 218,
+        "nombre": "Mandoble del Dragón",
+        "nivel": 40,
+        "archivo": "piezas/weapon/218.glb",
+        "familia": "mandoble",
+        "grado": "A"
+      },
+      {
+        "idx": 219,
+        "nombre": "Dagas del Dragón",
+        "nivel": 40,
+        "archivo": "piezas/weapon/219.glb",
+        "familia": "daga",
+        "grado": "A"
+      },
+      {
+        "idx": 220,
+        "nombre": "Gran Hacha del Dragón",
+        "nivel": 40,
+        "archivo": "piezas/weapon/220.glb",
+        "familia": "hacha",
+        "grado": "A"
+      },
+      {
+        "idx": 221,
+        "nombre": "Gran Martillo del Dragón",
+        "nivel": 40,
+        "archivo": "piezas/weapon/221.glb",
+        "familia": "maza",
+        "grado": "A"
+      },
+      {
+        "idx": 222,
+        "nombre": "Lanza del Dragón",
+        "nivel": 40,
+        "archivo": "piezas/weapon/222.glb",
+        "familia": "lanza",
+        "grado": "A"
+      },
+      {
+        "idx": 223,
+        "nombre": "Báculo del Dragón",
+        "nivel": 40,
+        "archivo": "piezas/weapon/223.glb",
+        "familia": "baculo",
+        "grado": "A"
+      },
+      {
+        "idx": 224,
+        "nombre": "Arco del Dragón",
+        "nivel": 40,
+        "archivo": "piezas/weapon/224.glb",
+        "familia": "arco",
+        "grado": "A"
+      },
+      {
+        "idx": 225,
+        "nombre": "Espada de Cristal Oscuro",
+        "nivel": 40,
+        "archivo": "piezas/weapon/225.glb",
+        "familia": "espada",
+        "grado": "A"
+      },
+      {
+        "idx": 226,
+        "nombre": "Mandoble de Cristal Oscuro",
+        "nivel": 40,
+        "archivo": "piezas/weapon/226.glb",
+        "familia": "mandoble",
+        "grado": "A"
+      },
+      {
+        "idx": 227,
+        "nombre": "Dagas de Cristal Oscuro",
+        "nivel": 40,
+        "archivo": "piezas/weapon/227.glb",
+        "familia": "daga",
+        "grado": "A"
+      },
+      {
+        "idx": 228,
+        "nombre": "Hacha de Cristal Oscuro",
+        "nivel": 40,
+        "archivo": "piezas/weapon/228.glb",
+        "familia": "hacha",
+        "grado": "A"
+      },
+      {
+        "idx": 229,
+        "nombre": "Maza de Cristal Oscuro",
+        "nivel": 40,
+        "archivo": "piezas/weapon/229.glb",
+        "familia": "maza",
+        "grado": "A"
+      },
+      {
+        "idx": 230,
+        "nombre": "Lanza de Cristal Oscuro",
+        "nivel": 40,
+        "archivo": "piezas/weapon/230.glb",
+        "familia": "lanza",
+        "grado": "A"
+      },
+      {
+        "idx": 231,
+        "nombre": "Báculo de Cristal Oscuro",
+        "nivel": 40,
+        "archivo": "piezas/weapon/231.glb",
+        "familia": "baculo",
+        "grado": "A"
+      },
+      {
+        "idx": 232,
+        "nombre": "Arco de Cristal Oscuro",
+        "nivel": 40,
+        "archivo": "piezas/weapon/232.glb",
+        "familia": "arco",
+        "grado": "A"
+      },
+      {
+        "idx": 233,
+        "nombre": "Espada de la Tormenta",
+        "nivel": 40,
+        "archivo": "piezas/weapon/233.glb",
+        "familia": "espada",
+        "grado": "A"
+      },
+      {
+        "idx": 234,
+        "nombre": "Mandoble de la Tormenta",
+        "nivel": 40,
+        "archivo": "piezas/weapon/234.glb",
+        "familia": "mandoble",
+        "grado": "A"
+      },
+      {
+        "idx": 235,
+        "nombre": "Dagas de la Tormenta",
+        "nivel": 40,
+        "archivo": "piezas/weapon/235.glb",
+        "familia": "daga",
+        "grado": "A"
+      },
+      {
+        "idx": 236,
+        "nombre": "Gran Hacha de la Tormenta",
+        "nivel": 40,
+        "archivo": "piezas/weapon/236.glb",
+        "familia": "hacha",
+        "grado": "A"
+      },
+      {
+        "idx": 237,
+        "nombre": "Gran Martillo de la Tormenta",
+        "nivel": 40,
+        "archivo": "piezas/weapon/237.glb",
+        "familia": "maza",
+        "grado": "A"
+      },
+      {
+        "idx": 238,
+        "nombre": "Lanza de la Tormenta",
+        "nivel": 40,
+        "archivo": "piezas/weapon/238.glb",
+        "familia": "lanza",
+        "grado": "A"
+      },
+      {
+        "idx": 239,
+        "nombre": "Báculo de la Tormenta",
+        "nivel": 40,
+        "archivo": "piezas/weapon/239.glb",
+        "familia": "baculo",
+        "grado": "A"
+      },
+      {
+        "idx": 240,
+        "nombre": "Arco de la Tormenta",
+        "nivel": 40,
+        "archivo": "piezas/weapon/240.glb",
+        "familia": "arco",
+        "grado": "A"
+      },
+      {
+        "idx": 241,
+        "nombre": "Espada del Fénix",
+        "nivel": 40,
+        "archivo": "piezas/weapon/241.glb",
+        "familia": "espada",
+        "grado": "A"
+      },
+      {
+        "idx": 242,
+        "nombre": "Mandoble del Fénix",
+        "nivel": 40,
+        "archivo": "piezas/weapon/242.glb",
+        "familia": "mandoble",
+        "grado": "A"
+      },
+      {
+        "idx": 243,
+        "nombre": "Dagas del Fénix",
+        "nivel": 40,
+        "archivo": "piezas/weapon/243.glb",
+        "familia": "daga",
+        "grado": "A"
+      },
+      {
+        "idx": 244,
+        "nombre": "Hacha del Fénix",
+        "nivel": 40,
+        "archivo": "piezas/weapon/244.glb",
+        "familia": "hacha",
+        "grado": "A"
+      },
+      {
+        "idx": 245,
+        "nombre": "Maza del Fénix",
+        "nivel": 40,
+        "archivo": "piezas/weapon/245.glb",
+        "familia": "maza",
+        "grado": "A"
+      },
+      {
+        "idx": 246,
+        "nombre": "Lanza del Fénix",
+        "nivel": 40,
+        "archivo": "piezas/weapon/246.glb",
+        "familia": "lanza",
+        "grado": "A"
+      },
+      {
+        "idx": 247,
+        "nombre": "Báculo del Fénix",
+        "nivel": 40,
+        "archivo": "piezas/weapon/247.glb",
+        "familia": "baculo",
+        "grado": "A"
+      },
+      {
+        "idx": 248,
+        "nombre": "Arco del Fénix",
+        "nivel": 40,
+        "archivo": "piezas/weapon/248.glb",
+        "familia": "arco",
+        "grado": "A"
+      },
+      {
+        "idx": 249,
+        "nombre": "Espada del Serafín",
+        "nivel": 50,
+        "archivo": "piezas/weapon/249.glb",
+        "familia": "espada",
+        "grado": "SR"
+      },
+      {
+        "idx": 250,
+        "nombre": "Mandoble del Serafín",
+        "nivel": 50,
+        "archivo": "piezas/weapon/250.glb",
+        "familia": "mandoble",
+        "grado": "SR"
+      },
+      {
+        "idx": 251,
+        "nombre": "Dagas del Serafín",
+        "nivel": 50,
+        "archivo": "piezas/weapon/251.glb",
+        "familia": "daga",
+        "grado": "SR"
+      },
+      {
+        "idx": 252,
+        "nombre": "Hacha del Serafín",
+        "nivel": 50,
+        "archivo": "piezas/weapon/252.glb",
+        "familia": "hacha",
+        "grado": "SR"
+      },
+      {
+        "idx": 253,
+        "nombre": "Maza del Serafín",
+        "nivel": 50,
+        "archivo": "piezas/weapon/253.glb",
+        "familia": "maza",
+        "grado": "SR"
+      },
+      {
+        "idx": 254,
+        "nombre": "Lanza del Serafín",
+        "nivel": 50,
+        "archivo": "piezas/weapon/254.glb",
+        "familia": "lanza",
+        "grado": "SR"
+      },
+      {
+        "idx": 255,
+        "nombre": "Báculo del Serafín",
+        "nivel": 50,
+        "archivo": "piezas/weapon/255.glb",
+        "familia": "baculo",
+        "grado": "SR"
+      },
+      {
+        "idx": 256,
+        "nombre": "Arco del Serafín",
+        "nivel": 50,
+        "archivo": "piezas/weapon/256.glb",
+        "familia": "arco",
+        "grado": "SR"
+      },
+      {
+        "idx": 257,
+        "nombre": "Espada del Abismo",
+        "nivel": 50,
+        "archivo": "piezas/weapon/257.glb",
+        "familia": "espada",
+        "grado": "SR"
+      },
+      {
+        "idx": 258,
+        "nombre": "Mandoble del Abismo",
+        "nivel": 50,
+        "archivo": "piezas/weapon/258.glb",
+        "familia": "mandoble",
+        "grado": "SR"
+      },
+      {
+        "idx": 259,
+        "nombre": "Dagas del Abismo",
+        "nivel": 50,
+        "archivo": "piezas/weapon/259.glb",
+        "familia": "daga",
+        "grado": "SR"
+      },
+      {
+        "idx": 260,
+        "nombre": "Gran Hacha del Abismo",
+        "nivel": 50,
+        "archivo": "piezas/weapon/260.glb",
+        "familia": "hacha",
+        "grado": "SR"
+      },
+      {
+        "idx": 261,
+        "nombre": "Gran Martillo del Abismo",
+        "nivel": 50,
+        "archivo": "piezas/weapon/261.glb",
+        "familia": "maza",
+        "grado": "SR"
+      },
+      {
+        "idx": 262,
+        "nombre": "Lanza del Abismo",
+        "nivel": 50,
+        "archivo": "piezas/weapon/262.glb",
+        "familia": "lanza",
+        "grado": "SR"
+      },
+      {
+        "idx": 263,
+        "nombre": "Báculo del Abismo",
+        "nivel": 50,
+        "archivo": "piezas/weapon/263.glb",
+        "familia": "baculo",
+        "grado": "SR"
+      },
+      {
+        "idx": 264,
+        "nombre": "Arco del Abismo",
+        "nivel": 50,
+        "archivo": "piezas/weapon/264.glb",
+        "familia": "arco",
+        "grado": "SR"
+      },
+      {
+        "idx": 265,
+        "nombre": "Espada del Vacío",
+        "nivel": 50,
+        "archivo": "piezas/weapon/265.glb",
+        "familia": "espada",
+        "grado": "SR"
+      },
+      {
+        "idx": 266,
+        "nombre": "Mandoble del Vacío",
+        "nivel": 50,
+        "archivo": "piezas/weapon/266.glb",
+        "familia": "mandoble",
+        "grado": "SR"
+      },
+      {
+        "idx": 267,
+        "nombre": "Dagas del Vacío",
+        "nivel": 50,
+        "archivo": "piezas/weapon/267.glb",
+        "familia": "daga",
+        "grado": "SR"
+      },
+      {
+        "idx": 268,
+        "nombre": "Gran Hacha del Vacío",
+        "nivel": 50,
+        "archivo": "piezas/weapon/268.glb",
+        "familia": "hacha",
+        "grado": "SR"
+      },
+      {
+        "idx": 269,
+        "nombre": "Gran Martillo del Vacío",
+        "nivel": 50,
+        "archivo": "piezas/weapon/269.glb",
+        "familia": "maza",
+        "grado": "SR"
+      },
+      {
+        "idx": 270,
+        "nombre": "Lanza del Vacío",
+        "nivel": 50,
+        "archivo": "piezas/weapon/270.glb",
+        "familia": "lanza",
+        "grado": "SR"
+      },
+      {
+        "idx": 271,
+        "nombre": "Báculo del Vacío",
+        "nivel": 50,
+        "archivo": "piezas/weapon/271.glb",
+        "familia": "baculo",
+        "grado": "SR"
+      },
+      {
+        "idx": 272,
+        "nombre": "Arco del Vacío",
+        "nivel": 50,
+        "archivo": "piezas/weapon/272.glb",
+        "familia": "arco",
+        "grado": "SR"
+      },
+      {
+        "idx": 273,
+        "nombre": "Espada del Dragón Soberano",
+        "nivel": 50,
+        "archivo": "piezas/weapon/273.glb",
+        "familia": "espada",
+        "grado": "SR"
+      },
+      {
+        "idx": 274,
+        "nombre": "Mandoble del Dragón Soberano",
+        "nivel": 50,
+        "archivo": "piezas/weapon/274.glb",
+        "familia": "mandoble",
+        "grado": "SR"
+      },
+      {
+        "idx": 275,
+        "nombre": "Dagas del Dragón Soberano",
+        "nivel": 50,
+        "archivo": "piezas/weapon/275.glb",
+        "familia": "daga",
+        "grado": "SR"
+      },
+      {
+        "idx": 276,
+        "nombre": "Hacha del Dragón Soberano",
+        "nivel": 50,
+        "archivo": "piezas/weapon/276.glb",
+        "familia": "hacha",
+        "grado": "SR"
+      },
+      {
+        "idx": 277,
+        "nombre": "Maza del Dragón Soberano",
+        "nivel": 50,
+        "archivo": "piezas/weapon/277.glb",
+        "familia": "maza",
+        "grado": "SR"
+      },
+      {
+        "idx": 278,
+        "nombre": "Lanza del Dragón Soberano",
+        "nivel": 50,
+        "archivo": "piezas/weapon/278.glb",
+        "familia": "lanza",
+        "grado": "SR"
+      },
+      {
+        "idx": 279,
+        "nombre": "Báculo del Dragón Soberano",
+        "nivel": 50,
+        "archivo": "piezas/weapon/279.glb",
+        "familia": "baculo",
+        "grado": "SR"
+      },
+      {
+        "idx": 280,
+        "nombre": "Arco del Dragón Soberano",
+        "nivel": 50,
+        "archivo": "piezas/weapon/280.glb",
+        "familia": "arco",
+        "grado": "SR"
       }
     ],
     "shield": [
