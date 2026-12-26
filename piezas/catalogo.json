@@ -1997,6 +1997,326 @@
         "archivo": "piezas/shield/92.glb",
         "familia": "rodela",
         "grado": "SR"
+      },
+      {
+        "idx": 93,
+        "nombre": "Libro del Recluta",
+        "nivel": 1,
+        "archivo": "piezas/shield/93.glb",
+        "familia": "libro",
+        "grado": "D"
+      },
+      {
+        "idx": 94,
+        "nombre": "Orbe del Recluta",
+        "nivel": 1,
+        "archivo": "piezas/shield/94.glb",
+        "familia": "orbe",
+        "grado": "D"
+      },
+      {
+        "idx": 95,
+        "nombre": "Libro de Hueso",
+        "nivel": 1,
+        "archivo": "piezas/shield/95.glb",
+        "familia": "libro",
+        "grado": "D"
+      },
+      {
+        "idx": 96,
+        "nombre": "Orbe de Hueso",
+        "nivel": 1,
+        "archivo": "piezas/shield/96.glb",
+        "familia": "orbe",
+        "grado": "D"
+      },
+      {
+        "idx": 97,
+        "nombre": "Libro de Bronce",
+        "nivel": 1,
+        "archivo": "piezas/shield/97.glb",
+        "familia": "libro",
+        "grado": "D"
+      },
+      {
+        "idx": 98,
+        "nombre": "Orbe de Bronce",
+        "nivel": 1,
+        "archivo": "piezas/shield/98.glb",
+        "familia": "orbe",
+        "grado": "D"
+      },
+      {
+        "idx": 99,
+        "nombre": "Libro del Norte",
+        "nivel": 1,
+        "archivo": "piezas/shield/99.glb",
+        "familia": "libro",
+        "grado": "D"
+      },
+      {
+        "idx": 100,
+        "nombre": "Orbe del Norte",
+        "nivel": 1,
+        "archivo": "piezas/shield/100.glb",
+        "familia": "orbe",
+        "grado": "D"
+      },
+      {
+        "idx": 101,
+        "nombre": "Libro del Lobo",
+        "nivel": 15,
+        "archivo": "piezas/shield/101.glb",
+        "familia": "libro",
+        "grado": "C"
+      },
+      {
+        "idx": 102,
+        "nombre": "Orbe del Lobo",
+        "nivel": 15,
+        "archivo": "piezas/shield/102.glb",
+        "familia": "orbe",
+        "grado": "C"
+      },
+      {
+        "idx": 103,
+        "nombre": "Libro de las Dunas",
+        "nivel": 15,
+        "archivo": "piezas/shield/103.glb",
+        "familia": "libro",
+        "grado": "C"
+      },
+      {
+        "idx": 104,
+        "nombre": "Orbe de las Dunas",
+        "nivel": 15,
+        "archivo": "piezas/shield/104.glb",
+        "familia": "orbe",
+        "grado": "C"
+      },
+      {
+        "idx": 105,
+        "nombre": "Libro del Cruzado",
+        "nivel": 15,
+        "archivo": "piezas/shield/105.glb",
+        "familia": "libro",
+        "grado": "C"
+      },
+      {
+        "idx": 106,
+        "nombre": "Orbe del Cruzado",
+        "nivel": 15,
+        "archivo": "piezas/shield/106.glb",
+        "familia": "orbe",
+        "grado": "C"
+      },
+      {
+        "idx": 107,
+        "nombre": "Libro de la Víbora",
+        "nivel": 15,
+        "archivo": "piezas/shield/107.glb",
+        "familia": "libro",
+        "grado": "C"
+      },
+      {
+        "idx": 108,
+        "nombre": "Orbe de la Víbora",
+        "nivel": 15,
+        "archivo": "piezas/shield/108.glb",
+        "familia": "orbe",
+        "grado": "C"
+      },
+      {
+        "idx": 109,
+        "nombre": "Libro del León Real",
+        "nivel": 28,
+        "archivo": "piezas/shield/109.glb",
+        "familia": "libro",
+        "grado": "B"
+      },
+      {
+        "idx": 110,
+        "nombre": "Orbe del León Real",
+        "nivel": 28,
+        "archivo": "piezas/shield/110.glb",
+        "familia": "orbe",
+        "grado": "B"
+      },
+      {
+        "idx": 111,
+        "nombre": "Libro Carmesí",
+        "nivel": 28,
+        "archivo": "piezas/shield/111.glb",
+        "familia": "libro",
+        "grado": "B"
+      },
+      {
+        "idx": 112,
+        "nombre": "Orbe Carmesí",
+        "nivel": 28,
+        "archivo": "piezas/shield/112.glb",
+        "familia": "orbe",
+        "grado": "B"
+      },
+      {
+        "idx": 113,
+        "nombre": "Libro de Jade",
+        "nivel": 28,
+        "archivo": "piezas/shield/113.glb",
+        "familia": "libro",
+        "grado": "B"
+      },
+      {
+        "idx": 114,
+        "nombre": "Orbe de Jade",
+        "nivel": 28,
+        "archivo": "piezas/shield/114.glb",
+        "familia": "orbe",
+        "grado": "B"
+      },
+      {
+        "idx": 115,
+        "nombre": "Libro del Glaciar",
+        "nivel": 28,
+        "archivo": "piezas/shield/115.glb",
+        "familia": "libro",
+        "grado": "B"
+      },
+      {
+        "idx": 116,
+        "nombre": "Orbe del Glaciar",
+        "nivel": 28,
+        "archivo": "piezas/shield/116.glb",
+        "familia": "orbe",
+        "grado": "B"
+      },
+      {
+        "idx": 117,
+        "nombre": "Libro del Dragón",
+        "nivel": 40,
+        "archivo": "piezas/shield/117.glb",
+        "familia": "libro",
+        "grado": "A"
+      },
+      {
+        "idx": 118,
+        "nombre": "Orbe del Dragón",
+        "nivel": 40,
+        "archivo": "piezas/shield/118.glb",
+        "familia": "orbe",
+        "grado": "A"
+      },
+      {
+        "idx": 119,
+        "nombre": "Libro de Cristal Oscuro",
+        "nivel": 40,
+        "archivo": "piezas/shield/119.glb",
+        "familia": "libro",
+        "grado": "A"
+      },
+      {
+        "idx": 120,
+        "nombre": "Orbe de Cristal Oscuro",
+        "nivel": 40,
+        "archivo": "piezas/shield/120.glb",
+        "familia": "orbe",
+        "grado": "A"
+      },
+      {
+        "idx": 121,
+        "nombre": "Libro de la Tormenta",
+        "nivel": 40,
+        "archivo": "piezas/shield/121.glb",
+        "familia": "libro",
+        "grado": "A"
+      },
+      {
+        "idx": 122,
+        "nombre": "Orbe de la Tormenta",
+        "nivel": 40,
+        "archivo": "piezas/shield/122.glb",
+        "familia": "orbe",
+        "grado": "A"
+      },
+      {
+        "idx": 123,
+        "nombre": "Libro del Fénix",
+        "nivel": 40,
+        "archivo": "piezas/shield/123.glb",
+        "familia": "libro",
+        "grado": "A"
+      },
+      {
+        "idx": 124,
+        "nombre": "Orbe del Fénix",
+        "nivel": 40,
+        "archivo": "piezas/shield/124.glb",
+        "familia": "orbe",
+        "grado": "A"
+      },
+      {
+        "idx": 125,
+        "nombre": "Libro del Serafín",
+        "nivel": 50,
+        "archivo": "piezas/shield/125.glb",
+        "familia": "libro",
+        "grado": "SR"
+      },
+      {
+        "idx": 126,
+        "nombre": "Orbe del Serafín",
+        "nivel": 50,
+        "archivo": "piezas/shield/126.glb",
+        "familia": "orbe",
+        "grado": "SR"
+      },
+      {
+        "idx": 127,
+        "nombre": "Libro del Abismo",
+        "nivel": 50,
+        "archivo": "piezas/shield/127.glb",
+        "familia": "libro",
+        "grado": "SR"
+      },
+      {
+        "idx": 128,
+        "nombre": "Orbe del Abismo",
+        "nivel": 50,
+        "archivo": "piezas/shield/128.glb",
+        "familia": "orbe",
+        "grado": "SR"
+      },
+      {
+        "idx": 129,
+        "nombre": "Libro del Vacío",
+        "nivel": 50,
+        "archivo": "piezas/shield/129.glb",
+        "familia": "libro",
+        "grado": "SR"
+      },
+      {
+        "idx": 130,
+        "nombre": "Orbe del Vacío",
+        "nivel": 50,
+        "archivo": "piezas/shield/130.glb",
+        "familia": "orbe",
+        "grado": "SR"
+      },
+      {
+        "idx": 131,
+        "nombre": "Libro del Dragón Soberano",
+        "nivel": 50,
+        "archivo": "piezas/shield/131.glb",
+        "familia": "libro",
+        "grado": "SR"
+      },
+      {
+        "idx": 132,
+        "nombre": "Orbe del Dragón Soberano",
+        "nivel": 50,
+        "archivo": "piezas/shield/132.glb",
+        "familia": "orbe",
+        "grado": "SR"
       }
     ]
   },
